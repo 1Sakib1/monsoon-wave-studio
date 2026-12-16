@@ -334,7 +334,7 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
             </mesh>
 
             {/* Open Flush East Granite Stepping-Stone Promenade (ZERO blocking wooden slats -> 64" RHD Sedan Swing!) */}
-            <mesh position={[wx(walkCenter), 0.34, wz((0.8 + yC) * 0.5)]} material={mats.foliageDark} receiveShadow>
+            <mesh position={[wx(walkCenter), 0.34, wz((0.8 + yC) * 0.5)]} material={mats.soilGround} receiveShadow>
               <boxGeometry args={[walkW, 0.34, yC - 0.8]} />
             </mesh>
             {Array.from({ length: 10 }).map((_, s) => {
@@ -347,12 +347,11 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                   </mesh>
                   {s % 2 === 0 && (
                     <mesh
-                      position={[wx(walkCenter + 1.5), stepElev + 0.85, wz(sy + 0.2)]}
-                      rotation={[0.32, s * 1.1, -0.35]}
-                      material={s % 4 === 0 ? mats.foliageDark : mats.foliageBright}
-                      castShadow
+                      position={[wx(walkCenter + 1.45), stepElev + 1.05, wz(sy + 0.2)]}
+                      rotation={[0.15, s * 1.1, 0]}
+                      material={mats.canopyLeaf}
                     >
-                      <dodecahedronGeometry args={[0.72, 0]} />
+                      <planeGeometry args={[2.1, 2.1]} />
                     </mesh>
                   )}
                   {s % 3 === 1 && (

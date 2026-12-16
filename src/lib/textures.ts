@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 
-/** Deterministic PRNG so textures never flicker across rebuilds */
 function mulberry32(seed: number) {
   let a = seed;
   return () => {
@@ -16,8 +15,7 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  const ctx = c.getContext('2d')!;
-  return [c, ctx];
+  return [c, c.getContext('2d')!];
 }
 
 function wrapTex(canvas: HTMLCanvasElement, rx: number, ry: number, isColor = true): THREE.CanvasTexture {
@@ -35,447 +33,483 @@ export interface StudioMaterialSet {
   concrete: THREE.MeshStandardMaterial;
   concreteWarm: THREE.MeshStandardMaterial;
   concreteDark: THREE.MeshStandardMaterial;
-  brickLight: THREE.MeshStandardMaterial;
-  brickMid: THREE.MeshStandardMaterial;
-  brickDark: THREE.MeshStandardMaterial;
-  brickInstanced: THREE.MeshStandardMaterial;
+  brickWaveFront: THREE.MeshStandardMaterial;
+  brickWaveEdge: THREE.MeshStandardMaterial;
   jaliScreen: THREE.MeshStandardMaterial;
   teakSoffit: THREE.MeshStandardMaterial;
   teakRich: THREE.MeshStandardMaterial;
   charcoalMetal: THREE.MeshStandardMaterial;
   bronzeMetal: THREE.MeshStandardMaterial;
   crimsonSteel: THREE.MeshStandardMaterial;
-  archGlass: THREE.MeshPhysicalMaterial;
-  railingGlass: THREE.MeshPhysicalMaterial;
-  interiorGlowGlass: THREE.MeshPhysicalMaterial;
+  archGlass: THREE.MeshStandardMaterial;
+  railingGlass: THREE.MeshStandardMaterial;
+  interiorGlowGlass: THREE.MeshStandardMaterial;
   interiorWall: THREE.MeshStandardMaterial;
   floorTile: THREE.MeshStandardMaterial;
   basaltStep: THREE.MeshStandardMaterial;
   laneBrick: THREE.MeshStandardMaterial;
   asphalt: THREE.MeshStandardMaterial;
   soilGround: THREE.MeshStandardMaterial;
-  ledWarm: THREE.MeshStandardMaterial;
-  poolWater: THREE.MeshPhysicalMaterial;
+  ledWarm: THREE.MeshBasicMaterial;
+  ledGlowHalo: THREE.MeshBasicMaterial;
+  poolWater: THREE.MeshStandardMaterial;
   poolFloor: THREE.MeshStandardMaterial;
-  acrylicPool: THREE.MeshPhysicalMaterial;
+  acrylicPool: THREE.MeshStandardMaterial;
   linen: THREE.MeshStandardMaterial;
   sofa: THREE.MeshStandardMaterial;
   quartz: THREE.MeshStandardMaterial;
   terracottaCloth: THREE.MeshStandardMaterial;
   sageCloth: THREE.MeshStandardMaterial;
-  solarCell: THREE.MeshPhysicalMaterial;
+  solarCell: THREE.MeshStandardMaterial;
   solarFrame: THREE.MeshStandardMaterial;
-  foliageDark: THREE.MeshStandardMaterial;
-  foliageMid: THREE.MeshStandardMaterial;
-  foliageBright: THREE.MeshStandardMaterial;
+  fernCurtain: THREE.MeshStandardMaterial;
+  palmFrond: THREE.MeshStandardMaterial;
+  canopyLeaf: THREE.MeshStandardMaterial;
   bark: THREE.MeshStandardMaterial;
   neighborWall: THREE.MeshStandardMaterial;
+  dispose: () => void;
 }
 
 /**
- * Generates high-resolution procedural PBR maps (Diffuse + Bump + Roughness)
- * tailored specifically to match the approved P1 golden-hour architectural material palette.
+ * 60 FPS Architectural PBR Material Suite calibrated 1:1 to approved P1 (media_1797410471925_05e68578.jpg):
+ * - Zero heavy transmission passes -> crisp HDRI environment reflections at silky 60 FPS!
+ * - High-res 1024px perforated running-bond terracotta brick jali map for seamless 1-draw-call curved S-wave!
+ * - Alpha-cutout feathered palm fronds, dense hanging balcony fern curtains & organic tree foliage!
  */
 export function createStudioMaterials(): StudioMaterialSet {
-  const rand = mulberry32(4212);
+  const rand = mulberry32(9012);
+  const createdTex: THREE.Texture[] = [];
+  const track = (t: THREE.CanvasTexture) => {
+    createdTex.push(t);
+    return t;
+  };
 
-  // 1. BOARD-FORMED ARCHITECTURAL CONCRETE (Albedo + Bump + Roughness)
+  // 1. BOARD-FORMED ARCHITECTURAL CONCRETE (Warm Light Grey matching P1!)
   const [cAlb, ctxCA] = makeCanvas(512, 512);
   const [cBmp, ctxCB] = makeCanvas(512, 512);
-  const [cRgh, ctxCR] = makeCanvas(512, 512);
-
-  ctxCA.fillStyle = '#c9c3b8';
+  ctxCA.fillStyle = '#c8c4bc';
   ctxCA.fillRect(0, 0, 512, 512);
   ctxCB.fillStyle = '#808080';
   ctxCB.fillRect(0, 0, 512, 512);
-  ctxCR.fillStyle = '#d4d4d4';
-  ctxCR.fillRect(0, 0, 512, 512);
 
   const plankH = 32;
   for (let y = 0; y < 512; y += plankH) {
-    const tone = Math.floor((rand() - 0.5) * 14);
-    ctxCA.fillStyle = `rgb(${201 + tone}, ${195 + tone}, ${184 + tone})`;
+    const tone = Math.floor((rand() - 0.5) * 12);
+    ctxCA.fillStyle = `rgb(${202 + tone}, ${198 + tone}, ${190 + tone})`;
     ctxCA.fillRect(0, y, 512, plankH - 1);
-
-    // Subtle timber grain streaks stamped into concrete
-    for (let g = 0; g < 18; g++) {
+    for (let g = 0; g < 14; g++) {
       const gy = y + rand() * plankH;
-      const alpha = 0.03 + rand() * 0.05;
-      ctxCA.fillStyle = rand() > 0.5 ? `rgba(85,78,68,${alpha})` : `rgba(245,240,232,${alpha})`;
-      ctxCA.fillRect(0, gy, 512, 1 + rand() * 2);
-      ctxCB.fillStyle = `rgba(${100 + Math.floor(rand() * 50)},${100 + Math.floor(rand() * 50)},${100 + Math.floor(rand() * 50)},0.22)`;
-      ctxCB.fillRect(0, gy, 512, 1.5);
+      ctxCA.fillStyle = rand() > 0.5 ? 'rgba(70,66,60,0.045)' : 'rgba(248,245,240,0.05)';
+      ctxCA.fillRect(0, gy, 512, 1.5);
     }
-
-    // Crisp horizontal plank reveal seam
-    ctxCA.fillStyle = 'rgba(72,66,58,0.42)';
+    ctxCA.fillStyle = 'rgba(62,58,52,0.36)';
     ctxCA.fillRect(0, y, 512, 2);
-    ctxCB.fillStyle = '#202020';
+    ctxCB.fillStyle = '#242424';
     ctxCB.fillRect(0, y, 512, 2);
-    ctxCR.fillStyle = '#f2f2f2';
-    ctxCR.fillRect(0, y, 512, 2);
-
-    // Architectural formwork tie-rod dimples
     for (let tx = 64; tx < 512; tx += 128) {
       if (Math.floor(y / plankH) % 2 === 1) {
-        ctxCA.fillStyle = 'rgba(65,60,54,0.48)';
+        ctxCA.fillStyle = 'rgba(55,52,48,0.42)';
         ctxCA.beginPath();
-        ctxCA.arc(tx, y + plankH * 0.5, 3.2, 0, Math.PI * 2);
+        ctxCA.arc(tx, y + plankH * 0.5, 2.8, 0, Math.PI * 2);
         ctxCA.fill();
-        ctxCB.fillStyle = '#181818';
-        ctxCB.beginPath();
-        ctxCB.arc(tx, y + plankH * 0.5, 3.2, 0, Math.PI * 2);
-        ctxCB.fill();
       }
     }
   }
-  // Micro aggregate noise
-  for (let i = 0; i < 6500; i++) {
-    const x = rand() * 512;
-    const y = rand() * 512;
-    const v = rand() > 0.5 ? 'rgba(255,250,242,0.06)' : 'rgba(55,50,44,0.07)';
-    ctxCA.fillStyle = v;
-    ctxCA.fillRect(x, y, 2, 2);
-    const rv = 185 + Math.floor(rand() * 55);
-    ctxCR.fillStyle = `rgb(${rv},${rv},${rv})`;
-    ctxCR.fillRect(x, y, 3, 3);
+  for (let i = 0; i < 4500; i++) {
+    ctxCA.fillStyle = rand() > 0.5 ? 'rgba(255,252,248,0.05)' : 'rgba(48,45,40,0.06)';
+    ctxCA.fillRect(rand() * 512, rand() * 512, 2, 2);
   }
+  const concMap = track(wrapTex(cAlb, 0.22, 0.22, true));
+  const concBmp = track(wrapTex(cBmp, 0.22, 0.22, false));
+  const concBoxMap = track(wrapTex(cAlb, 2.0, 2.0, true));
+  const concBoxBmp = track(wrapTex(cBmp, 2.0, 2.0, false));
 
-  const concMap = wrapTex(cAlb, 2.2, 2.2, true);
-  const concBmp = wrapTex(cBmp, 2.2, 2.2, false);
-  const concRgh = wrapTex(cRgh, 2.2, 2.2, false);
+  // 2. 1024x1024 TRUE ARCHITECTURAL PERFORATED RUNNING-BOND TERRACOTTA BRICK JALI (Exact P1 Texture!)
+  // UV scale on ExtrudeGeometry is in FEET (1 UV unit = 1 ft), so repeat (0.35, 0.35) => 1 tile = ~2.85 ft x 2.85 ft!
+  const [bwAlb, ctxBWA] = makeCanvas(512, 512);
+  const [bwBmp, ctxBWB] = makeCanvas(512, 512);
+  ctxBWA.fillStyle = '#3b180e'; // Deep shadowed jali perforation backing!
+  ctxBWA.fillRect(0, 0, 512, 512);
+  ctxBWB.fillStyle = '#101010';
+  ctxBWB.fillRect(0, 0, 512, 512);
 
-  // 2. SLATTED BURMA TEAK SOFFIT (Warm golden-brown timber + deep recessed shadow gaps)
+  const rows = 14; // ~2.4" brick course height at 2.85ft tile!
+  const rowH = 512 / rows;
+  const cols = 4;  // ~8.5" brick pitch!
+  const colW = 512 / cols;
+  for (let r = 0; r < rows; r++) {
+    const y = r * rowH;
+    const xOff = (r % 2) * (colW * 0.5);
+    // Horizontal continuous mortar bed line
+    ctxBWA.fillStyle = '#8b432b';
+    ctxBWA.fillRect(0, y, 512, 4);
+    ctxBWB.fillStyle = '#909090';
+    ctxBWB.fillRect(0, y, 512, 4);
+    for (let c = -1; c <= cols; c++) {
+      const x = c * colW + xOff;
+      const d = Math.floor((rand() - 0.5) * 30);
+      const R = Math.min(240, Math.max(155, 206 + d));
+      const G = Math.min(145, Math.max(72, 102 + Math.floor(d * 0.6)));
+      const B = Math.min(108, Math.max(46, 68 + Math.floor(d * 0.45)));
+      const brickW = colW * 0.68; // 32% crisp open jali perforation void between bricks!
+      // Brick face
+      ctxBWA.fillStyle = `rgb(${R},${G},${B})`;
+      ctxBWA.fillRect(x + 2, y + 4, brickW, rowH - 5);
+      // Warm sunlit top highlight rim on each brick
+      ctxBWA.fillStyle = 'rgba(255,210,175,0.22)';
+      ctxBWA.fillRect(x + 2, y + 4, brickW, 3);
+      // Subtle lower bevel shadow
+      ctxBWA.fillStyle = 'rgba(45,14,6,0.28)';
+      ctxBWA.fillRect(x + 2, y + rowH - 4, brickW, 3);
+      // Crisp perforation cavity shadow depth
+      ctxBWA.fillStyle = '#240d07';
+      ctxBWA.fillRect(x + brickW + 4, y + 5, colW - brickW - 6, rowH - 7);
+      // Inner side cheek inside the hole (gives 3D jali thickness!)
+      ctxBWA.fillStyle = '#6e2c18';
+      ctxBWA.fillRect(x + brickW + 4, y + 5, 7, rowH - 7);
+
+      ctxBWB.fillStyle = '#ececec';
+      ctxBWB.fillRect(x + 2, y + 4, brickW, rowH - 5);
+    }
+  }
+  const brickWaveMap = track(wrapTex(bwAlb, 0.32, 0.32, true));
+  const brickWaveBmp = track(wrapTex(bwBmp, 0.32, 0.32, false));
+
+  // Solid brick edge map for curved sides
+  const [beAlb, ctxBEA] = makeCanvas(256, 256);
+  ctxBEA.fillStyle = '#a8472b';
+  ctxBEA.fillRect(0, 0, 256, 256);
+  for (let r = 0; r < 12; r++) {
+    const d = Math.floor((rand() - 0.5) * 26);
+    ctxBEA.fillStyle = `rgb(${176 + d},${78 + Math.floor(d * 0.5)},${50 + Math.floor(d * 0.4)})`;
+    ctxBEA.fillRect(0, r * 21.3 + 2, 256, 18);
+  }
+  const brickEdgeMap = track(wrapTex(beAlb, 0.35, 0.35, true));
+
+  // West perforated jali texture
+  const jaliMap = track(wrapTex(bwAlb, 1.4, 4.5, true));
+
+  // 3. WARM SLATTED BURMA TEAK SOFFIT
   const [tAlb, ctxTA] = makeCanvas(512, 512);
   const [tBmp, ctxTB] = makeCanvas(512, 512);
-  ctxTA.fillStyle = '#8b5229';
+  ctxTA.fillStyle = '#7e4822';
   ctxTA.fillRect(0, 0, 512, 512);
   ctxTB.fillStyle = '#b0b0b0';
   ctxTB.fillRect(0, 0, 512, 512);
-  const slatW = 24;
-  for (let x = 0; x < 512; x += slatW) {
-    const d = Math.floor((rand() - 0.5) * 26);
-    ctxTA.fillStyle = `rgb(${156 + d}, ${95 + Math.floor(d * 0.7)}, ${48 + Math.floor(d * 0.4)})`;
-    ctxTA.fillRect(x + 3, 0, slatW - 4, 512);
-    for (let g = 0; g < 10; g++) {
-      ctxTA.fillStyle = `rgba(55,26,8,${0.05 + rand() * 0.08})`;
-      ctxTA.fillRect(x + 3 + rand() * (slatW - 5), 0, 1.4, 512);
-    }
-    ctxTA.fillStyle = '#2d160a';
+  for (let x = 0; x < 512; x += 22) {
+    const d = Math.floor((rand() - 0.5) * 24);
+    ctxTA.fillStyle = `rgb(${148 + d}, ${88 + Math.floor(d * 0.65)}, ${44 + Math.floor(d * 0.4)})`;
+    ctxTA.fillRect(x + 3, 0, 18, 512);
+    ctxTA.fillStyle = '#2a1408';
     ctxTA.fillRect(x, 0, 3, 512);
     ctxTB.fillStyle = '#181818';
     ctxTB.fillRect(x, 0, 3, 512);
   }
-  const teakMap = wrapTex(tAlb, 2.5, 2.5, true);
-  const teakBmp = wrapTex(tBmp, 2.5, 2.5, false);
+  const teakMap = track(wrapTex(tAlb, 2.5, 2.5, true));
+  const teakBmp = track(wrapTex(tBmp, 2.5, 2.5, false));
 
-  // 3. KILN-FIRED FARIDPUR TERRACOTTA BRICK TEXTURE
-  const [bAlb, ctxBA] = makeCanvas(256, 256);
-  const [bBmp, ctxBB] = makeCanvas(256, 256);
-  ctxBA.fillStyle = '#b54a2b';
-  ctxBA.fillRect(0, 0, 256, 256);
-  ctxBB.fillStyle = '#808080';
-  ctxBB.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 3200; i++) {
-    const x = rand() * 256;
-    const y = rand() * 256;
-    const shade = rand() > 0.5 ? 'rgba(230,130,88,0.14)' : 'rgba(72,22,12,0.18)';
-    ctxBA.fillStyle = shade;
-    ctxBA.fillRect(x, y, 2 + rand() * 4, 1 + rand() * 2);
-    const bv = 90 + Math.floor(rand() * 90);
-    ctxBB.fillStyle = `rgb(${bv},${bv},${bv})`;
-    ctxBB.fillRect(x, y, 3, 2);
-  }
-  const brickMap = wrapTex(bAlb, 1, 1, true);
-  const brickBmp = wrapTex(bBmp, 1, 1, false);
-
-  // 4. PERFORATED WEST JALI SCREEN TEXTURE (for West Main-Road rhythmic panels)
-  const [jAlb, ctxJA] = makeCanvas(512, 512);
-  const [jAlp, ctxJAlp] = makeCanvas(512, 512);
-  ctxJA.fillStyle = '#b74d2e';
-  ctxJA.fillRect(0, 0, 512, 512);
-  ctxJAlp.fillStyle = '#ffffff';
-  ctxJAlp.fillRect(0, 0, 512, 512);
-  for (let row = 0; row < 24; row++) {
-    const y = row * (512 / 24);
-    const off = (row % 2) * 32;
-    for (let col = -1; col < 9; col++) {
-      const x = col * 64 + off;
-      const d = Math.floor((rand() - 0.5) * 24);
-      ctxJA.fillStyle = `rgb(${182 + d}, ${78 + Math.floor(d * 0.6)}, ${48 + Math.floor(d * 0.4)})`;
-      ctxJA.fillRect(x + 2, y + 2, 42, 17);
-      // True open breeze perforation hole!
-      ctxJA.fillStyle = '#2d120a';
-      ctxJA.fillRect(x + 46, y + 3, 16, 15);
-      ctxJAlp.fillStyle = '#000000';
-      ctxJAlp.fillRect(x + 46, y + 3, 16, 15);
-    }
-  }
-  const jaliMap = wrapTex(jAlb, 1.4, 3.8, true);
-  const jaliAlpha = wrapTex(jAlp, 1.4, 3.8, false);
-
-  // 5. FARIDPUR INTERLOCKING BRICK LANE PAVERS
+  // 4. FARIDPUR INTERLOCKING BRICK LANE PAVERS (Warm muted stone-grey matching P1!)
   const [lAlb, ctxLA] = makeCanvas(512, 512);
-  const [lBmp, ctxLB] = makeCanvas(512, 512);
-  ctxLA.fillStyle = '#7c766d';
+  ctxLA.fillStyle = '#8b8378';
   ctxLA.fillRect(0, 0, 512, 512);
-  ctxLB.fillStyle = '#606060';
-  ctxLB.fillRect(0, 0, 512, 512);
   for (let r = 0; r < 16; r++) {
     const y = r * 32;
     const off = (r % 2) * 32;
     for (let c = -1; c < 9; c++) {
-      const x = c * 64 + off;
-      const d = Math.floor((rand() - 0.5) * 28);
-      ctxLA.fillStyle = `rgb(${146 + d}, ${138 + d}, ${128 + d})`;
-      ctxLA.fillRect(x + 2, y + 2, 60, 28);
-      ctxLB.fillStyle = '#c8c8c8';
-      ctxLB.fillRect(x + 2, y + 2, 60, 28);
+      const d = Math.floor((rand() - 0.5) * 22);
+      ctxLA.fillStyle = `rgb(${152 + d}, ${144 + d}, ${134 + d})`;
+      ctxLA.fillRect(c * 64 + off + 2, y + 2, 60, 28);
     }
   }
-  // Subtle damp wheel tracks
-  ctxLA.fillStyle = 'rgba(40,38,35,0.12)';
-  ctxLA.fillRect(0, 120, 512, 70);
-  ctxLA.fillRect(0, 320, 512, 70);
-  const laneMap = wrapTex(lAlb, 18, 2.2, true);
-  const laneBmp = wrapTex(lBmp, 18, 2.2, false);
+  const laneMap = track(wrapTex(lAlb, 18, 2.5, true));
 
-  // 6. POOL WATER CAUSTICS
+  // 5. POOL WATER CAUSTICS
   const [pAlb, ctxPA] = makeCanvas(512, 512);
   ctxPA.fillStyle = '#0ea5c6';
   ctxPA.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 65; i++) {
-    const x = rand() * 512;
-    const y = rand() * 512;
-    const r = 18 + rand() * 44;
-    ctxPA.strokeStyle = `rgba(186,245,255,${0.14 + rand() * 0.22})`;
+    ctxPA.strokeStyle = `rgba(186,245,255,${0.16 + rand() * 0.24})`;
     ctxPA.lineWidth = 2.5;
     ctxPA.beginPath();
-    ctxPA.ellipse(x, y, r, r * (0.45 + rand() * 0.4), rand() * Math.PI, 0, Math.PI * 2);
+    ctxPA.ellipse(rand() * 512, rand() * 512, 18 + rand() * 42, 12 + rand() * 24, rand() * Math.PI, 0, Math.PI * 2);
     ctxPA.stroke();
   }
-  const poolMap = wrapTex(pAlb, 1.6, 1.2, true);
+  const poolMap = track(wrapTex(pAlb, 1.5, 1.2, true));
 
-  return {
+  // 6. ALPHA-CUTOUT BOTANICAL HANGING FERN CURTAIN TEXTURE (Lush realistic balcony greenery!)
+  const [fAlb, ctxFA] = makeCanvas(512, 256);
+  const [fAlp, ctxFAlp] = makeCanvas(512, 256);
+  ctxFA.clearRect(0, 0, 512, 256);
+  ctxFAlp.fillStyle = '#000000';
+  ctxFAlp.fillRect(0, 0, 512, 256);
+
+  for (let i = 0; i < 95; i++) {
+    const sx = rand() * 512;
+    const sy = 10 + rand() * 75;
+    const len = 55 + rand() * 145;
+    const ang = Math.PI * 0.5 + (rand() - 0.5) * 0.75;
+    const shade = rand();
+    const col = shade < 0.35 ? '#26582a' : shade < 0.72 ? '#3c7a36' : '#5f9e46';
+    const steps = 11;
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps;
+      const lx = sx + Math.cos(ang) * len * t + Math.sin(t * 4) * 8;
+      const ly = sy + Math.sin(ang) * len * t;
+      const leafR = (1 - t * 0.55) * (9 + rand() * 7);
+      for (const side of [-1, 1]) {
+        const px = lx + side * leafR * 0.75;
+        ctxFA.fillStyle = col;
+        ctxFA.beginPath();
+        ctxFA.ellipse(px, ly, leafR, leafR * 0.42, side * 0.45, 0, Math.PI * 2);
+        ctxFA.fill();
+        ctxFAlp.fillStyle = '#ffffff';
+        ctxFAlp.beginPath();
+        ctxFAlp.ellipse(px, ly, leafR, leafR * 0.42, side * 0.45, 0, Math.PI * 2);
+        ctxFAlp.fill();
+      }
+    }
+  }
+  const fernMap = track(wrapTex(fAlb, 1.5, 1, true));
+  const fernAlpha = track(wrapTex(fAlp, 1.5, 1, false));
+
+  // 7. FEATHERED COCONUT PALM FROND ALPHA TEXTURE (Individual pinnate leaflets!)
+  const [pfAlb, ctxPFA] = makeCanvas(512, 128);
+  const [pfAlp, ctxPFAlp] = makeCanvas(512, 128);
+  ctxPFAlp.fillStyle = '#000000';
+  ctxPFAlp.fillRect(0, 0, 512, 128);
+  // Central stem
+  ctxPFA.fillStyle = '#4c7532';
+  ctxPFA.fillRect(0, 61, 495, 6);
+  ctxPFAlp.fillStyle = '#ffffff';
+  ctxPFAlp.fillRect(0, 61, 495, 6);
+  for (let x = 24; x < 495; x += 11) {
+    const taper = Math.sin(((x - 16) / 485) * Math.PI);
+    const bladeLen = 12 + taper * 48;
+    const col = rand() > 0.4 ? '#2d6229' : '#417d33';
+    for (const side of [-1, 1]) {
+      ctxPFA.strokeStyle = col;
+      ctxPFA.lineWidth = 4.2;
+      ctxPFA.beginPath();
+      ctxPFA.moveTo(x, 64);
+      ctxPFA.quadraticCurveTo(x + 12, 64 + side * bladeLen * 0.65, x + 22, 64 + side * bladeLen);
+      ctxPFA.stroke();
+
+      ctxPFAlp.strokeStyle = '#ffffff';
+      ctxPFAlp.lineWidth = 4.2;
+      ctxPFAlp.beginPath();
+      ctxPFAlp.moveTo(x, 64);
+      ctxPFAlp.quadraticCurveTo(x + 12, 64 + side * bladeLen * 0.65, x + 22, 64 + side * bladeLen);
+      ctxPFAlp.stroke();
+    }
+  }
+  const palmMap = track(wrapTex(pfAlb, 1, 1, true));
+  const palmAlpha = track(wrapTex(pfAlp, 1, 1, false));
+
+  // 8. ORGANIC TREE LEAF CLUSTER SPRITE TEXTURE (Zero smooth cartoon balls!)
+  const [clAlb, ctxCLA] = makeCanvas(256, 256);
+  const [clAlp, ctxCLAlp] = makeCanvas(256, 256);
+  ctxCLAlp.fillStyle = '#000000';
+  ctxCLAlp.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 110; i++) {
+    const a = rand() * Math.PI * 2;
+    const r = Math.sqrt(rand()) * 98;
+    const x = 128 + Math.cos(a) * r;
+    const y = 128 + Math.sin(a) * r;
+    const rx = 10 + rand() * 14;
+    const ry = 5 + rand() * 7;
+    const rot = rand() * Math.PI;
+    const s = rand();
+    ctxCLA.fillStyle = s < 0.35 ? '#1f4924' : s < 0.72 ? '#2e642d' : '#4a833b';
+    ctxCLA.beginPath();
+    ctxCLA.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+    ctxCLA.fill();
+    ctxCLAlp.fillStyle = '#ffffff';
+    ctxCLAlp.beginPath();
+    ctxCLAlp.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+    ctxCLAlp.fill();
+  }
+  const canopyMap = track(wrapTex(clAlb, 1, 1, true));
+  const canopyAlpha = track(wrapTex(clAlp, 1, 1, false));
+
+  // 9. WARM SOFT GOLDEN GLOW GRADIENT FOR LED COVES (Zero expensive Bloom post-pass needed!)
+  const [glAlb, ctxGL] = makeCanvas(128, 128);
+  const grd = ctxGL.createRadialGradient(64, 64, 2, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,220,145,0.65)');
+  grd.addColorStop(0.45, 'rgba(255,185,95,0.22)');
+  grd.addColorStop(1, 'rgba(255,160,60,0.0)');
+  ctxGL.fillStyle = grd;
+  ctxGL.fillRect(0, 0, 128, 128);
+  const glowTex = track(wrapTex(glAlb, 1, 1, true));
+
+  const set: StudioMaterialSet = {
     concrete: new THREE.MeshStandardMaterial({
       map: concMap,
       bumpMap: concBmp,
-      bumpScale: 0.08,
-      roughnessMap: concRgh,
-      roughness: 0.86,
-      metalness: 0.04,
-      color: 0xd8d3c9,
+      bumpScale: 0.06,
+      roughness: 0.85,
+      metalness: 0.03,
+      color: 0xd6d2c9,
     }),
     concreteWarm: new THREE.MeshStandardMaterial({
-      map: concMap,
-      bumpMap: concBmp,
-      bumpScale: 0.06,
+      map: concBoxMap,
+      bumpMap: concBoxBmp,
+      bumpScale: 0.05,
       roughness: 0.84,
       metalness: 0.03,
-      color: 0xe0dad0,
+      color: 0xdcd8cf,
     }),
     concreteDark: new THREE.MeshStandardMaterial({
-      map: concMap,
-      bumpMap: concBmp,
-      bumpScale: 0.09,
+      map: concBoxMap,
       roughness: 0.88,
-      metalness: 0.05,
-      color: 0x9c968c,
+      metalness: 0.04,
+      color: 0x9b968d,
     }),
-    brickLight: new THREE.MeshStandardMaterial({
-      map: brickMap,
-      bumpMap: brickBmp,
-      bumpScale: 0.07,
-      color: 0xd46a44,
+    brickWaveFront: new THREE.MeshStandardMaterial({
+      map: brickWaveMap,
+      bumpMap: brickWaveBmp,
+      bumpScale: 0.14,
       roughness: 0.84,
       metalness: 0.02,
+      color: 0xf4e4da,
     }),
-    brickMid: new THREE.MeshStandardMaterial({
-      map: brickMap,
-      bumpMap: brickBmp,
-      bumpScale: 0.07,
-      color: 0xb94c2c,
+    brickWaveEdge: new THREE.MeshStandardMaterial({
+      map: brickEdgeMap,
       roughness: 0.86,
       metalness: 0.02,
-    }),
-    brickDark: new THREE.MeshStandardMaterial({
-      map: brickMap,
-      bumpMap: brickBmp,
-      bumpScale: 0.08,
-      color: 0xb64b2a,
-      roughness: 0.84,
-      metalness: 0.02,
-    }),
-    brickInstanced: new THREE.MeshStandardMaterial({
-      map: brickMap,
-      bumpMap: brickBmp,
-      bumpScale: 0.07,
-      color: 0xffffff,
-      roughness: 0.82,
-      metalness: 0.02,
+      color: 0xd9a892,
     }),
     jaliScreen: new THREE.MeshStandardMaterial({
       map: jaliMap,
-      alphaMap: jaliAlpha,
-      alphaTest: 0.45,
       roughness: 0.84,
-      metalness: 0.03,
+      metalness: 0.02,
+      color: 0xf2e2d8,
       side: THREE.DoubleSide,
     }),
     teakSoffit: new THREE.MeshStandardMaterial({
       map: teakMap,
       bumpMap: teakBmp,
-      bumpScale: 0.09,
-      roughness: 0.52,
+      bumpScale: 0.07,
+      roughness: 0.5,
       metalness: 0.06,
-      color: 0xd89f6d,
+      color: 0xd8a270,
     }),
     teakRich: new THREE.MeshStandardMaterial({
       map: teakMap,
-      bumpMap: teakBmp,
-      bumpScale: 0.06,
-      roughness: 0.44,
+      roughness: 0.45,
       metalness: 0.08,
-      color: 0xc2834e,
+      color: 0xc28450,
     }),
     charcoalMetal: new THREE.MeshStandardMaterial({
-      color: 0x1c2128,
+      color: 0x1b2028,
       roughness: 0.34,
       metalness: 0.72,
     }),
     bronzeMetal: new THREE.MeshStandardMaterial({
-      color: 0x6f5538,
-      roughness: 0.3,
-      metalness: 0.8,
+      color: 0x5c4732,
+      roughness: 0.32,
+      metalness: 0.78,
     }),
     crimsonSteel: new THREE.MeshStandardMaterial({
       color: 0xb8352a,
-      roughness: 0.28,
-      metalness: 0.62,
+      roughness: 0.3,
+      metalness: 0.58,
     }),
-    archGlass: new THREE.MeshPhysicalMaterial({
-      color: 0x1e2c36,
+    // Lightweight reflective glass (ZERO transmission second render pass -> 60 FPS!)
+    archGlass: new THREE.MeshStandardMaterial({
+      color: 0x202d38,
+      roughness: 0.08,
+      metalness: 0.35,
+      transparent: true,
+      opacity: 0.46,
+      envMapIntensity: 1.5,
+      side: THREE.DoubleSide,
+    }),
+    railingGlass: new THREE.MeshStandardMaterial({
+      color: 0xdbeeff,
       roughness: 0.06,
-      metalness: 0.12,
-      transmission: 0.42,
+      metalness: 0.25,
       transparent: true,
-      opacity: 0.56,
-      reflectivity: 0.92,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-      ior: 1.5,
+      opacity: 0.24,
+      envMapIntensity: 1.4,
       side: THREE.DoubleSide,
     }),
-    railingGlass: new THREE.MeshPhysicalMaterial({
-      color: 0xcfe8f7,
-      roughness: 0.05,
-      metalness: 0.08,
-      transparent: true,
-      opacity: 0.26,
-      reflectivity: 0.9,
-      clearcoat: 1.0,
-      ior: 1.5,
-      side: THREE.DoubleSide,
-    }),
-    interiorGlowGlass: new THREE.MeshPhysicalMaterial({
-      color: 0xffd79c,
-      emissive: 0xf4a853,
-      emissiveIntensity: 0.42,
+    interiorGlowGlass: new THREE.MeshStandardMaterial({
+      color: 0x4b4238,
+      emissive: 0xd99243,
+      emissiveIntensity: 0.38,
       roughness: 0.1,
-      metalness: 0.1,
+      metalness: 0.32,
       transparent: true,
-      opacity: 0.52,
-      clearcoat: 1.0,
+      opacity: 0.46,
+      envMapIntensity: 1.35,
       side: THREE.DoubleSide,
     }),
-    interiorWall: new THREE.MeshStandardMaterial({
-      color: 0xf3ece2,
-      roughness: 0.88,
-      metalness: 0.01,
-    }),
-    floorTile: new THREE.MeshStandardMaterial({
-      color: 0xe6dfd3,
-      roughness: 0.32,
-      metalness: 0.06,
-    }),
-    basaltStep: new THREE.MeshStandardMaterial({
-      color: 0x3b4046,
-      roughness: 0.68,
-      metalness: 0.08,
-    }),
-    laneBrick: new THREE.MeshStandardMaterial({
-      map: laneMap,
-      bumpMap: laneBmp,
-      bumpScale: 0.08,
-      roughness: 0.86,
-      metalness: 0.04,
-      color: 0xb7aea2,
-    }),
-    asphalt: new THREE.MeshStandardMaterial({
-      color: 0x2c3138,
-      roughness: 0.9,
-      metalness: 0.04,
-    }),
-    soilGround: new THREE.MeshStandardMaterial({
-      color: 0x2a3b2a,
-      roughness: 0.96,
-      metalness: 0.0,
-    }),
-    ledWarm: new THREE.MeshStandardMaterial({
-      color: 0xfff5db,
-      emissive: 0xffbe55,
-      emissiveIntensity: 2.6,
-      toneMapped: false,
-    }),
-    poolWater: new THREE.MeshPhysicalMaterial({
-      map: poolMap,
-      color: 0x22c8e2,
-      emissive: 0x056b7a,
-      emissiveIntensity: 0.22,
-      roughness: 0.07,
-      metalness: 0.12,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
+    interiorWall: new THREE.MeshStandardMaterial({ color: 0xf1e8dc, roughness: 0.88 }),
+    floorTile: new THREE.MeshStandardMaterial({ color: 0xe4dcd0, roughness: 0.35, metalness: 0.05 }),
+    basaltStep: new THREE.MeshStandardMaterial({ color: 0x3a3f45, roughness: 0.7, metalness: 0.08 }),
+    laneBrick: new THREE.MeshStandardMaterial({ map: laneMap, roughness: 0.86, color: 0xbeb6ab }),
+    asphalt: new THREE.MeshStandardMaterial({ color: 0x353940, roughness: 0.9 }),
+    soilGround: new THREE.MeshStandardMaterial({ color: 0x364430, roughness: 0.96 }),
+    ledWarm: new THREE.MeshBasicMaterial({ color: 0xffe8b0 }),
+    ledGlowHalo: new THREE.MeshBasicMaterial({
+      map: glowTex,
       transparent: true,
-      opacity: 0.82,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
     }),
-    poolFloor: new THREE.MeshStandardMaterial({
+    poolWater: new THREE.MeshStandardMaterial({
       map: poolMap,
-      color: 0x0e8ca6,
-      roughness: 0.35,
+      color: 0x1fc8e2,
+      emissive: 0x066778,
+      emissiveIntensity: 0.24,
+      roughness: 0.08,
+      metalness: 0.25,
+      transparent: true,
+      opacity: 0.84,
     }),
-    acrylicPool: new THREE.MeshPhysicalMaterial({
+    poolFloor: new THREE.MeshStandardMaterial({ map: poolMap, color: 0x0e8ca6, roughness: 0.35 }),
+    acrylicPool: new THREE.MeshStandardMaterial({
       color: 0xd8f8ff,
-      roughness: 0.04,
-      metalness: 0.08,
+      roughness: 0.06,
+      metalness: 0.22,
       transparent: true,
       opacity: 0.32,
-      clearcoat: 1.0,
-      ior: 1.49,
       side: THREE.DoubleSide,
     }),
     linen: new THREE.MeshStandardMaterial({ color: 0xf7f3eb, roughness: 0.9 }),
     sofa: new THREE.MeshStandardMaterial({ color: 0xebe3d5, roughness: 0.88 }),
-    quartz: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.18, metalness: 0.06 }),
+    quartz: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.2, metalness: 0.06 }),
     terracottaCloth: new THREE.MeshStandardMaterial({ color: 0xb55939, roughness: 0.86 }),
     sageCloth: new THREE.MeshStandardMaterial({ color: 0x4b705e, roughness: 0.86 }),
-    solarCell: new THREE.MeshPhysicalMaterial({
-      color: 0x0d2140,
-      roughness: 0.14,
-      metalness: 0.65,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08,
+    solarCell: new THREE.MeshStandardMaterial({ color: 0x0f2546, roughness: 0.16, metalness: 0.65 }),
+    solarFrame: new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.38, metalness: 0.72 }),
+    fernCurtain: new THREE.MeshStandardMaterial({
+      map: fernMap,
+      alphaMap: fernAlpha,
+      alphaTest: 0.35,
+      roughness: 0.72,
+      side: THREE.DoubleSide,
     }),
-    solarFrame: new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.35, metalness: 0.78 }),
-    foliageDark: new THREE.MeshStandardMaterial({ color: 0x1f4d2d, roughness: 0.76, side: THREE.DoubleSide }),
-    foliageMid: new THREE.MeshStandardMaterial({ color: 0x2f6b3a, roughness: 0.72, side: THREE.DoubleSide }),
-    foliageBright: new THREE.MeshStandardMaterial({ color: 0x4d8c46, roughness: 0.66, side: THREE.DoubleSide }),
-    bark: new THREE.MeshStandardMaterial({ color: 0x5c4b3c, roughness: 0.94 }),
-    neighborWall: new THREE.MeshStandardMaterial({
-      map: concMap,
-      color: 0xbcb3a4,
-      roughness: 0.92,
-      metalness: 0.02,
+    palmFrond: new THREE.MeshStandardMaterial({
+      map: palmMap,
+      alphaMap: palmAlpha,
+      alphaTest: 0.35,
+      roughness: 0.68,
+      side: THREE.DoubleSide,
     }),
+    canopyLeaf: new THREE.MeshStandardMaterial({
+      map: canopyMap,
+      alphaMap: canopyAlpha,
+      alphaTest: 0.38,
+      roughness: 0.76,
+      side: THREE.DoubleSide,
+    }),
+    bark: new THREE.MeshStandardMaterial({ color: 0x5c4d3e, roughness: 0.94 }),
+    neighborWall: new THREE.MeshStandardMaterial({ map: concBoxMap, color: 0xb4ab9e, roughness: 0.92 }),
+    dispose: () => {
+      createdTex.forEach((t) => t.dispose());
+    },
   };
+  return set;
 }

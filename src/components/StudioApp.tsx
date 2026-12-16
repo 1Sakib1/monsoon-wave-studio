@@ -3,12 +3,14 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
+  BookOpen,
   Box,
   Compass,
   FileSpreadsheet,
   FlaskConical,
   Home,
   Image as ImageIcon,
+  Scale,
 } from 'lucide-react';
 import rawStudioData from '@/data/studio_data.json';
 import {
@@ -24,6 +26,8 @@ import { Studio3DView } from '@/components/sections/Studio3DView';
 import { CadBlueprintsView, SheetId } from '@/components/cad/CadBlueprintsView';
 import { GalleryView } from '@/components/sections/GalleryView';
 import { EngineeringView } from '@/components/sections/EngineeringView';
+import { ResearchAtlasView } from '@/components/sections/ResearchAtlasView';
+import { AssessCompareView } from '@/components/sections/AssessCompareView';
 
 const DATA = rawStudioData as unknown as StudioPayload;
 
@@ -32,13 +36,14 @@ const NAV_ITEMS: { id: StudioView; label: string; icon: React.ComponentType<{ cl
   { id: '3d', label: '3D Studio', icon: Box },
   { id: 'cad', label: 'White CAD', icon: FileSpreadsheet },
   { id: 'gallery', label: 'Photoreal Gallery', icon: ImageIcon },
-  { id: 'engineering', label: 'Engineering & BOQ', icon: FlaskConical },
+  { id: 'engineering', label: 'Science & BOQ', icon: FlaskConical },
+  { id: 'research', label: 'Site Research', icon: BookOpen },
+  { id: 'compare', label: 'Assess & Compare', icon: Scale },
 ];
 
 export const StudioApp: React.FC = () => {
   const searchParams = useSearchParams();
 
-  // Direct headless capture mode (?shot=hero|street|west|lounge|stairs|dollhouse|roof|aerial)
   const shotParam = searchParams.get('shot') as CameraPreset | null;
   const tabParam = searchParams.get('tab') as StudioView | null;
   const camParam = (searchParams.get('cam') as CameraPreset | null) ?? 'hero';
@@ -49,10 +54,9 @@ export const StudioApp: React.FC = () => {
   const nightParam = searchParams.get('night') === '1';
   const sliceParam = (searchParams.get('slice') as FloorSlice | null) ?? 'all';
 
+  const validTabs: StudioView[] = ['overview', '3d', 'cad', 'gallery', 'engineering', 'research', 'compare'];
   const [view, setView] = useState<StudioView>(
-    tabParam && ['overview', '3d', 'cad', 'gallery', 'engineering'].includes(tabParam)
-      ? tabParam
-      : 'overview'
+    tabParam && validTabs.includes(tabParam) ? tabParam : 'overview'
   );
   const [preset, setPreset] = useState<CameraPreset>(camParam);
   const [setback, setSetback] = useState<SetbackId>('pourashava');
@@ -64,7 +68,6 @@ export const StudioApp: React.FC = () => {
     return DATA.states[key] ?? Object.values(DATA.states)[0];
   }, [setback]);
 
-  // Pure full-screen 3D render mode for visual verification captures
   if (shotParam) {
     return (
       <Studio3DView
@@ -87,15 +90,13 @@ export const StudioApp: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-[#090b10] text-slate-100">
-      {/* Sleek Top Architectural Navigation */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#090b10]/85 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          {/* Brand */}
+        <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-2.5 px-3 py-2.5 sm:px-6">
           <button
             onClick={() => navigate('overview')}
-            className="flex items-center gap-3 text-left transition hover:opacity-90"
+            className="flex items-center gap-2.5 text-left transition hover:opacity-90"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 shadow-md shadow-amber-500/20">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 text-slate-950 shadow-md shadow-amber-500/20">
               <Compass className="h-5 w-5" />
             </div>
             <div>
@@ -108,8 +109,7 @@ export const StudioApp: React.FC = () => {
             </div>
           </button>
 
-          {/* Primary Navigation Pills */}
-          <nav className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-[#11151f] p-1">
+          <nav className="flex flex-wrap items-center gap-0.5 rounded-xl border border-white/10 bg-[#11151f] p-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = view === item.id;
@@ -117,7 +117,7 @@ export const StudioApp: React.FC = () => {
                 <button
                   key={item.id}
                   onClick={() => navigate(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
                     active
                       ? 'bg-amber-500 text-slate-950 shadow-sm'
                       : 'text-slate-300 hover:bg-white/5 hover:text-white'
@@ -130,8 +130,25 @@ export const StudioApp: React.FC = () => {
             })}
           </nav>
 
-          {/* Global Unit Toggle */}
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="hidden items-center gap-2 xl:flex">
+            <div className="inline-flex rounded-lg border border-white/10 bg-[#11151f] p-0.5 font-mono text-[11px]">
+              <button
+                onClick={() => setSetback('pourashava')}
+                className={`rounded-md px-2 py-1 font-bold transition ${
+                  setback === 'pourashava' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Pourashava
+              </button>
+              <button
+                onClick={() => setSetback('bnbc')}
+                className={`rounded-md px-2 py-1 font-bold transition ${
+                  setback === 'bnbc' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                BNBC
+              </button>
+            </div>
             <div className="inline-flex rounded-lg border border-white/10 bg-[#11151f] p-0.5 font-mono text-[11px]">
               <button
                 onClick={() => setUnit('imperial')}
@@ -154,11 +171,8 @@ export const StudioApp: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1">
-        {view === 'overview' && (
-          <OverviewView state={designState} unit={unit} onNavigate={navigate} />
-        )}
+        {view === 'overview' && <OverviewView state={designState} unit={unit} onNavigate={navigate} />}
         {view === '3d' && (
           <Studio3DView
             key={preset}
@@ -177,9 +191,7 @@ export const StudioApp: React.FC = () => {
             initialSheet={sheetParam}
           />
         )}
-        {view === 'gallery' && (
-          <GalleryView onOpenIn3D={(p) => navigate('3d', p)} />
-        )}
+        {view === 'gallery' && <GalleryView onOpenIn3D={(p) => navigate('3d', p)} />}
         {view === 'engineering' && (
           <EngineeringView
             data={DATA}
@@ -191,13 +203,21 @@ export const StudioApp: React.FC = () => {
             onTogglePiling={() => setUsePiling((p) => !p)}
           />
         )}
+        {view === 'research' && <ResearchAtlasView data={DATA} />}
+        {view === 'compare' && (
+          <AssessCompareView
+            data={DATA}
+            state={designState}
+            setback={setback}
+            onSelectSetback={setSetback}
+          />
+        )}
       </main>
 
-      {/* Clean Architectural Footer */}
       <footer className="mt-12 border-t border-white/10 bg-[#07090e] py-6">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6">
           <span className="font-mono">
-            The Monsoon Wave Residence · Chunaghata, Faridpur · Built with Next.js + React Three Fiber on Vercel
+            The Monsoon Wave Residence · Chunaghata, Faridpur · Unified Vercel + GitHub Architectural Studio
           </span>
           <span>Preliminary engineering studio — final construction requires BNBC/BUET structural stamp & 25m SPT soil test.</span>
         </div>

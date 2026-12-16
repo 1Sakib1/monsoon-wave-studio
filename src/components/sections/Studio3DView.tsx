@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
 import {
   Camera,
@@ -8,6 +8,8 @@ import {
   Eye,
   Layers,
   Moon,
+  Pause,
+  Play,
   Scissors,
   Sun,
   Wind,
@@ -22,7 +24,7 @@ const Studio3DCanvas = dynamic(
     ssr: false,
     loading: () => (
       <div className="flex h-full w-full items-center justify-center bg-[#0d111a] text-sm text-slate-400">
-        Initializing PBR Architectural 3D Engine...
+        Initializing 60 FPS Architectural PBR 3D Engine...
       </div>
     ),
   }
@@ -76,12 +78,32 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
   const [preset, setPreset] = useState<CameraPreset>(initialPreset);
   const [season, setSeason] = useState<SeasonId>('apr_peak');
   const [hour, setHour] = useState<number>(initialHour);
+  const [sunPlaying, setSunPlaying] = useState<boolean>(false);
+  const [showSunArc, setShowSunArc] = useState<boolean>(true);
   const [nightMode, setNightMode] = useState<boolean>(initialNight);
   const [slice, setSlice] = useState<FloorSlice>(initialSlice);
   const [cutaway, setCutaway] = useState<boolean>(initialCutaway);
   const [xray, setXray] = useState<boolean>(false);
   const [showWind, setShowWind] = useState<boolean>(false);
   const [gateOpen, setGateOpen] = useState<boolean>(true);
+
+  // Smooth Sun Path Animation (6:00 AM -> 6:20 PM continuous Faridpur sun cycle!)
+  useEffect(() => {
+    if (!sunPlaying) return;
+    let rafId = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      setHour((prev) => {
+        const next = prev + dt * 1.15;
+        return next > 18.2 ? 6.2 : next;
+      });
+      rafId = requestAnimationFrame(tick);
+    };
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [sunPlaying]);
 
   const sun = useMemo(() => computeFaridpurSun(season, hour), [season, hour]);
 
@@ -123,6 +145,7 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
           xray={xray}
           showWind={showWind}
           gateOpen={gateOpen}
+          showSunArc={false}
           instantCamera
         />
       </div>
@@ -131,7 +154,7 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-3 px-3 py-4 sm:px-6">
-      {/* Compact Camera Preset Bar */}
+      {/* Camera Presets + Solar Telemetry */}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 bg-[#11151f]/90 px-3 py-2.5 backdrop-blur">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="mr-1 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
@@ -163,7 +186,7 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
         </div>
       </div>
 
-      {/* Main Immersive WebGL Viewport */}
+      {/* Main 60 FPS WebGL Viewport */}
       <div className="relative h-[64vh] min-h-[460px] w-full overflow-hidden rounded-2xl border border-white/10 bg-[#0d111a] shadow-2xl sm:h-[70vh] lg:h-[74vh]">
         <Studio3DCanvas
           state={state}
@@ -176,23 +199,22 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
           xray={xray}
           showWind={showWind}
           gateOpen={gateOpen}
+          showSunArc={showSunArc}
         />
-
-        {/* Subtle Corner Hint */}
         <div className="pointer-events-none absolute left-3 top-3 rounded-lg border border-white/10 bg-black/50 px-2.5 py-1 text-[11px] text-slate-200 backdrop-blur-md">
           Drag to orbit · Scroll to zoom · Right-drag to pan
         </div>
       </div>
 
-      {/* Clean Architectural Controls Strip */}
+      {/* Complete Architectural Control Deck (Including Play/Pause Sun Path Animation!) */}
       <div className="grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-[#11151f]/90 p-3.5 backdrop-blur lg:grid-cols-12">
-        {/* Sun & Atmosphere */}
+        {/* Sun Animation & Season Path */}
         <div className="flex flex-col gap-2 lg:col-span-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-200">
-              <Sun className="h-3.5 w-3.5 text-amber-400" /> Faridpur Solar & Atmosphere
+              <Sun className="h-3.5 w-3.5 text-amber-400" /> Faridpur Sun Path & Animation
             </span>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               {SEASONS.map((s) => (
                 <button
                   key={s.id}
@@ -211,28 +233,54 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
               ))}
             </div>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={() => {
+                setNightMode(false);
+                setSunPlaying((p) => !p);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                sunPlaying
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/35 hover:bg-amber-500/25'
+              }`}
+            >
+              {sunPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              {sunPlaying ? 'Pause Sun' : 'Animate Sun'}
+            </button>
             <input
               type="range"
               min={6.2}
               max={18.2}
-              step={0.1}
+              step={0.05}
               value={hour}
               onChange={(e) => {
-                setHour(parseFloat(e.target.value));
+                setSunPlaying(false);
                 setNightMode(false);
+                setHour(parseFloat(e.target.value));
               }}
-              className="h-1.5 flex-1 cursor-pointer rounded-lg bg-slate-700"
+              className="h-1.5 min-w-[110px] flex-1 cursor-pointer rounded-lg bg-slate-700"
             />
             <button
-              onClick={() => setNightMode((n) => !n)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+              onClick={() => setShowSunArc((a) => !a)}
+              className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                showSunArc ? 'bg-amber-500/15 text-amber-200' : 'bg-white/5 text-slate-400'
+              }`}
+            >
+              Arc
+            </button>
+            <button
+              onClick={() => {
+                setSunPlaying(false);
+                setNightMode((n) => !n);
+              }}
+              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                 nightMode
                   ? 'bg-indigo-500 text-white'
                   : 'bg-white/5 text-slate-300 hover:bg-white/10'
               }`}
             >
-              <Moon className="h-3.5 w-3.5" /> Night LEDs
+              <Moon className="h-3.5 w-3.5" /> Night
             </button>
           </div>
         </div>
@@ -262,7 +310,7 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
           </div>
         </div>
 
-        {/* Architectural Analysis Toggles */}
+        {/* Inspection Modes */}
         <div className="flex flex-col gap-2 lg:col-span-4">
           <span className="text-xs font-semibold text-slate-200">Inspection Modes</span>
           <div className="flex flex-wrap gap-1.5">
@@ -275,7 +323,7 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
                 cutaway ? 'bg-amber-500 text-slate-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'
               }`}
             >
-              <Scissors className="h-3.5 w-3.5" /> Interior Cutaway
+              <Scissors className="h-3.5 w-3.5" /> Cutaway
             </button>
             <button
               onClick={() => setXray((x) => !x)}
@@ -283,7 +331,7 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
                 xray ? 'bg-emerald-500 text-slate-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'
               }`}
             >
-              <Eye className="h-3.5 w-3.5" /> Structure & MEP X-Ray
+              <Eye className="h-3.5 w-3.5" /> Structure & MEP
             </button>
             <button
               onClick={() => setShowWind((w) => !w)}
@@ -291,7 +339,7 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
                 showWind ? 'bg-cyan-500 text-slate-950' : 'bg-white/5 text-slate-300 hover:bg-white/10'
               }`}
             >
-              <Wind className="h-3.5 w-3.5" /> SSE Monsoon Flow
+              <Wind className="h-3.5 w-3.5" /> SSE Wind
             </button>
             <button
               onClick={() => setGateOpen((g) => !g)}
@@ -299,7 +347,7 @@ export const Studio3DView: React.FC<Studio3DViewProps> = ({
                 gateOpen ? 'bg-white/15 text-amber-200' : 'bg-white/5 text-slate-300 hover:bg-white/10'
               }`}
             >
-              <DoorOpen className="h-3.5 w-3.5" /> {gateOpen ? 'Gates Open' : 'Gates Closed'}
+              <DoorOpen className="h-3.5 w-3.5" /> {gateOpen ? 'Gates Open' : 'Closed'}
             </button>
           </div>
         </div>

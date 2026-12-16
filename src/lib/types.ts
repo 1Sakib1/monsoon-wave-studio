@@ -2,7 +2,7 @@ export type SetbackId = 'pourashava' | 'bnbc';
 export type UnitSystem = 'imperial' | 'metric';
 export type SeasonId = 'apr_peak' | 'jun_solstice' | 'sep_monsoon' | 'dec_winter';
 export type FloorSlice = 'all' | 'roof' | 'f2' | 'f1' | 'gf';
-export type StudioView = 'overview' | '3d' | 'cad' | 'gallery' | 'engineering';
+export type StudioView = 'overview' | '3d' | 'cad' | 'gallery' | 'engineering' | 'research' | 'compare';
 export type CameraPreset =
   | 'hero'
   | 'street'
@@ -365,6 +365,31 @@ export interface StudioPayload {
       verdict: string;
       status: 'PASS' | 'WARN' | 'FAIL';
     }[];
+    design_rules?: {
+      id: string;
+      domain: string;
+      finding: string;
+      rule: string;
+      impact: string;
+    }[];
   };
   states: Record<string, DesignState>;
+  comparison_matrix?: {
+    key: string;
+    code: string;
+    name: string;
+    setback: string;
+    enclosed_sqft: number;
+    balcony_sqft: number;
+    west_heat_red_pct: number;
+    ac_tonnage_tr: number;
+    ach: number;
+    pool_deflection: string;
+    parking_gap_in: number;
+    parking_status: string;
+    phase1_shallow_lakh: number;
+    total_shallow_lakh: number;
+    overall_score: number;
+  }[];
+  changelog?: { version: string; date: string; gate: string; notes: string[] }[];
 }

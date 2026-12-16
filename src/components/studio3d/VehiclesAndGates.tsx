@@ -88,19 +88,15 @@ const SculptedCar: React.FC<SculptedCarProps> = ({
     return {
       bodyGeo: bGeo,
       cabinGeo: cGeo,
-      bodyMat: new THREE.MeshPhysicalMaterial({
+      bodyMat: new THREE.MeshStandardMaterial({
         color: bodyColor,
-        metalness: 0.62,
-        roughness: 0.22,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
+        metalness: 0.68,
+        roughness: 0.2,
       }),
-      glassMat: new THREE.MeshPhysicalMaterial({
-        color: '#0e1722',
-        metalness: 0.2,
-        roughness: 0.06,
-        clearcoat: 1.0,
-        reflectivity: 0.95,
+      glassMat: new THREE.MeshStandardMaterial({
+        color: '#0a1018',
+        metalness: 0.85,
+        roughness: 0.08,
       }),
       wheelMat: new THREE.MeshStandardMaterial({ color: '#14171c', roughness: 0.88 }),
       alloyMat: new THREE.MeshStandardMaterial({ color: '#d6dde6', metalness: 0.9, roughness: 0.18 }),
@@ -122,8 +118,15 @@ const SculptedCar: React.FC<SculptedCarProps> = ({
     <group position={position}>
       {/* Sculpted Main Chassis */}
       <mesh geometry={bodyGeo} material={bodyMat} castShadow receiveShadow />
-      {/* Dark Tinted Greenhouse Glass */}
+      {/* Dark Tinted Greenhouse Glass + Explicit Raked Front Windshield Panel (Facing -Z North Street!) */}
       <mesh geometry={cabinGeo} material={glassMat} />
+      <mesh
+        position={[0, isSuv ? 4.22 : 3.56, -lengthFt * 0.16]}
+        rotation={[isSuv ? -0.78 : -0.88, 0, 0]}
+        material={glassMat}
+      >
+        <boxGeometry args={[widthFt * 0.84, isSuv ? 2.55 : 2.35, 0.12]} />
+      </mesh>
 
       {/* Front Grille + Chrome Accent + Glowing LED DRL Headlights (Facing -Z North Street!) */}
       <mesh position={[0, frontY - 0.28, -lengthFt * 0.495]} material={mats.charcoalMetal}>
