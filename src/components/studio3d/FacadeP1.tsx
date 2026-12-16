@@ -281,18 +281,20 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
     [xEastUpper, yA]
   );
 
-  const canopyY = eRF + wallHRF + 0.9;
-  const canopyW = coreW - 1.4;
-  const canopyD = yD - yA + 6.2;
-  const canopyZ = (yA - 4.2 + yD + 1.8) * 0.5;
-  const wingW = canopyW - 2.0;
+  const canopyY = eRF + wallHRF + 0.95;
+  const canopyW = coreW + 1.4;
+  const canopyD = yD - yA + 6.4;
+  const canopyZ = (yA - 4.4 + yD + 2.0) * 0.5;
+  const roofPitchRad = THREE.MathUtils.degToRad(3.5);
+  const canopyPivotY = canopyY + 1.28;
+  const wingW = canopyW - 3.0;
   const pvW = (wingW - 1.4) / 6 - 0.22;
 
-  const ohtW = xE - xSp - 0.8;
-  const ohtL = 7.8;
-  const ohtH = 3.6;
-  const ohtX = xSp + ohtW * 0.5 + 0.2;
-  const ohtY = yC + 3.6;
+  const ohtW = xE - xSp - 1.1;
+  const ohtL = 7.0;
+  const ohtH = 3.0;
+  const ohtX = xSp + ohtW * 0.5 + 0.35;
+  const ohtY = yC + 8.6;
 
   const seBalcPts = balconies.southRear.poly;
   const seOuterLip = balconies.southRear.outerArc;
@@ -460,7 +462,7 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
         </group>
       )}
 
-      {/* 4. 3F ROOF CROWN: PROJECTING CURVED CRESCENT + FLOATING BACKLIT TEAK CANOPY + 2-ROW 20°S SOLAR */}
+      {/* 4. 3F ROOF CROWN: LIGHTWEIGHT 75mm PUF INSULATED STANDING-SEAM STEEL SHADE ROOF (NO HEAVY RCC!) */}
       {showRoof && (
         <group>
           {!cutaway && (
@@ -469,40 +471,114 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
 
           {slice === 'all' && (
             <group>
-              <mesh position={[wx(midX - 0.1), canopyY + 0.45, wz(canopyZ)]} material={mats.charcoalMetal} castShadow>
-                <boxGeometry args={[canopyW, 0.9, canopyD]} />
+              {/* Steel Clerestory Support Columns & Monsoon Ventilation Ribbon bridging 3F wall top to pitched shade rafters */}
+              {[xW + 0.45, midX, xE - 0.45].map((cx, ci) =>
+                [yA + 0.45, yC, yD - 0.45].map((cy, cyi) => {
+                  const dz = cy - canopyZ;
+                  const topY = canopyPivotY - dz * Math.sin(roofPitchRad) - 0.16;
+                  const postH = Math.max(0.25, topY - canopyY);
+                  return (
+                    <mesh key={`rf-post-${ci}-${cyi}`} position={[wx(cx), canopyY + postH * 0.5, wz(cy)]} material={mats.charcoalMetal}>
+                      <boxGeometry args={[0.32, postH, 0.32]} />
+                    </mesh>
+                  );
+                })
+              )}
+              {/* North & West/East High Clerestory Glazing Strip sealing the gentle 3.5° roof rise for thermal stack exhaust */}
+              <mesh position={[wx(midX), canopyY + 0.92, wz(yA + 0.35)]} material={mats.archGlass}>
+                <boxGeometry args={[coreW - 0.9, 1.78, 0.12]} />
               </mesh>
-              <mesh position={[wx(midX - 0.1), canopyY - 0.04, wz(canopyZ)]} material={mats.teakSoffit}>
-                <boxGeometry args={[canopyW - 0.75, 0.16, canopyD - 0.75]} />
-              </mesh>
-              <mesh position={[wx(midX - 0.1), canopyY - 0.14, wz(yA - 3.1)]} material={mats.ledWarm}>
-                <boxGeometry args={[canopyW - 1.4, 0.11, 0.22]} />
-              </mesh>
-              <mesh position={[wx(midX - 0.1), canopyY - 0.35, wz(yA - 3.0)]} material={mats.ledGlowHalo}>
-                <planeGeometry args={[canopyW - 1.0, 2.6]} />
+              <mesh position={[wx(midX), canopyY + 1.78, wz(yA + 0.35)]} material={mats.charcoalMetal}>
+                <boxGeometry args={[coreW - 0.6, 0.14, 0.28]} />
               </mesh>
 
-              {/* Discreet Rear-Core 4,500L OHT */}
-              <mesh position={[wx(ohtX), eRF + wallHRF + 0.7 + ohtH * 0.5, wz(ohtY)]} material={mats.concrete} castShadow>
-                <boxGeometry args={[ohtW, ohtH, ohtL]} />
-              </mesh>
+              {/* LIGHTWEIGHT 75mm PUF INSULATED STANDING-SEAM STEEL SHADE CANOPY (Pitched 3.5° South, -38T Dead Load!) */}
+              <group position={[wx(midX - 0.1), canopyPivotY, wz(canopyZ)]} rotation={[roofPitchRad, 0, 0]}>
+                {/* 7 Exposed Matte-Charcoal Tubular Steel (RHS) Cantilevered Rafters */}
+                {Array.from({ length: 7 }).map((_, i) => {
+                  const rx = (-0.5 + i / 6) * (canopyW - 0.5);
+                  return (
+                    <mesh key={`rafter-${i}`} position={[rx, -0.14, 0]} material={mats.charcoalMetal} castShadow>
+                      <boxGeometry args={[0.24, 0.44, canopyD - 0.1]} />
+                    </mesh>
+                  );
+                })}
+                {/* 6 Cross Steel Purlins */}
+                {Array.from({ length: 6 }).map((_, i) => {
+                  const pz = (-0.46 + (i / 5) * 0.92) * canopyD;
+                  return (
+                    <mesh key={`purlin-${i}`} position={[0, 0.1, pz]} material={mats.charcoalMetal}>
+                      <boxGeometry args={[canopyW - 0.3, 0.16, 0.18]} />
+                    </mesh>
+                  );
+                })}
+                {/* Slim Insulated 75mm PUF Sandwich Roof Deck (0.28 W/m²K thermal barrier) */}
+                <mesh position={[0, 0.3, 0]} material={mats.charcoalMetal} castShadow receiveShadow>
+                  <boxGeometry args={[canopyW, 0.28, canopyD]} />
+                </mesh>
+                {/* 13 Crisp Raised Standing-Seam Metal Roof Ribs running North -> South */}
+                {Array.from({ length: 13 }).map((_, i) => {
+                  const sx = (-0.48 + (i / 12) * 0.96) * canopyW;
+                  return (
+                    <mesh key={`seam-${i}`} position={[sx, 0.49, 0]} material={mats.solarFrame} castShadow>
+                      <boxGeometry args={[0.1, 0.16, canopyD + 0.04]} />
+                    </mesh>
+                  );
+                })}
+                {/* Perimeter Brushed-Bronze Fascia Trim & South Rainwater Box Gutter */}
+                <mesh position={[0, 0.24, -canopyD * 0.5 - 0.04]} material={mats.bronzeMetal}>
+                  <boxGeometry args={[canopyW + 0.16, 0.42, 0.12]} />
+                </mesh>
+                <mesh position={[0, 0.16, canopyD * 0.5 + 0.12]} material={mats.charcoalMetal}>
+                  <boxGeometry args={[canopyW + 0.16, 0.36, 0.32]} />
+                </mesh>
+                {/* Warm Slatted Burma-Teak Underside Acoustic Ceiling Soffit + Recessed North Eave LED Glow */}
+                <mesh position={[0, -0.02, 0]} material={mats.teakSoffit}>
+                  <boxGeometry args={[canopyW - 0.55, 0.12, canopyD - 0.55]} />
+                </mesh>
+                <mesh position={[0, -0.18, -canopyD * 0.5 + 1.1]} material={mats.ledWarm}>
+                  <boxGeometry args={[canopyW - 1.4, 0.09, 0.2]} />
+                </mesh>
+                <mesh position={[0, -0.4, -canopyD * 0.5 + 1.2]} material={mats.ledGlowHalo}>
+                  <planeGeometry args={[canopyW - 1.0, 2.4]} />
+                </mesh>
+              </group>
 
-              {/* Cyclone-Rated 2-Row 20° True-South 11x580W Bifacial Solar Array */}
+              {/* Lightweight Concealed Rear 4,500L Insulated Polymer Water Tank on Galvanized Steel Frame (NO Heavy RCC OHT!) */}
+              <group position={[wx(ohtX), canopyPivotY - (ohtY - canopyZ) * Math.sin(roofPitchRad) + 0.45, wz(ohtY)]}>
+                {/* Slim Charcoal Louvered Aluminum Privacy Screen */}
+                <mesh position={[0, ohtH * 0.5, 0]} material={mats.charcoalMetal} castShadow>
+                  <boxGeometry args={[ohtW, ohtH, ohtL]} />
+                </mesh>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <mesh key={`oht-slat-${i}`} position={[-ohtW * 0.5 - 0.04, 0.45 + i * 0.52, 0]} material={mats.teakSoffit}>
+                    <boxGeometry args={[0.08, 0.22, ohtL - 0.2]} />
+                  </mesh>
+                ))}
+                {/* Top Brushed-Bronze Cap */}
+                <mesh position={[0, ohtH + 0.08, 0]} material={mats.bronzeMetal}>
+                  <boxGeometry args={[ohtW + 0.22, 0.14, ohtL + 0.22]} />
+                </mesh>
+              </group>
+
+              {/* Standing-Seam-Clamped 2-Row 20° True-South 11x580W (6.38 kW) Bifacial Solar Array (Zero Roof Penetrations!) */}
               {[0, 1].map((row) => {
                 const nCols = row === 0 ? 6 : 5;
                 const rowW = nCols * (pvW + 0.22) - 0.22;
+                const rowY = yA + 4.8 + row * 8.2;
+                const deckAtRowY = canopyPivotY - (rowY - canopyZ) * Math.sin(roofPitchRad) + 0.55;
                 return (
                   <group
                     key={row}
-                    position={[wx(midX - 0.1), canopyY + 1.45, wz(yA + 6.2 + row * 8.4)]}
+                    position={[wx(midX - 0.1), deckAtRowY + 0.95, wz(rowY)]}
                     rotation={[THREE.MathUtils.degToRad(20.0), 0, 0]}
                   >
                     <mesh material={mats.solarFrame}>
-                      <boxGeometry args={[rowW + 0.5, 0.15, 5.8]} />
+                      <boxGeometry args={[rowW + 0.5, 0.14, 5.6]} />
                     </mesh>
                     {Array.from({ length: nCols }).map((_, c) => (
-                      <mesh key={c} position={[-rowW * 0.5 + (c + 0.5) * pvW + c * 0.22, 0.14, 0]} material={mats.solarCell}>
-                        <boxGeometry args={[pvW - 0.14, 0.12, 5.5]} />
+                      <mesh key={c} position={[-rowW * 0.5 + (c + 0.5) * pvW + c * 0.22, 0.13, 0]} material={mats.solarCell}>
+                        <boxGeometry args={[pvW - 0.14, 0.11, 5.3]} />
                       </mesh>
                     ))}
                   </group>

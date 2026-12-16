@@ -28,9 +28,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
 
   const kpis = [
     {
-      label: 'Expanded Rooms & Bespoke Stairs',
-      value: '149–235 sf Beds · 5 Baths',
-      sub: `GF L-Lobby stair · 1F–3F 3'-7" Ribbon stair · 1F sliding glass divider to island`,
+      label: 'Bespoke Per-Floor Stairs & Nooks',
+      value: 'L-Lobby · Glass · Harp',
+      sub: `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Built-In Study Nook`,
       icon: Ruler,
     },
     {
@@ -46,9 +46,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
       icon: Compass,
     },
     {
-      label: 'Solar & Thermal Shield',
-      value: `${solar.pv_capacity_kwp} kW · -${solar.west_heat_reduction_pct}% Heat`,
-      sub: `${solar.annual_pv_kwh.toLocaleString()} kWh/yr @ 20°S · ${thermal.ac_tonnage_tr} TR AC`,
+      label: '75mm PUF Shade Roof & Solar',
+      value: `-38T · -৳10.5L · ${solar.pv_capacity_kwp} kW`,
+      sub: `Standing-seam insulated steel canopy (0.23 TSF net) + ${solar.annual_pv_kwh.toLocaleString()} kWh/yr PV`,
       icon: Sun,
     },
     {

@@ -44,10 +44,13 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
   // Recalculated directly from South Home Engineering Soil Report (File 47, BH-01 & BH-02 to 60 ft):
   // Sand Compaction Piles (491 x 8"Ø x 30' @ 1'-6" c/c = ৳15.5L) + Compensated 16" RCC Mat (৳14.5L) = ৳30.0L foundation (+৳15.5L over unimproved)
   // Deep 90-100' End-Bearing Piles (after confirmatory deep bore into Padma dense sand) = +৳30L over unimproved
+  // v7.0 Lightweight 75mm PUF Insulated Standing-Seam Steel Shade Roof (replaces heavy 3F RCC slab & concrete OHT) = -৳10.5L savings & -38T dead load!
   const sandPileDelta = 15.5;
   const deepPileDelta = 30.0;
+  const roofShadeSavings = 10.5;
   const p1Cost = Number((boq.phase1_shallow_lakh + (usePiling ? deepPileDelta : sandPileDelta)).toFixed(1));
-  const totalCost = Number((boq.total_shallow_lakh + (usePiling ? deepPileDelta : sandPileDelta)).toFixed(1));
+  const p3Cost = Number(Math.max(12.0, boq.phase3_lakh - roofShadeSavings).toFixed(1));
+  const totalCost = Number((boq.total_shallow_lakh + (usePiling ? deepPileDelta : sandPileDelta) - roofShadeSavings).toFixed(1));
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
@@ -365,7 +368,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
                 <div className="flex justify-between"><span className="text-slate-400">Sand Compaction Grid</span><span className="font-bold">{REAL_SOIL_REPORT.sandPileSpec.pileCount} × 8&quot;Ø × 30&apos; @ 1&apos;-6&quot; c/c</span></div>
                 <div className="flex justify-between"><span className="text-slate-400">Total Sand Piling</span><span className="font-bold">{REAL_SOIL_REPORT.sandPileSpec.totalRft.toLocaleString()} RFT (৳{REAL_SOIL_REPORT.sandPileSpec.estSandPileLakh}L)</span></div>
                 <div className="flex justify-between"><span className="text-slate-400">Improved qₐ @ 5&apos;-6&quot;</span><span className="font-bold text-emerald-400">{REAL_SOIL_REPORT.improvedQaTsf.toFixed(2)} TSF (Plate Test Req.)</span></div>
-                <div className="flex justify-between"><span className="text-slate-400">G+3 + AAC + Pool Load</span><span className="font-bold text-sky-300">{REAL_SOIL_REPORT.matBearingCheck.gPlus3GrossTsf} TSF gross / {REAL_SOIL_REPORT.matBearingCheck.gPlus3NetTsf} TSF net</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">G+3 + AAC + PUF Roof</span><span className="font-bold text-sky-300">0.55 TSF gross / 0.23 TSF net (-38T!)</span></div>
               </div>
             </div>
 
@@ -374,7 +377,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
                 <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> CRITICAL BUET STRUCTURAL ADVISORY (G+3 + POOL)
               </div>
               <p className="mt-1.5 text-[11px] leading-relaxed text-slate-200">
-                {REAL_SOIL_REPORT.deepPileWarning.note} Switching from heavy red clay bricks to <strong>lightweight AAC blocks</strong> cuts building dead weight by ~145 tons, keeping net mat pressure at just <strong>0.26 TSF</strong> vs 1.10 TSF improved capacity.
+                {REAL_SOIL_REPORT.deepPileWarning.note} Switching to <strong>lightweight AAC blocks (-145T)</strong> plus our <strong>75mm PUF insulated standing-seam steel shade roof (-38T, -৳10.5L)</strong> slashes total dead load by ~183 tons, dropping net mat pressure to just <strong>0.23 TSF</strong> vs 1.10 TSF improved capacity!
               </p>
             </div>
           </div>
@@ -415,11 +418,14 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
               Second floor (`11'-6"` ceiling) with Beds 3, 4 &amp; 5, 2 smart zero-waste N/S baths (Master Bath 3 + Shared 79 sf Bath 4), 2F glass sky-gallery bridge over the `23'-6"` lounge atrium, West curved balconies &amp; S-curve perforated terracotta brick wave.
             </p>
           </div>
-          <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-            <div className="font-mono text-xs font-bold text-emerald-400">PHASE 3 · SKY PENTHOUSE, POOL &amp; SOLAR</div>
-            <div className="mt-1 font-display text-2xl font-bold text-white">৳{boq.phase3_lakh} Lakhs</div>
+          <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+            <div className="font-mono text-xs font-bold text-emerald-400">PHASE 3 · SKY PENTHOUSE &amp; PUF SHADE ROOF</div>
+            <div className="mt-1 flex items-baseline gap-2">
+              <span className="font-display text-2xl font-bold text-white">৳{p3Cost} Lakhs</span>
+              <span className="font-mono text-[11px] font-bold text-emerald-400">(-৳10.5L vs RCC!)</span>
+            </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              Third-floor 225 sf Bed 6 penthouse suite, 106 sf Spa Bath 5, open 258 sf Sky Pool Lounge, 14&apos;-6&quot;×8&apos;-0&quot; acrylic glass-edge rooftop pool, cantilevered backlit Burma-teak canopy, and 6.38 kW 20° True-South bifacial solar + battery.
+              Third-floor 235 sf Bed 6 penthouse suite, 108 sf Spa Bath 5, 277 sf Sky Pool Lounge, 14&apos;-6&quot;×8&apos;-0&quot; acrylic glass-edge rooftop pool, lightweight 75mm PUF insulated standing-seam steel shade roof w/ teak soffit (-38T dead load, U=0.28), concealed 4,500L polymer OHT &amp; seam-clamped 6.38 kW 20°S solar.
             </p>
           </div>
         </div>

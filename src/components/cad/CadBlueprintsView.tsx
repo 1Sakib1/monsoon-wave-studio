@@ -339,12 +339,14 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
     );
   };
 
-  /** True Multi-Track Window / Slider / Louver Cut Symbol + Callout Tag */
+  /** True Multi-Track Window / Slider / Arch Lancet / Bath Privacy Capsule Cut Symbol + Callout Tag */
   const renderWindow = (w: BimWindow) => {
     const x0 = px(w.x);
     const y0 = py(w.y);
     const lenPx = w.len * S;
-    const col = w.kind === 'louver' ? '#0891b2' : w.kind === 'casement' ? '#d97706' : pal.winInk;
+    const isLancet = w.kind === 'arch_lancet';
+    const isCapsule = w.kind === 'bath_capsule';
+    const col = isCapsule || w.kind === 'louver' ? '#0891b2' : isLancet || w.kind === 'casement' ? '#d97706' : pal.winInk;
     return w.orient === 'H' ? (
       <g key={w.id}>
         <rect x={x0} y={y0 - 5.5} width={lenPx} height={11} fill={pal.paper} stroke={col} strokeWidth="1.2" />
@@ -354,10 +356,19 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
       </g>
     ) : (
       <g key={w.id}>
-        <rect x={x0 - 5.5} y={y0} width={11} height={lenPx} fill={pal.paper} stroke={col} strokeWidth="1.2" />
+        <rect x={x0 - 5.5} y={y0} width={11} height={lenPx} fill={pal.paper} stroke={col} strokeWidth={isLancet || isCapsule ? 1.45 : 1.2} />
+        {isLancet && (
+          <path d={`M ${x0 + 5.5},${y0} L ${x0 + 10.5},${y0 + 3} L ${x0 + 10.5},${y0 + lenPx - 3} L ${x0 + 5.5},${y0 + lenPx}`} fill="none" stroke={col} strokeWidth="1.2" />
+        )}
+        {isCapsule && (
+          <>
+            <line x1={x0 - 4} y1={y0 + lenPx * 0.35} x2={x0 + 4} y2={y0 + lenPx * 0.35} stroke={col} strokeWidth="0.9" />
+            <line x1={x0 - 4} y1={y0 + lenPx * 0.65} x2={x0 + 4} y2={y0 + lenPx * 0.65} stroke={col} strokeWidth="0.9" />
+          </>
+        )}
         <line x1={x0 - 1.8} y1={y0} x2={x0 - 1.8} y2={y0 + lenPx} stroke={col} strokeWidth="1" />
         <line x1={x0 + 1.8} y1={y0} x2={x0 + 1.8} y2={y0 + lenPx} stroke={col} strokeWidth="1" />
-        <text x={x0 - 9.5} y={y0 + lenPx * 0.5} textAnchor="middle" fill={col} fontSize="6" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(-90 ${x0 - 9.5} ${y0 + lenPx * 0.5})`}>{w.tag}</text>
+        <text x={x0 + (isLancet ? 16 : -9.5)} y={y0 + lenPx * 0.5} textAnchor="middle" fill={col} fontSize="5.7" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(-90 ${x0 + (isLancet ? 16 : -9.5)} ${y0 + lenPx * 0.5})`}>{w.tag}</text>
       </g>
     );
   };
@@ -746,12 +757,12 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     y={py(sheet === 'roof' ? (env.yC + upperStair.y1) * 0.5 : (upperStair.y0 + upperStair.y1) * 0.5)}
                     textAnchor="middle"
                     fill={pal.stairInk}
-                    fontSize="5.8"
+                    fontSize="5.5"
                     fontWeight="800"
                     fontFamily="JetBrains Mono"
                     transform={`rotate(-90 ${px((upperStair.x0 + upperStair.x1) * 0.5)} ${py(sheet === 'roof' ? (env.yC + upperStair.y1) * 0.5 : (upperStair.y0 + upperStair.y1) * 0.5)})`}
                   >
-                    {sheet === 'roof' ? 'DN 20R (GLASS RAIL)' : 'UP 20R (RIBBON)'}
+                    {sheet === 'roof' ? 'DN 19R (GLASS RAIL)' : sheet === 'f1' ? 'UP 19R (CANTILEVER)' : 'UP 19R (BRONZE HARP)'}
                   </text>
                 </g>
               )}
@@ -855,6 +866,38 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                         {k.diningChairs.map(([chx, chy], idx) => (
                           <rect key={`ch-${idx}`} x={px(chx) - 5} y={py(chy) - 5.5} width="10" height="11" rx="2" fill={pal.paper} stroke={pal.furnStroke} strokeWidth="0.95" />
                         ))}
+
+                        {/* 1F Under-Stair Sculpted Teak Display Plinth */}
+                        {activeFloor.underStairBench && (
+                          <g>
+                            <rect
+                              x={px(activeFloor.underStairBench.x)}
+                              y={py(activeFloor.underStairBench.y)}
+                              width={activeFloor.underStairBench.w * S}
+                              height={activeFloor.underStairBench.h * S}
+                              fill={pal.birFill}
+                              fillOpacity="0.6"
+                              stroke={pal.birStroke}
+                              strokeWidth="0.9"
+                              strokeDasharray="3 2"
+                            />
+                          </g>
+                        )}
+                      </g>
+                    );
+                  })()}
+
+                  {/* 2F Built-In Architectural Study Nook & Floating Bookshelf reclaiming Bath 3 East alcove! */}
+                  {sheet === 'f2' && activeFloor.studyNook && (() => {
+                    const sn = activeFloor.studyNook;
+                    return (
+                      <g>
+                        <rect x={px(sn.x)} y={py(sn.y)} width={sn.w * S} height={sn.h * S} rx="2" fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1.2" />
+                        <line x1={px(sn.x + 0.35)} y1={py(sn.y + 0.3)} x2={px(sn.x + 0.35)} y2={py(sn.y + sn.h - 0.3)} stroke={pal.birStroke} strokeWidth="0.7" strokeDasharray="3 2" />
+                        <circle cx={px(sn.x + sn.w + 0.75)} cy={py(sn.y + sn.h * 0.5)} r="6.5" fill={pal.paper} stroke={pal.furnStroke} strokeWidth="1.05" />
+                        <text x={px(sn.x + sn.w * 0.52)} y={py(sn.y + sn.h * 0.5)} textAnchor="middle" fill={pal.birStroke} fontSize="5.4" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(-90 ${px(sn.x + sn.w * 0.52)} ${py(sn.y + sn.h * 0.5)})`}>
+                          {sn.label}
+                        </text>
                       </g>
                     );
                   })()}
@@ -987,11 +1030,11 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 <line x1="12" y1="23" x2="244" y2="23" stroke={pal.gridLine} strokeWidth="0.7" />
                 <text x="12" y="36" fill={pal.inkMid} fontSize="6.5" fontFamily="JetBrains Mono">D2: 3&apos;-4&quot;×7&apos;-6&quot; Solid Teak · D3: 2&apos;-6&quot;×7&apos;-0&quot; Bath</text>
                 <text x="12" y="49" fill={pal.inkMid} fontSize="6.5" fontFamily="JetBrains Mono">D4: 5&apos;-6&quot; Double Glazed · D5: Flush Teak Bifold</text>
-                <text x="12" y="62" fill={pal.inkMid} fontSize="6.5" fontFamily="JetBrains Mono">SD1/2: Low-E Slider · W2: 14&apos;-6&quot; Stair Glazing</text>
+                <text x="12" y="62" fill={pal.inkMid} fontSize="6.3" fontFamily="JetBrains Mono">W2A–D: Stepped Arch Lancets · LV1: Bath Capsule</text>
                 <text x="12" y="75" fill={pal.birStroke} fontSize="6.5" fontWeight="700" fontFamily="JetBrains Mono">BIR: 2&apos;-0&quot; Flush Built-In Robe (All Bedrooms)</text>
                 <rect x="12" y="84" width="232" height="24" rx="2" fill={pal.paper} stroke={pal.gridLine} strokeWidth="0.9" />
                 <text x="20" y="95" fill={pal.ink} fontSize="6.4" fontWeight="800" fontFamily="JetBrains Mono">GENERAL NOTES · BNBC 2020 / DAG 3727</text>
-                <text x="20" y="104" fill={pal.inkMute} fontSize="5.8" fontFamily="JetBrains Mono">10&quot; AAC Ext · 5&quot; Int · 100% Wall-Flush Doors</text>
+                <text x="20" y="104" fill={pal.inkMute} fontSize="5.8" fontFamily="JetBrains Mono">10&quot; AAC · 75mm PUF Shade Roof · Wall-Flush Doors</text>
 
                 {/* Middle Column: Project Identity & Scale Bar */}
                 <line x1="560" y1="0" x2="560" y2="118" stroke={pal.ink} strokeWidth="1" />
@@ -1015,7 +1058,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 <text x="632" y="58" textAnchor="middle" fill={pal.ink} fontSize="24" fontWeight="800" fontFamily="JetBrains Mono">{activeFloor.sheetCode}</text>
                 <line x1="560" y1="74" x2="704" y2="74" stroke={pal.ink} strokeWidth="0.9" />
                 <text x="632" y="90" textAnchor="middle" fill={pal.inkMid} fontSize="6.8" fontWeight="700" fontFamily="JetBrains Mono">UNITS: {unit.toUpperCase()}</text>
-                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 6.1 · BNBC 2020</text>
+                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 7.0 · BNBC 2020</text>
               </g>
             </svg>
           ) : sheet === 'elevation' ? (
@@ -1051,12 +1094,17 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               <text x="160" y="48" textAnchor="middle" fill={pal.inkMute} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">◀ EAST EDGE (NEIGHBOR LAND)</text>
               <text x="488" y="48" textAnchor="middle" fill={pal.ink} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">WEST EDGE (MAIN ROAD SIDE) ▶</text>
 
-              <polygon points="196,114 484,114 474,128 206,128" fill="#0f2c59" fillOpacity="0.88" stroke={pal.ink} strokeWidth="1.4" />
-              <text x="340" y="106" textAnchor="middle" fill={pal.winInk} fontSize="8" fontWeight="800" fontFamily="JetBrains Mono">
-                2-ROW 20° TRUE-SOUTH 6.38 kW SOLAR (9,826 kWh/yr · OHT CONCEALED REAR)
+              <polygon points="196,108 484,108 474,122 206,122" fill="#0f2c59" fillOpacity="0.88" stroke={pal.ink} strokeWidth="1.4" />
+              <text x="340" y="98" textAnchor="middle" fill={pal.winInk} fontSize="7.6" fontWeight="800" fontFamily="JetBrains Mono">
+                75mm PUF STANDING-SEAM STEEL SHADE ROOF (-38T · -৳10.5L) + SEAM-CLAMPED 6.38 kW SOLAR
               </text>
-              <rect x="184" y="132" width="316" height="14" fill="#1e293b" stroke={pal.ink} strokeWidth="1.4" />
-              <rect x="192" y="146" width="300" height="8" fill="#b45309" fillOpacity="0.72" />
+              {/* Slim Ribbed Standing-Seam Insulated Canopy + Exposed RHS Steel Rafters + Warm Teak Soffit */}
+              <rect x="176" y="126" width="332" height="9" fill="#1e293b" stroke={pal.ink} strokeWidth="1.4" />
+              {[190, 224, 258, 292, 326, 360, 394, 428, 462, 494].map((rx) => (
+                <line key={rx} x1={rx} y1="122" x2={rx} y2="135" stroke="#94a3b8" strokeWidth="1.4" />
+              ))}
+              <rect x="184" y="135" width="316" height="6" fill="#b45309" fillOpacity="0.78" />
+              <rect x="196" y="141" width="292" height="13" fill={pal.poolBg} fillOpacity="0.38" stroke={pal.ink} strokeWidth="1.1" />
 
               <rect x="196" y="154" width="292" height="86" fill={pal.poolBg} fillOpacity="0.55" stroke={pal.ink} strokeWidth="1.6" />
               {[256, 316, 376, 434].map((mx) => <line key={mx} x1={mx} y1="154" x2={mx} y2="240" stroke={pal.ink} strokeWidth="1.3" />)}
@@ -1091,7 +1139,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               <g transform="translate(36, 566)">
                 <rect x="0" y="0" width="668" height="52" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.3" />
                 <text x="16" y="21" fill={pal.ink} fontSize="9.5" fontWeight="800" fontFamily="JetBrains Mono">SHEET A-105 · NORTH FRONT ELEVATION (RIGHT WALKWAY · GROUNDED ARCH · P1 WAVE)</text>
-                <text x="16" y="39" fill={pal.inkMute} fontSize="7.6" fontFamily="JetBrains Mono">THE MONSOON WAVE RESIDENCE · FARIDPUR · GROUNDED TO ±0&apos;-0&quot; GRADE · 8-LEAF ACCORDION GATE · 11&apos;/12&apos;/11.5&apos;/11&apos;</text>
+                <text x="16" y="39" fill={pal.inkMute} fontSize="7.4" fontFamily="JetBrains Mono">THE MONSOON WAVE RESIDENCE · FARIDPUR · 75mm PUF INSULATED SHADE ROOF · GROUNDED ARCH · 11&apos;/12&apos;/11.5&apos;/11&apos;</text>
               </g>
             </svg>
           ) : (
@@ -1110,8 +1158,8 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
 
               {/* 16" COMPENSATED RCC MAT FOUNDATION @ -5'-6" + 491 x 8"Ø x 30'-0" SAND COMPACTION PILES (REPORT FILE NO. 47) */}
               <rect x="142" y="416" width="486" height="18" fill={pal.wallIntFill} stroke={pal.ink} strokeWidth="1.8" />
-              <text x="385" y="428" textAnchor="middle" fill={pal.ink} fontSize="7.4" fontWeight="800" fontFamily="JetBrains Mono">
-                16&quot; COMPENSATED RCC MAT @ -5&apos;-6&quot; (0.26 TSF NET vs 1.10 TSF IMPROVED · PLATE TEST REQ.)
+              <text x="385" y="428" textAnchor="middle" fill={pal.ink} fontSize="7.3" fontWeight="800" fontFamily="JetBrains Mono">
+                16&quot; COMPENSATED RCC MAT @ -5&apos;-6&quot; (0.23 TSF NET w/ PUF SHADE ROOF vs 1.10 TSF IMPROVED)
               </text>
               {/* 30'-0" Sand Compaction Pile Zone in N=1-2 Black Very Soft Clay */}
               <rect x="142" y="434" width="486" height="86" fill={pal.septicFill} fillOpacity="0.35" stroke={pal.septicStroke} strokeWidth="1.2" strokeDasharray="5 3" />
@@ -1154,8 +1202,13 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               <text x="359" y="210" textAnchor="middle" fill={pal.winInk} fontSize="8" fontWeight="800" fontFamily="JetBrains Mono" transform="rotate(-90 359 210)">{dblH}&apos; OPEN LOUNGE</text>
               <rect x="466" y="97" width="146" height="42" fill={pal.poolBg} stroke={pal.winInk} strokeWidth="2" />
               <text x="539" y="122" textAnchor="middle" fill={pal.winInk} fontSize="8.8" fontWeight="800" fontFamily="JetBrains Mono">POOL ({state.physics.structural.pool_deflection_ratio})</text>
-              <line x1="154" y1="54" x2="452" y2="68" stroke={pal.doorInk} strokeWidth="5" strokeLinecap="round" />
-              <text x="303" y="44" textAnchor="middle" fill={pal.doorInk} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">2-ROW 20° TRUE-SOUTH 6.38 kW SOLAR + REAR 4,500L OHT</text>
+              {/* Pitched 3.5° Lightweight 75mm PUF Insulated Standing-Seam Steel Shade Roof (NO HEAVY RCC SLAB!) */}
+              <polygon points="134,54 468,68 468,74 134,61" fill="#1e293b" stroke={pal.ink} strokeWidth="1.5" />
+              <line x1="138" y1="62" x2="464" y2="75" stroke="#b45309" strokeWidth="2.5" />
+              <line x1="160" y1="44" x2="360" y2="54" stroke={pal.doorInk} strokeWidth="4" strokeLinecap="round" />
+              <text x="306" y="36" textAnchor="middle" fill={pal.doorInk} fontSize="7.8" fontWeight="800" fontFamily="JetBrains Mono">
+                75mm PUF INSULATED STEEL SHADE ROOF (-38T · -৳10.5L) · 6.38 kW SOLAR · 4,500L POLYMER OHT
+              </text>
 
               <g transform="translate(36, 536)">
                 <rect x="0" y="0" width="668" height="36" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.2" />
@@ -1181,13 +1234,13 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
             </span>
           </div>
           <div className="mt-3 space-y-1.5 font-mono text-xs">
-            <div className="flex justify-between"><span className="text-slate-400">GF Stair Design</span><span className="font-bold text-emerald-400">Sculptural L-Lobby (19R)</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Upper Stairs (1F–3F)</span><span className="font-bold text-emerald-400">3&apos;-7&quot; East Ribbon (20R)</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Bath Door Clearances</span><span className="font-bold text-emerald-400">3&apos;-9&quot; Clear · 11&apos;+ Headroom</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">GF / 1F / 2F Stairs</span><span className="font-bold text-emerald-400">L-Lobby · Cantilever · Harp</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Stair &amp; Bath Windows</span><span className="font-bold text-emerald-400">Arch Lancets · Capsules</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">3F Insulated Shade Roof</span><span className="font-bold text-amber-300">75mm PUF (-38T · -৳10.5L)</span></div>
             <div className="flex justify-between"><span className="text-slate-400">Wall-Flush Doors &amp; BIRs</span><span className="font-bold text-amber-300">100% Flush · {bim.qiblaAudit.builtInRobesCount} Built-In</span></div>
           </div>
           <p className="mt-2.5 text-[11px] leading-relaxed text-slate-300">
-            Bespoke per-floor stair architecture frees +2&apos;-9&quot; across 1F–3F (expanding 2F Bed 4 to 184 sf &amp; 1F Kitchen/Dining to 277 sf) with zero bath-door headroom clashes.
+            Distinct sculpted stairs per floor, stepped arch stair lancets, frosted/teak bath capsules, a reclaimed 2F Study Nook, and a lightweight 75mm PUF standing-seam shade roof cut dead load to 0.23 TSF net mat pressure.
           </p>
         </div>
 

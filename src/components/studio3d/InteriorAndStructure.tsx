@@ -55,6 +55,211 @@ function makeCutoutSlabGeo(
   return g;
 }
 
+/** Clipped parallelogram extrusion in (z, y) extruded along X — strictly bounded in [0, riseH] so ZERO floor/slab poke! */
+function makeClippedBandGeo(
+  runLen: number,
+  riseH: number,
+  thickX: number,
+  botOffset: number,
+  topOffset: number,
+  maxTopY = riseH
+): THREE.BufferGeometry {
+  const m = riseH / runLen;
+  const clampY = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+  const samples = 24;
+  const s = new THREE.Shape();
+  // Forward along bottom edge (u: 0 -> runLen)
+  for (let i = 0; i <= samples; i++) {
+    const u = (i / samples) * runLen;
+    const yb = clampY(m * u - botOffset, 0, maxTopY - 0.08);
+    if (i === 0) s.moveTo(u, yb);
+    else s.lineTo(u, yb);
+  }
+  // Return along top edge (u: runLen -> 0)
+  for (let i = samples; i >= 0; i--) {
+    const u = (i / samples) * runLen;
+    const yt = clampY(m * u + topOffset, 0.08, maxTopY);
+    s.lineTo(u, yt);
+  }
+  s.closePath();
+  const geo = new THREE.ExtrudeGeometry(s, { depth: thickX, bevelEnabled: false });
+  // rotateY(-PI/2): local (u, v, d) -> world (-d, v, u), so u maps to +Z and d maps to -X
+  geo.rotateY(-Math.PI / 2);
+  return geo;
+}
+
+/**
+ * SCULPTED ARCH-TOP VERTICAL STAIRCASE LANCET WINDOW (W2A-W2D)
+ * - Replaces boxy rectangular stair windows with rhythmic stepped arch-top vertical lancets.
+ * - Includes exact concrete upper spandrel fill corners (ZERO gaps inside rectangular wall opening),
+ *   a 4"-proud charcoal-aluminum arched drip-hood shadow-box, dark architectural glass, slim bronze mullions & warm sill glow.
+ */
+const ArchLancetWindow: React.FC<{
+  wallOuterX: number;
+  y: number;
+  elevBottom: number;
+  w: number;
+  h: number;
+  mats: StudioMaterialSet;
+}> = ({ wallOuterX, y, elevBottom, w, h, mats }) => {
+  const { spandrelLGeo, spandrelRGeo, frameGeo, glassGeo, rectH } = useMemo(() => {
+    const hw = w * 0.5;
+    const r = hw;
+    const rH = Math.max(0.8, h - r);
+    const frameT = 0.14;
+    const rIn = Math.max(0.25, r - frameT);
+
+    // Upper-Right (+Z) concrete spandrel corner filling rectangular wall opening cleanly
+    const sR = new THREE.Shape();
+    sR.moveTo(0, h);
+    sR.lineTo(hw, h);
+    sR.lineTo(hw, rH);
+    sR.absarc(0, rH, r, 0, Math.PI / 2, false);
+    sR.closePath();
+
+    // Upper-Left (-Z) concrete spandrel corner filling rectangular wall opening cleanly
+    const sL = new THREE.Shape();
+    sL.moveTo(-hw, rH);
+    sL.lineTo(-hw, h);
+    sL.lineTo(0, h);
+    sL.absarc(0, rH, r, Math.PI / 2, Math.PI, false);
+    sL.closePath();
+
+    // Proud sculpted arch shadow-box rim (4" drip-hood outside wall face!)
+    const fS = new THREE.Shape();
+    fS.moveTo(-hw, 0);
+    fS.lineTo(hw, 0);
+    fS.lineTo(hw, rH);
+    fS.absarc(0, rH, r, 0, Math.PI, false);
+    fS.closePath();
+    const fH = new THREE.Path();
+    fH.moveTo(-hw + frameT, frameT);
+    fH.lineTo(hw - frameT, frameT);
+    fH.lineTo(hw - frameT, rH);
+    fH.absarc(0, rH, rIn, 0, Math.PI, false);
+    fH.closePath();
+    fS.holes.push(fH);
+
+    // Recessed arched glazing pane
+    const gS = new THREE.Shape();
+    gS.moveTo(-hw + frameT * 0.85, frameT * 0.85);
+    gS.lineTo(hw - frameT * 0.85, frameT * 0.85);
+    gS.lineTo(hw - frameT * 0.85, rH);
+    gS.absarc(0, rH, r - frameT * 0.85, 0, Math.PI, false);
+    gS.closePath();
+
+    const mk = (shape: THREE.Shape, depth: number) => {
+      const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, curveSegments: 20 });
+      g.rotateY(-Math.PI / 2);
+      return g;
+    };
+
+    return {
+      spandrelLGeo: mk(sL, 0.72),
+      spandrelRGeo: mk(sR, 0.72),
+      frameGeo: mk(fS, 1.02),
+      glassGeo: mk(gS, 0.08),
+      rectH: rH,
+    };
+  }, [w, h]);
+
+  return (
+    <group position={[0, elevBottom, wz(y)]}>
+      {/* Flush Concrete Spandrel Corners sealing the rectangular cutout above the arch */}
+      <mesh geometry={spandrelLGeo} material={mats.concrete} position={[wx(wallOuterX), 0, 0]} castShadow receiveShadow />
+      <mesh geometry={spandrelRGeo} material={mats.concrete} position={[wx(wallOuterX), 0, 0]} castShadow receiveShadow />
+      {/* 4"-Proud Charcoal-Aluminum Arched Shadow-Box Frame & Monsoon Drip-Hood */}
+      <mesh geometry={frameGeo} material={mats.charcoalMetal} position={[wx(wallOuterX + 0.34), 0, 0]} castShadow />
+      {/* Deeply Recessed Architectural Glazing */}
+      <mesh geometry={glassGeo} material={mats.archGlass} position={[wx(wallOuterX - 0.16), 0, 0]} />
+      {/* Slim Brushed-Bronze Center Mullion & Arch Spring-Line Transoms */}
+      <mesh position={[wx(wallOuterX - 0.18), h * 0.5, 0]} material={mats.bronzeMetal}>
+        <boxGeometry args={[0.14, h - 0.24, 0.07]} />
+      </mesh>
+      {[rectH, rectH * 0.5].map((ty, idx) => (
+        <mesh key={idx} position={[wx(wallOuterX - 0.16), ty, 0]} material={mats.bronzeMetal}>
+          <boxGeometry args={[0.14, 0.07, w - 0.26]} />
+        </mesh>
+      ))}
+      {/* Subtle Warm Architectural Sill Uplight Strip */}
+      <mesh position={[wx(wallOuterX + 0.12), 0.16, 0]} material={mats.ledWarm}>
+        <boxGeometry args={[0.08, 0.05, w - 0.36]} />
+      </mesh>
+    </group>
+  );
+};
+
+/**
+ * SCULPTED RECESSED BATHROOM PRIVACY CAPSULE WINDOW (LV1: 2'-0" x 6'-2")
+ * - Replaces dumpy square toilet vents with tall slender architectural shadow-boxes:
+ *   Upper 56% frosted translucent privacy glass + Lower 44% outward-pitched Burma-teak monsoon rain louvers!
+ */
+const AestheticBathWindow: React.FC<{
+  wallCenterX: number;
+  y: number;
+  elevBottom: number;
+  w: number;
+  h: number;
+  isWest: boolean;
+  mats: StudioMaterialSet;
+}> = ({ wallCenterX, y, elevBottom, w, h, isWest, mats }) => {
+  const dir = isWest ? -1 : 1;
+  const cx = wx(wallCenterX + dir * 0.14);
+  const cz = wz(y);
+  const louverH = h * 0.44;
+  const glassH = h - louverH - 0.28;
+  const frameDepth = 0.98;
+  const bladeCount = 7;
+
+  return (
+    <group>
+      {/* Top & Bottom Proud Charcoal Shadow-Box Drip-Hoods */}
+      <mesh position={[cx, elevBottom + h - 0.08, cz]} material={mats.charcoalMetal} castShadow>
+        <boxGeometry args={[frameDepth, 0.16, w + 0.08]} />
+      </mesh>
+      <mesh position={[cx, elevBottom + 0.08, cz]} material={mats.bronzeMetal} castShadow>
+        <boxGeometry args={[frameDepth, 0.16, w + 0.08]} />
+      </mesh>
+      {/* Left & Right Deep Shadow-Box Jambs */}
+      {[-w * 0.5 + 0.07, w * 0.5 - 0.07].map((dz, idx) => (
+        <mesh key={idx} position={[cx, elevBottom + h * 0.5, cz + dz]} material={mats.charcoalMetal} castShadow>
+          <boxGeometry args={[frameDepth, h, 0.14]} />
+        </mesh>
+      ))}
+      {/* Horizontal Brushed-Bronze Mid-Transom separating Frosted Glass & Teak Louvers */}
+      <mesh position={[wx(wallCenterX + dir * 0.08), elevBottom + louverH + 0.14, cz]} material={mats.bronzeMetal}>
+        <boxGeometry args={[0.78, 0.1, w - 0.24]} />
+      </mesh>
+      {/* Upper 56%: Recessed Frosted Translucent Privacy Glazing + Warm Diffuser Backing */}
+      <mesh position={[wx(wallCenterX - dir * 0.08), elevBottom + louverH + 0.18 + glassH * 0.5, cz]} material={mats.railingGlass}>
+        <boxGeometry args={[0.1, glassH, w - 0.26]} />
+      </mesh>
+      <mesh position={[wx(wallCenterX - dir * 0.16), elevBottom + louverH + 0.18 + glassH * 0.5, cz]} material={mats.interiorGlowGlass}>
+        <boxGeometry args={[0.04, glassH - 0.12, w - 0.34]} />
+      </mesh>
+      {/* Lower 44%: 7 Outward-Sloped Burma-Teak Monsoon Privacy Louver Blades */}
+      {Array.from({ length: bladeCount }).map((_, i) => {
+        const by = elevBottom + 0.24 + ((i + 0.5) / bladeCount) * (louverH - 0.16);
+        return (
+          <mesh
+            key={i}
+            position={[wx(wallCenterX + dir * 0.12), by, cz]}
+            rotation={[0, 0, dir * -0.58]}
+            material={mats.teakRich}
+            castShadow
+          >
+            <boxGeometry args={[0.52, 0.07, w - 0.28]} />
+          </mesh>
+        );
+      })}
+      {/* Backing Privacy Glass behind Louvers for AC & Dust Seal */}
+      <mesh position={[wx(wallCenterX - dir * 0.14), elevBottom + 0.16 + louverH * 0.5, cz]} material={mats.archGlass}>
+        <boxGeometry args={[0.06, louverH - 0.1, w - 0.26]} />
+      </mesh>
+    </group>
+  );
+};
+
 /** Crisp dark-aluminum architectural glazing unit */
 const SlidingGlazing: React.FC<{
   x: number;
@@ -218,12 +423,108 @@ const GfLobbyLStaircase: React.FC<{
 };
 
 /**
- * BESPOKE UPPER-FLOOR SOARING FLOATING RIBBON / HARP STAIRCASE (1F -> 2F & 2F -> 3F)
- * - Climbs cleanly NORTH -> SOUTH (y = 17.8 -> 33.8) directly off the 23'-6" Atrium & 2F Sky-Bridge
- * - Terminates 3'-9" CLEAR NORTH of every Bath door -> FULL 11'-6"–12'-0" headroom everywhere, ZERO collisions!
- * - Vertical crimson harp rods stop FLUSH at the underside of the upper slab (ZERO spikes sticking into air!)
+ * BESPOKE FIRST-FLOOR CANTILEVERED TIMBER & FRAMELESS GLASS STAIRCASE (1F -> 2F)
+ * - Clipped parallelogram concealed East wall stringer (ZERO floor/slab poke!)
+ * - Sculpted thick floating Burma-teak & dark-steel cantilevered treads with under-tread warm LEDs
+ * - Full-length continuous frameless tempered-glass balustrade from Step 1 starter post all the way to 2F slab!
  */
-const UpperRibbonHarpStaircase: React.FC<{
+const CantileverGlassStaircase: React.FC<{
+  stair: BimUpperRibbonStairSpec;
+  elevBottom: number;
+  storyH: number;
+  mats: StudioMaterialSet;
+}> = ({ stair, elevBottom, storyH, mats }) => {
+  const { x0, x1, y0, y1, steps } = stair;
+  const cx = (x0 + x1) * 0.5;
+  const treadW = x1 - x0 - 0.14;
+  const runLen = y1 - y0;
+  const riserH = storyH / steps;
+  const treadD = runLen / steps;
+  const railX = x0 + 0.06;
+  const ceilingUnderY = storyH - 0.12;
+  const pitch = Math.atan2(storyH, runLen);
+
+  // Clipped parallelogram East wall stringer & full Step-1-to-2F continuous frameless glass panel!
+  const { wallStringerGeo, glassRailGeo, railSlopeLen, railMidU, railMidV } = useMemo(() => {
+    const ws = makeClippedBandGeo(runLen, storyH, 0.18, 0.52, 0.04, storyH);
+    const gr = makeClippedBandGeo(runLen, storyH, 0.07, 0.12, 3.12, ceilingUnderY);
+    // Sloped bronze top cap from Step 1 (u = 0) up to where rail meets 2F slab underside (u = uMeet)
+    const m = storyH / runLen;
+    const uMeet = Math.min(runLen, (ceilingUnderY - 3.12) / m);
+    const vStart = 3.12;
+    const vEnd = Math.min(ceilingUnderY, m * uMeet + 3.12);
+    const len = Math.hypot(uMeet, vEnd - vStart);
+    return {
+      wallStringerGeo: ws,
+      glassRailGeo: gr,
+      railSlopeLen: len,
+      railMidU: uMeet * 0.5,
+      railMidV: (vStart + vEnd) * 0.5,
+    };
+  }, [runLen, storyH, ceilingUnderY]);
+
+  return (
+    <group>
+      {/* Concealed Clipped-Parallelogram Matte-Charcoal East Wall Anchor Stringer (ZERO slab poke!) */}
+      <mesh
+        geometry={wallStringerGeo}
+        material={mats.charcoalMetal}
+        position={[wx(x1 - 0.02), elevBottom, wz(y0)]}
+        castShadow
+      />
+      {/* Full-Length Continuous Frameless Tempered-Glass Balustrade (Step 1 -> 2F Slab!) */}
+      <mesh
+        geometry={glassRailGeo}
+        material={mats.railingGlass}
+        position={[wx(railX + 0.035), elevBottom, wz(y0)]}
+      />
+      {/* Grounded Brushed-Bronze Starter Stanchion Post at Step 1 (Guards first steps cleanly!) */}
+      <mesh position={[wx(railX), elevBottom + 1.58, wz(y0 + 0.06)]} material={mats.bronzeMetal} castShadow>
+        <boxGeometry args={[0.1, 3.16, 0.1]} />
+      </mesh>
+      {/* Continuous Brushed-Bronze & Teak Top Handrail Cap from Step 1 to 2F Slab */}
+      <mesh
+        position={[wx(railX), elevBottom + railMidV + 0.04, wz(y0 + railMidU)]}
+        rotation={[-pitch, 0, 0]}
+        material={mats.bronzeMetal}
+      >
+        <boxGeometry args={[0.13, 0.1, railSlopeLen + 0.12]} />
+      </mesh>
+      {/* Cantilevered Floating Burma-Teak Treads + Recessed Under-Tread LEDs + Bronze Glass Standoffs */}
+      {Array.from({ length: steps }).map((_, s) => {
+        const ty = elevBottom + (s + 0.85) * riserH;
+        const tz = y0 + (s + 0.5) * treadD;
+        return (
+          <group key={`f1-cant-${s}`}>
+            <mesh position={[wx(cx + 0.04), ty - 0.04, wz(tz)]} material={mats.charcoalMetal} castShadow receiveShadow>
+              <boxGeometry args={[treadW, 0.1, treadD + 0.06]} />
+            </mesh>
+            <mesh position={[wx(cx + 0.02), ty + 0.08, wz(tz)]} material={mats.teakRich} castShadow receiveShadow>
+              <boxGeometry args={[treadW - 0.06, 0.14, treadD - 0.02]} />
+            </mesh>
+            <mesh position={[wx(cx), ty - 0.1, wz(tz - treadD * 0.34)]} material={mats.ledWarm}>
+              <boxGeometry args={[treadW - 0.36, 0.04, 0.07]} />
+            </mesh>
+            {/* Architectural Brushed-Bronze Glass Standoff Pucks */}
+            {s % 2 === 0 && (
+              <mesh position={[wx(railX - 0.04), ty + 0.02, wz(tz)]} rotation={[0, 0, Math.PI / 2]} material={mats.bronzeMetal}>
+                <cylinderGeometry args={[0.07, 0.07, 0.12, 10]} />
+              </mesh>
+            )}
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+
+/**
+ * BESPOKE SECOND-FLOOR FOLDED RIBBON & BRUSHED-BRONZE HARP CABLE SKY STAIRCASE (2F -> 3F)
+ * - Twin clipped-parallelogram charcoal-steel side stringers (strictly flat on 2F floor — ZERO slab poke!)
+ * - Continuous Step-1-to-Step-19 brushed-bronze sloped handrail with starter newel post
+ * - Taut vertical brushed-bronze harp tension cables on EVERY step (flush to handrail or 3F soffit!)
+ */
+const HarpCableSkyStaircase: React.FC<{
   stair: BimUpperRibbonStairSpec;
   elevBottom: number;
   storyH: number;
@@ -236,59 +537,71 @@ const UpperRibbonHarpStaircase: React.FC<{
   const riserH = storyH / steps;
   const treadD = runLen / steps;
   const harpX = x0 + 0.06;
-  // Rods stop cleanly flush with underside of upper floor slab (never poking into open air on floor cutaways!)
-  const ceilingUnderY = elevBottom + storyH - 0.14;
-  const diagLen = Math.hypot(runLen, storyH);
+  const ceilingUnderRel = storyH - 0.14;
+  const ceilingUnderY = elevBottom + ceilingUnderRel;
   const pitch = Math.atan2(storyH, runLen);
-  // Handrail runs cleanly from step 1 up to where it meets the upper floor soffit (zero diagonal stick poking into floor above!)
-  const railFrac = Math.max(0.55, (storyH - 3.05) / storyH);
-  const railLen = diagLen * railFrac;
-  const railMidY = elevBottom + storyH * railFrac * 0.5 + 2.95;
-  const railMidZ = y0 + runLen * railFrac * 0.5;
+
+  const { stringerGeo, railSlopeLen, railMidU, railMidV } = useMemo(() => {
+    const sg = makeClippedBandGeo(runLen, storyH, 0.12, 0.5, 0.04, storyH);
+    const m = storyH / runLen;
+    const uMeet = Math.min(runLen, (ceilingUnderRel - 3.05) / m);
+    const vStart = 3.05;
+    const vEnd = Math.min(ceilingUnderRel, m * uMeet + 3.05);
+    return {
+      stringerGeo: sg,
+      railSlopeLen: Math.hypot(uMeet, vEnd - vStart),
+      railMidU: uMeet * 0.5,
+      railMidV: (vStart + vEnd) * 0.5,
+    };
+  }, [runLen, storyH, ceilingUnderRel]);
 
   return (
     <group>
-      {/* Twin Grounded Folded Crimson-Steel Side Stringers (Clipped cleanly inside run — zero protruding ends!) */}
+      {/* Twin Clipped-Parallelogram Matte-Charcoal Side Stringers (ZERO floor/slab protrusion!) */}
       {[cx - treadW * 0.47, cx + treadW * 0.47].map((sx, idx) => (
         <mesh
-          key={`up-str-${idx}`}
-          position={[wx(sx), elevBottom + storyH * 0.5 - 0.16, wz((y0 + y1) * 0.5)]}
-          rotation={[-pitch, 0, 0]}
-          material={mats.crimsonSteel}
+          key={`f2-str-${idx}`}
+          geometry={stringerGeo}
+          material={mats.charcoalMetal}
+          position={[wx(sx + 0.06), elevBottom, wz(y0)]}
           castShadow
-        >
-          <boxGeometry args={[0.13, 0.58, diagLen - 0.35]} />
-        </mesh>
+        />
       ))}
-      {/* Continuous Sleek Sloped Handrail meeting the upper slab cleanly (ZERO protruding antenna above floor!) */}
+      {/* Grounded Brushed-Bronze Starter Newel Post at Step 1 */}
+      <mesh position={[wx(harpX), elevBottom + 1.54, wz(y0 + 0.06)]} material={mats.bronzeMetal} castShadow>
+        <boxGeometry args={[0.09, 3.08, 0.09]} />
+      </mesh>
+      {/* Continuous Sleek Sloped Brushed-Bronze Handrail from Step 1 to 3F Slab Underside */}
       <mesh
-        position={[wx(harpX), railMidY, wz(railMidZ)]}
+        position={[wx(harpX), elevBottom + railMidV, wz(y0 + railMidU)]}
         rotation={[-pitch, 0, 0]}
-        material={mats.crimsonSteel}
+        material={mats.bronzeMetal}
       >
-        <boxGeometry args={[0.1, 0.12, railLen]} />
+        <boxGeometry args={[0.11, 0.11, railSlopeLen + 0.1]} />
       </mesh>
       {Array.from({ length: steps }).map((_, s) => {
         const ty = elevBottom + (s + 0.85) * riserH;
         const tz = y0 + (s + 0.5) * treadD;
-        // Under the open Atrium (tz < 21.5) rods meet the sloped handrail cleanly; under the solid slab (tz >= 21.5) full floor-to-soffit harp rods!
-        const rodTop = tz >= 21.5 ? ceilingUnderY : Math.min(ceilingUnderY, ty + 2.95);
+        const u = (s + 0.5) * treadD;
+        // Before 3F slab cutout (tz < 21.5): cable meets continuous sloped handrail; under solid soffit (tz >= 21.5): full floor-to-soffit harp cable!
+        const railAtStep = elevBottom + (storyH / runLen) * u + 3.05;
+        const rodTop = tz >= 21.5 ? ceilingUnderY : Math.min(ceilingUnderY, railAtStep);
         const rodH = Math.max(0.45, rodTop - ty);
         return (
-          <group key={`up-${s}`}>
-            <mesh position={[wx(cx), ty, wz(tz)]} material={mats.crimsonSteel} castShadow receiveShadow>
-              <boxGeometry args={[treadW, 0.14, treadD + 0.08]} />
+          <group key={`f2-harp-${s}`}>
+            <mesh position={[wx(cx), ty, wz(tz)]} material={mats.charcoalMetal} castShadow receiveShadow>
+              <boxGeometry args={[treadW, 0.12, treadD + 0.08]} />
             </mesh>
-            <mesh position={[wx(cx), ty + 0.1, wz(tz)]} material={mats.teakRich} receiveShadow>
-              <boxGeometry args={[treadW - 0.2, 0.08, treadD - 0.04]} />
+            <mesh position={[wx(cx), ty + 0.09, wz(tz)]} material={mats.teakRich} receiveShadow>
+              <boxGeometry args={[treadW - 0.16, 0.09, treadD - 0.04]} />
             </mesh>
             <mesh position={[wx(cx), ty - 0.08, wz(tz - treadD * 0.32)]} material={mats.ledWarm}>
-              <boxGeometry args={[treadW - 0.44, 0.04, 0.07]} />
+              <boxGeometry args={[treadW - 0.42, 0.04, 0.07]} />
             </mesh>
-            {/* Architectural Crimson Harp Tension Rod (Stops cleanly at ceiling underside — never pokes through!) */}
+            {/* Taut Brushed-Bronze Vertical Harp Tension Cable on EVERY step */}
             {s < steps - 1 && (
-              <mesh position={[wx(harpX), ty + rodH * 0.5, wz(tz)]} material={mats.crimsonSteel} castShadow>
-                <boxGeometry args={[0.065, rodH, 0.14]} />
+              <mesh position={[wx(harpX), ty + rodH * 0.5, wz(tz)]} material={mats.bronzeMetal} castShadow>
+                <cylinderGeometry args={[0.036, 0.036, rodH, 8]} />
               </mesh>
             )}
           </group>
@@ -602,13 +915,41 @@ const BimFloorArchitecture: React.FC<{
         </mesh>
       ))}
 
-      {/* BIM-Generated Glazed Windows & Sliders */}
+      {/* BIM-Generated Glazed Windows, Sculpted Arch Stair Lancets & Recessed Bath Privacy Capsules */}
       {floor.windows.map((win) => {
         if (cutaway && win.cutawayFace) return null;
         const isH = win.orient === 'H';
-        const gx = isH ? win.x + win.len * 0.5 : Math.abs(win.x - envBounds.xW) < 0.1 ? win.x + 0.25 : win.x - 0.25;
-        const gy = isH ? win.y : win.y + win.len * 0.5;
+        const isWest = !isH && Math.abs(win.x - envBounds.xW) < 0.15;
         const h = Math.max(1.2, Math.min(wallH - 0.2, win.headFt) - win.sillFt);
+        if (win.kind === 'arch_lancet') {
+          return (
+            <ArchLancetWindow
+              key={win.id}
+              wallOuterX={envBounds.xE + 0.06}
+              y={win.y + win.len * 0.5}
+              elevBottom={elevBottom + win.sillFt}
+              w={win.len}
+              h={h}
+              mats={mats}
+            />
+          );
+        }
+        if (win.kind === 'bath_capsule') {
+          return (
+            <AestheticBathWindow
+              key={win.id}
+              wallCenterX={isWest ? envBounds.xW + 0.3 : envBounds.xE - 0.3}
+              y={win.y + win.len * 0.5}
+              elevBottom={elevBottom + win.sillFt}
+              w={win.len}
+              h={h}
+              isWest={isWest}
+              mats={mats}
+            />
+          );
+        }
+        const gx = isH ? win.x + win.len * 0.5 : isWest ? win.x + 0.25 : win.x - 0.25;
+        const gy = isH ? win.y : win.y + win.len * 0.5;
         const panels = win.kind === 'louver' ? 2 : Math.max(2, Math.min(5, Math.round(win.len / 3.2)));
         const warmTint = isH && Math.abs(win.y - envBounds.yA) < 0.2;
         return (
@@ -720,8 +1061,6 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
   const bim = useMemo(() => buildBimModel(state), [state]);
   const { env, floors, parking, gfStair, upperStair } = bim;
   const mep = state.geometry.mep;
-  const gfStWinMidY = 22.6 + 5.6;
-  const upStWinMidY = 19.0 + 7.25;
 
   const { xW, xE, xStW, yA, yC, yD, yE, coreW, heights } = env;
   const midX = (xW + xE) * 0.5;
@@ -891,11 +1230,6 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
               mats={mats}
               envBounds={envBounds}
             />
-            {!cutaway && (
-              <mesh position={[wx(xE + 0.35), eGF + 10.22, wz(gfStWinMidY)]} material={mats.concrete} castShadow>
-                <boxGeometry args={[1.05, 0.34, 11.8]} />
-              </mesh>
-            )}
             <pointLight position={[wx(xW + 3.5), eGF + 8.5, wz(yC + 3.5)]} color="#ffcf8c" intensity={45} distance={26} decay={1.5} />
 
             {/* Smart Under-Stair GF Laundry Niche (Washer, Dryer & Utility Sink tucked cleanly under high South stairs!) */}
@@ -947,13 +1281,6 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 mats={mats}
                 envBounds={envBounds}
               />
-
-              {/* P1-matching 1F East horizontal rain-hood visor seated cleanly ABOVE the 10'-4" tall long stair window head */}
-              {!cutaway && (
-                <mesh position={[wx(xE + 0.35), e1F + 11.48, wz(upStWinMidY)]} material={mats.concrete} castShadow>
-                  <boxGeometry args={[1.05, 0.34, 15.1]} />
-                </mesh>
-              )}
 
               {/* 1F Grand 12' Living Lounge (SOLID West TV Wall — ZERO stupid balcony behind TV!) + Glass-Divided Chef's Kitchen */}
               <group position={[0, e1F + 0.94, 0]}>
@@ -1141,7 +1468,25 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 <BimBath3D key={bt.id} bath={bt} elev={e1F + 0.94} mats={mats} />
               ))}
 
-              <UpperRibbonHarpStaircase stair={upperStair} elevBottom={e1F + 0.9} storyH={heights.f1} mats={mats} />
+              {/* 1F Under-Stair Sculpted Teak & Basalt Display Plinth (Reclaims low starter wedge under Steps 1-4!) */}
+              {floors.f1.underStairBench && (() => {
+                const bn = floors.f1.underStairBench;
+                return (
+                  <group position={[wx(bn.x + bn.w * 0.5), e1F + 0.94, wz(bn.y + bn.h * 0.5)]}>
+                    <mesh position={[0, 0.42, 0]} material={mats.basaltStep} castShadow receiveShadow>
+                      <boxGeometry args={[bn.w, 0.84, bn.h]} />
+                    </mesh>
+                    <mesh position={[0, 0.9, 0]} material={mats.teakRich} receiveShadow>
+                      <boxGeometry args={[bn.w + 0.08, 0.14, bn.h + 0.08]} />
+                    </mesh>
+                    <mesh position={[-bn.w * 0.5 - 0.02, 0.1, 0]} material={mats.ledWarm}>
+                      <boxGeometry args={[0.04, 0.06, bn.h - 0.25]} />
+                    </mesh>
+                  </group>
+                );
+              })()}
+
+              <CantileverGlassStaircase stair={upperStair} elevBottom={e1F + 0.9} storyH={heights.f1} mats={mats} />
             </group>
           )}
 
@@ -1166,11 +1511,56 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 mats={mats}
                 envBounds={envBounds}
               />
-              {!cutaway && (
-                <mesh position={[wx(xE + 0.35), e2F + 11.08, wz(upStWinMidY)]} material={mats.concrete} castShadow>
-                  <boxGeometry args={[1.05, 0.34, 15.1]} />
-                </mesh>
-              )}
+
+              {/* Reclaimed 2F Built-In Architectural Study Nook & Floating Teak Bookshelves beside Bath 3 */}
+              {floors.f2.studyNook && (() => {
+                const sn = floors.f2.studyNook;
+                const dCx = wx(sn.x + sn.w * 0.5);
+                const dCz = wz(sn.y + sn.h * 0.5);
+                return (
+                  <group position={[0, e2F + 0.94, 0]}>
+                    {/* Floating Burma-Teak Study Desk Top + Charcoal Frame */}
+                    <mesh position={[dCx, 2.45, dCz]} material={mats.teakRich} castShadow receiveShadow>
+                      <boxGeometry args={[sn.w, 0.18, sn.h]} />
+                    </mesh>
+                    {[-sn.h * 0.44, sn.h * 0.44].map((dz, idx) => (
+                      <mesh key={idx} position={[dCx, 1.2, dCz + dz]} material={mats.charcoalMetal}>
+                        <boxGeometry args={[sn.w - 0.12, 2.4, 0.12]} />
+                      </mesh>
+                    ))}
+                    {/* Twin Floating Backlit Bookshelves on Solid Bath 3 East Wall */}
+                    {[4.6, 6.2].map((sy, idx) => (
+                      <group key={idx}>
+                        <mesh position={[wx(sn.x + 0.52), sy, dCz]} material={mats.teakSoffit} castShadow>
+                          <boxGeometry args={[1.0, 0.14, sn.h - 0.15]} />
+                        </mesh>
+                        <mesh position={[wx(sn.x + 0.14), sy - 0.09, dCz]} material={mats.ledWarm}>
+                          <boxGeometry args={[0.06, 0.04, sn.h - 0.45]} />
+                        </mesh>
+                      </group>
+                    ))}
+                    {/* Warm Brass Task Lamp on Desk */}
+                    <mesh position={[wx(sn.x + 0.65), 3.15, wz(sn.y + 0.8)]} material={mats.bronzeMetal}>
+                      <cylinderGeometry args={[0.05, 0.22, 1.2, 10]} />
+                    </mesh>
+                    <mesh position={[wx(sn.x + 0.72), 3.75, wz(sn.y + 0.8)]} material={mats.ledWarm}>
+                      <sphereGeometry args={[0.18, 10, 10]} />
+                    </mesh>
+                    {/* Ergonomic Desk Chair tucked cleanly East of Desk */}
+                    <group position={[wx(sn.x + sn.w + 0.75), 0, dCz]}>
+                      <mesh position={[0, 1.48, 0]} material={mats.sofa} castShadow>
+                        <boxGeometry args={[1.2, 0.22, 1.25]} />
+                      </mesh>
+                      <mesh position={[0.52, 2.18, 0]} material={mats.teakRich}>
+                        <boxGeometry args={[0.16, 1.32, 1.2]} />
+                      </mesh>
+                      <mesh position={[0, 0.72, 0]} material={mats.charcoalMetal}>
+                        <cylinderGeometry args={[0.1, 0.45, 1.4, 10]} />
+                      </mesh>
+                    </group>
+                  </group>
+                );
+              })()}
 
               {/* Exact BIM 2F Built-In Robes (BIR-3/4/5), ALL 3 Qibla Beds (Feet SOUTH!) & 3 N/S Baths */}
               {floors.f2.robes.map((r) => (
@@ -1189,7 +1579,7 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 <BimBath3D key={bt.id} bath={bt} elev={e2F + 0.94} mats={mats} />
               ))}
 
-              <UpperRibbonHarpStaircase stair={upperStair} elevBottom={e2F + 0.9} storyH={heights.f2} mats={mats} />
+              <HarpCableSkyStaircase stair={upperStair} elevBottom={e2F + 0.9} storyH={heights.f2} mats={mats} />
             </group>
           )}
 
@@ -1211,11 +1601,6 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 mats={mats}
                 envBounds={envBounds}
               />
-              {!cutaway && (
-                <mesh position={[wx(xE + 0.35), eRF + 10.72, wz(22.0 + 5.9)]} material={mats.concrete} castShadow>
-                  <boxGeometry args={[1.05, 0.34, 12.4]} />
-                </mesh>
-              )}
               {/* 3F Frameless Glass & Bronze Stairwell Arrival Balustrade (Guards y = 21.5..33.8 drop cleanly!) */}
               <group>
                 <mesh position={[wx(upperStair.x0), eRF + 0.95 + 1.7, wz((yC + upperStair.y1) * 0.5)]} material={mats.railingGlass}>

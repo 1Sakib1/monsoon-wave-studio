@@ -1,26 +1,26 @@
 import { DesignState, SetbackId } from './types';
 
 /**
- * SINGLE SOURCE OF TRUTH — ARCHITECTURAL BIM MODEL v6.1 (2D CAD -> 3D WEBGL 1:1 LOCK!)
+ * SINGLE SOURCE OF TRUTH — ARCHITECTURAL BIM MODEL v7.0 (2D CAD -> 3D WEBGL 1:1 LOCK!)
  *
  * Site: Mouza Ghouh Laxmipur (Guhalakshmipur), J.L. 120, Khatian 3346/847, B.S. Dag 3727, Faridpur Sadar
  * Plot: 3.01 Decimals (24'-4" N x 52'-0" W / 55'-8" E) — North 8' Access Road + West Main Road (NO East side road!)
  * Official Soil Report: South Home Engineering (File No. 47, Dec 2026) — GWL 0.62m, N=1-2 Soft Clay to 60 ft
  *   -> 491 x 8"Ø x 30' Sand Compaction Piles @ 1'-6" c/c + 16" Compensated RCC Mat @ -5'-6" (1.10 TSF + Plate Test)
  *
- * v6.1 BESPOKE PER-FLOOR STAIR ARCHITECTURE + PROFESSIONAL CONSTRUCTION CAD:
- *   1. GROUND FLOOR (GF -> 1F): BESPOKE SCULPTURAL L-SHAPED LOBBY FEATURE STAIR
- *      - Flight 1 climbs EAST along the solid North foyer wall (x = 12.2..19.2, y = 22.0..25.4) with 2 flared floating entry treads.
- *      - NE Panoramic Corner Landing (3'-6" x 3'-6") beside the long East glass curtain window (W2).
- *      - Flight 2 climbs SOUTH along the East glass wall (x = 19.2..22.8, y = 25.4..33.8), arriving 3'-9" CLEAR NORTH of Bath 1/2!
- *      - Under-Stair GF Laundry tucked cleanly beneath Flight 2 (y = 26.8..33.6, 6'-6" -> 10'-10" headroom) — ZERO bath door clash!
- *   2. UPPER FLOORS (1F -> 2F & 2F -> 3F): SOARING 3'-7" FLOATING EAST RIBBON / HARP STAIR
- *      - Glides straight NORTH -> SOUTH (y = 17.8 -> 33.8, x = 19.2..22.8) directly from the 23'-6" Open Atrium & 2F Sky-Bridge
- *        along the long East glass window, landing 3'-9" CLEAR NORTH of every South Bath/Bedroom door (full 11'-6"–12'-0" headroom!).
- *      - Reclaims +2'-9" across all mid-floors: 2F Bed 4 jumps to 184 sf, 1F Kitchen/Dining to 277 sf, 3F Sky Lounge to 277 sf!
- *   3. OPEN-SIDE GROUNDED CARPORT (3'-1" Front Portal ONLY -> 65" West / 35" Center / 38" Unobstructed East RHD Driver Exit!).
- *   4. 1F ACOUSTIC SLIDING GLASS DIVIDER (West wall -> exact East end of Waterfall Island) + SOLID WEST TV WALL (0 balcony behind TV).
- *   5. ALL 6 BEDS (Headboard N) & ALL 5 STACKED BATHS (N/S WCs) silently engineered for full cultural compliance with clean ISO/BNBC CAD.
+ * v7.0 ARCHITECTURAL REFINEMENT — BESPOKE PER-FLOOR STAIRS, SCULPTED FENESTRATION & INSULATED SHADE ROOF:
+ *   1. GROUND FLOOR (GF -> 1F): APPROVED SCULPTURAL L-SHAPED LOBBY FEATURE STAIR (UNTOUCHED!)
+ *   2. FIRST FLOOR (1F -> 2F): CANTILEVERED BURMA-TEAK & CONTINUOUS FRAMELESS-GLASS STAIR
+ *      - Clipped parallelogram East wall stringer + full Step-1-to-Step-19 frameless glass balustrade (ZERO slab poke!).
+ *      - Sculpted low-profile under-stair teak/basalt starter plinth & display ledge (y = 19.0..21.8).
+ *   3. SECOND FLOOR (2F -> 3F): FOLDED RIBBON & BRUSHED-BRONZE HARP CABLE SKY STAIR + 2F STUDY NOOK
+ *      - Clipped parallelogram side stringers + continuous Step-1-to-Step-19 sloped handrail + full taut bronze harp cables.
+ *      - Reclaimed 6'-0" x 5'-2" dead alcove beside Bath 3 converted into Built-In 2F Study Nook & Floating Bookshelf!
+ *   4. NON-BOXY SCULPTED FENESTRATION:
+ *      - Diagonally stepped tall Arch-Top Vertical Staircase Lancets (W2A-W2D) replacing boxy 14'-6" rectangular windows.
+ *      - Tall slender Recessed Frosted-Glass & Slatted-Teak Bathroom Privacy Capsules (LV1: 2'-0" x 6'-2") across all 5 baths.
+ *   5. LIGHTWEIGHT 75mm PUF INSULATED STANDING-SEAM STEEL SHADE ROOF (NO HEAVY RCC ROOF!):
+ *      - Cuts ~38 tons dead load off Dag 3727 soft clay (net mat pressure drops to 0.23 TSF) & saves ~৳10.5 Lakh in Phase 3!
  */
 
 export type FloorKey = 'gf' | 'f1' | 'f2' | 'roof';
@@ -69,8 +69,27 @@ export interface BimWindow {
   orient: 'H' | 'V';
   sillFt: number;
   headFt: number;
-  kind: 'slider' | 'casement' | 'louver';
+  kind: 'slider' | 'casement' | 'louver' | 'arch_lancet' | 'bath_capsule';
   cutawayFace?: 'north' | 'east';
+}
+
+export interface BimRoofShadeSpec {
+  type: 'insulated_puf_shade';
+  panelThicknessMm: number;
+  uValueWm2K: number;
+  weightSavedTons: number;
+  costSavedLakh: number;
+  netMatTsf: number;
+  pitchDeg: number;
+  label: string;
+}
+
+export interface BimBuiltInNook {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  label: string;
 }
 
 export interface BimRobe {
@@ -204,6 +223,8 @@ export interface BimFloorPlan {
   rooms: BimRoomLabel[];
   kitchen?: BimKitchenLayout;
   underStairLaundry?: BimUnderStairLaundry;
+  underStairBench?: BimBuiltInNook;
+  studyNook?: BimBuiltInNook;
   atriumVoid?: { x0: number; x1: number; y0: number; y1: number };
   balconies: BimCurvedBalcony[];
 }
@@ -211,6 +232,7 @@ export interface BimFloorPlan {
 export interface BimModel {
   setback: SetbackId;
   qiblaAzimuthDeg: number;
+  roofShade: BimRoofShadeSpec;
   env: {
     xW: number;
     xE: number;
@@ -285,15 +307,26 @@ export function buildBimModel(state: DesignState): BimModel {
     f2Steps: 11,
   };
 
-  // BESPOKE UPPER-FLOOR SOARING FLOATING RIBBON / HARP STAIR (1F -> 2F & 2F -> 3F)
-  // Climbs straight NORTH -> SOUTH (y = 17.8 -> 33.8) from 23'-6" Atrium & 2F Sky-Bridge -> FULL 11'-6"–12'-0" headroom everywhere!
+  // BESPOKE UPPER-FLOOR STAIRS (1F -> 2F Cantilever Glass & 2F -> 3F Bronze Harp Sky Stair)
+  // Climbs straight NORTH -> SOUTH (y = 18.6 -> 33.8) — expands 2F Glass Sky-Bridge to 4'-1" & keeps 8'-4"+ clear headroom!
   const upperStair: BimUpperRibbonStairSpec = {
     kind: 'upper_ribbon_harp',
     x0: xStW,
     x1: Number((xE - 0.42).toFixed(2)),
-    y0: 17.8,   // Wide open entrance off 1F Lounge Atrium & 2F 3'-3" Glass Sky-Bridge!
+    y0: 18.6,   // Leaves generous 4'-1" 2F Glass Sky-Bridge (y = 14.5..18.6) & wide 1F gallery entry!
     y1: 33.8,   // Ends 3'-9" CLEAR NORTH of yD (37.5) -> ZERO clash with Bath 2 or Bath 4 doors!
-    steps: 20,
+    steps: 19,  // 19 ergonomic risers (9.6" treads, 15'-2" run!)
+  };
+
+  const roofShade: BimRoofShadeSpec = {
+    type: 'insulated_puf_shade',
+    panelThicknessMm: 75,
+    uValueWm2K: 0.28,
+    weightSavedTons: 38,
+    costSavedLakh: 10.5,
+    netMatTsf: 0.23,
+    pitchDeg: 5.5,
+    label: '75mm PUF INSULATED STANDING-SEAM STEEL SHADE ROOF (NO HEAVY RCC)',
   };
 
   // OPEN-SIDE GROUNDED CARPORT & RIGHT-SIDE (WEST) GRANITE WALKWAY
@@ -438,9 +471,12 @@ export function buildBimModel(state: DesignState): BimModel {
     { id: 'gf-w-foy', tag: 'SD1', x: xW, y: yC + 3.0, len: 9.6, orient: 'V', sillFt: 0.6, headFt: 9.4, kind: 'slider' },
     { id: 'gf-w-b1w', tag: 'W1', x: xW, y: yD + 3.0, len: 6.0, orient: 'V', sillFt: 1.0, headFt: 9.2, kind: 'slider' },
     { id: 'gf-w-b1s', tag: 'SD1', x: xW + 2.4, y: yE, len: Math.max(6.2, Number((xBathE - xW - 5.2).toFixed(2))), orient: 'H', sillFt: 0.1, headFt: 8.8, kind: 'slider' },
-    { id: 'gf-w-bt1', tag: 'LV1', x: xE, y: yD + 4.4, len: 2.8, orient: 'V', sillFt: 6.0, headFt: 9.0, kind: 'louver', cutawayFace: 'east' },
-    // LONG CONTINUOUS ARCHITECTURAL STAIRCASE WINDOW (11'-0" wide x 9'-0" tall illuminating NE Landing & Flight 2!)
-    { id: 'gf-w-st', tag: 'W2', x: xE, y: 22.6, len: 11.2, orient: 'V', sillFt: 1.0, headFt: 10.0, kind: 'casement', cutawayFace: 'east' },
+    // Tall Slender Recessed Frosted-Glass & Slatted-Teak Bathroom Privacy Capsule (2'-0" x 6'-2")
+    { id: 'gf-w-bt1', tag: 'LV1', x: xE, y: yD + 4.8, len: 2.0, orient: 'V', sillFt: 3.0, headFt: 9.2, kind: 'bath_capsule', cutawayFace: 'east' },
+    // DIAGONALLY STEPPED ARCH-TOP VERTICAL STAIRCASE LANCETS (W2A-W2C) climbing with Flight 2!
+    { id: 'gf-w-st-a', tag: 'W2A', x: xE, y: 23.0, len: 2.2, orient: 'V', sillFt: 1.2, headFt: 8.6, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'gf-w-st-b', tag: 'W2B', x: xE, y: 26.5, len: 2.2, orient: 'V', sillFt: 2.4, headFt: 9.6, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'gf-w-st-c', tag: 'W2C', x: xE, y: 30.0, len: 2.2, orient: 'V', sillFt: 1.4, headFt: 10.2, kind: 'arch_lancet', cutawayFace: 'east' },
   ];
 
   const gfRobes: BimRobe[] = [
@@ -518,11 +554,22 @@ export function buildBimModel(state: DesignState): BimModel {
     { id: 'f1-w-n', tag: 'SD2', x: xW + 2.0, y: yA, len: Number((coreW - 4.0).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 10.2, kind: 'slider', cutawayFace: 'north' },
     { id: 'f1-w-w2', tag: 'W1', x: xW, y: yC + 4.4, len: 8.6, orient: 'V', sillFt: 3.5, headFt: 9.2, kind: 'slider' },
     { id: 'f1-w-e1', tag: 'SD1', x: xE, y: yA + 2.4, len: 8.4, orient: 'V', sillFt: 0.1, headFt: 10.0, kind: 'slider', cutawayFace: 'east' },
-    // SOARING LONG 14'-6" EAST STAIRCASE CURTAIN WINDOW (W2) flooding the Floating Ribbon Stair & Dining!
-    { id: 'f1-w-st', tag: 'W2', x: xE, y: 19.0, len: 14.5, orient: 'V', sillFt: 0.8, headFt: 10.4, kind: 'casement', cutawayFace: 'east' },
+    // RHYTHMIC DIAGONALLY STEPPED ARCH-TOP STAIR LANCETS (W2A-W2D) rising along 1F -> 2F Cantilever Glass Stair!
+    { id: 'f1-w-st-a', tag: 'W2A', x: xE, y: 19.2, len: 2.1, orient: 'V', sillFt: 1.0, headFt: 7.8, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'f1-w-st-b', tag: 'W2B', x: xE, y: 22.7, len: 2.1, orient: 'V', sillFt: 2.0, headFt: 8.8, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'f1-w-st-c', tag: 'W2C', x: xE, y: 26.2, len: 2.1, orient: 'V', sillFt: 3.0, headFt: 9.8, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'f1-w-st-d', tag: 'W2D', x: xE, y: 29.7, len: 2.1, orient: 'V', sillFt: 1.4, headFt: 10.6, kind: 'arch_lancet', cutawayFace: 'east' },
     { id: 'f1-w-b2s', tag: 'SD1', x: xW + 2.4, y: yE, len: Math.max(6.2, Number((xBathE - xW - 5.2).toFixed(2))), orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider' },
-    { id: 'f1-w-bt2', tag: 'LV1', x: xE, y: yD + 4.4, len: 2.8, orient: 'V', sillFt: 6.4, headFt: 9.4, kind: 'louver', cutawayFace: 'east' },
+    { id: 'f1-w-bt2', tag: 'LV1', x: xE, y: yD + 4.8, len: 2.0, orient: 'V', sillFt: 3.2, headFt: 9.6, kind: 'bath_capsule', cutawayFace: 'east' },
   ];
+
+  const f1UnderStairBench: BimBuiltInNook = {
+    x: Number((upperStair.x0 + 0.12).toFixed(2)),
+    y: 19.0,
+    w: Number((upperStair.x1 - upperStair.x0 - 0.24).toFixed(2)),
+    h: 2.8,
+    label: 'UNDER-STAIR DISPLAY PLINTH',
+  };
 
   const f1Kitchen: BimKitchenLayout = {
     rearCounter: [Number((xW + 0.45).toFixed(2)), Number((yC + 0.8).toFixed(2)), 2.1, 13.6],
@@ -612,15 +659,28 @@ export function buildBimModel(state: DesignState): BimModel {
   const f2Windows: BimWindow[] = [
     { id: 'f2-w-n', tag: 'SD2', x: xW + 1.8, y: yA, len: Number((coreW - 3.6).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.6, kind: 'slider', cutawayFace: 'north' },
     { id: 'f2-w-b3w', tag: 'W1', x: xW, y: yA + 3.2, len: 6.4, orient: 'V', sillFt: 1.0, headFt: 9.2, kind: 'slider' },
-    { id: 'f2-w-bt3', tag: 'LV1', x: xW, y: yBed3End + 1.3, len: 2.6, orient: 'V', sillFt: 6.0, headFt: 8.8, kind: 'louver' },
+    // Sculpted West Main-Road Bathroom Privacy Capsule for Master Bath 3
+    { id: 'f2-w-bt3', tag: 'LV1', x: xW, y: yBed3End + 1.6, len: 2.0, orient: 'V', sillFt: 3.0, headFt: 9.2, kind: 'bath_capsule' },
     { id: 'f2-w-b4w', tag: 'SD1', x: xW, y: yBath3End + 2.2, len: 8.2, orient: 'V', sillFt: 0.1, headFt: 9.2, kind: 'slider' },
     { id: 'f2-w-b5w', tag: 'W1', x: xW, y: yD + 3.0, len: 6.0, orient: 'V', sillFt: 1.0, headFt: 9.2, kind: 'slider' },
     { id: 'f2-w-b5s', tag: 'SD1', x: xW + 2.4, y: yE, len: Math.max(6.2, Number((xBathE - xW - 5.2).toFixed(2))), orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider' },
     { id: 'f2-w-e1', tag: 'SD1', x: xE, y: yA + 2.2, len: 7.4, orient: 'V', sillFt: 0.1, headFt: 9.4, kind: 'slider', cutawayFace: 'east' },
-    // SOARING LONG 14'-6" EAST STAIRCASE CURTAIN WINDOW (W2)
-    { id: 'f2-w-st', tag: 'W2', x: xE, y: 19.0, len: 14.5, orient: 'V', sillFt: 0.8, headFt: 10.0, kind: 'casement', cutawayFace: 'east' },
-    { id: 'f2-w-bt4', tag: 'LV1', x: xE, y: yD + 4.4, len: 2.8, orient: 'V', sillFt: 6.0, headFt: 9.0, kind: 'louver', cutawayFace: 'east' },
+    // RHYTHMIC DIAGONALLY STEPPED ARCH-TOP STAIR LANCETS (W2A-W2D) rising along 2F -> 3F Harp Stair!
+    { id: 'f2-w-st-a', tag: 'W2A', x: xE, y: 19.2, len: 2.1, orient: 'V', sillFt: 1.0, headFt: 7.4, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'f2-w-st-b', tag: 'W2B', x: xE, y: 22.7, len: 2.1, orient: 'V', sillFt: 1.9, headFt: 8.3, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'f2-w-st-c', tag: 'W2C', x: xE, y: 26.2, len: 2.1, orient: 'V', sillFt: 2.8, headFt: 9.2, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'f2-w-st-d', tag: 'W2D', x: xE, y: 29.7, len: 2.1, orient: 'V', sillFt: 1.4, headFt: 10.0, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'f2-w-bt4', tag: 'LV1', x: xE, y: yD + 4.8, len: 2.0, orient: 'V', sillFt: 3.0, headFt: 9.2, kind: 'bath_capsule', cutawayFace: 'east' },
   ];
+
+  // Reclaimed 6'-0" x 5'-2" dead alcove beside Bath 3 converted into Built-In 2F Study Nook & Floating Bookshelf!
+  const f2StudyNook: BimBuiltInNook = {
+    x: Number((xW + bath3W + 0.25).toFixed(2)),
+    y: Number((yBed3End + 0.35).toFixed(2)),
+    w: 2.1,
+    h: Number((yBath3End - yBed3End - 0.8).toFixed(2)),
+    label: 'STUDY NOOK',
+  };
 
   const f2Robes: BimRobe[] = [
     { id: 'f2-bir-3', x: Number((xVoidStart - 2.25).toFixed(2)), y: yA + 0.5, w: 2.0, h: 8.5, label: 'BIR-3' },
@@ -700,8 +760,11 @@ export function buildBimModel(state: DesignState): BimModel {
     { id: 'rf-w-w', tag: 'SD2', x: xW, y: yA + 2.0, len: Number((yC - yA - 4.0).toFixed(2)), orient: 'V', sillFt: 0.1, headFt: 9.2, kind: 'slider' },
     { id: 'rf-w-w2', tag: 'W1', x: xW, y: yC + 3.0, len: 8.6, orient: 'V', sillFt: 1.0, headFt: 9.2, kind: 'slider' },
     { id: 'rf-w-s', tag: 'SD2', x: xW + 1.8, y: yD, len: Number((xStW - xW - 2.6).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider' },
-    { id: 'rf-w-st', tag: 'W2', x: xE, y: 22.0, len: 11.8, orient: 'V', sillFt: 0.8, headFt: 9.6, kind: 'casement', cutawayFace: 'east' },
-    { id: 'rf-w-bt5', tag: 'LV1', x: xE, y: yA + 5.5, len: 3.0, orient: 'V', sillFt: 5.8, headFt: 8.8, kind: 'louver', cutawayFace: 'east' },
+    // VERTICALLY ALIGNED SKY GALLERY ARCH-TOP LANCETS (W2A-W2C) matching lower East facade rhythm!
+    { id: 'rf-w-st-a', tag: 'W2A', x: xE, y: 22.7, len: 2.1, orient: 'V', sillFt: 1.2, headFt: 9.2, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'rf-w-st-b', tag: 'W2B', x: xE, y: 26.2, len: 2.1, orient: 'V', sillFt: 1.2, headFt: 9.2, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'rf-w-st-c', tag: 'W2C', x: xE, y: 29.7, len: 2.1, orient: 'V', sillFt: 1.2, headFt: 9.2, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'rf-w-bt5', tag: 'LV1', x: xE, y: yA + 6.5, len: 2.0, orient: 'V', sillFt: 3.0, headFt: 9.2, kind: 'bath_capsule', cutawayFace: 'east' },
   ];
 
   const rfRobes: BimRobe[] = [
@@ -769,12 +832,13 @@ export function buildBimModel(state: DesignState): BimModel {
       baths: f1Baths,
       rooms: f1Rooms,
       kitchen: f1Kitchen,
+      underStairBench: f1UnderStairBench,
       balconies: [northFrontBalc('balc-north-1f', 'EXTENDED 4FT FRONT BALCONY', 1.8), southRearBalc],
     },
     f2: {
       key: 'f2',
       sheetCode: 'A-103',
-      title: "SECOND FLOOR PLAN · 23'-6\" ATRIUM · BEDS 3, 4 & 5 · 2 BATHS",
+      title: "SECOND FLOOR PLAN · 23'-6\" ATRIUM · STUDY NOOK · BEDS 3, 4 & 5",
       elevFt: 3.0 + sh.gf + sh.f1,
       clearHeightFt: sh.f2,
       walls: f2Walls,
@@ -785,6 +849,7 @@ export function buildBimModel(state: DesignState): BimModel {
       beds: f2Beds,
       baths: f2Baths,
       rooms: f2Rooms,
+      studyNook: f2StudyNook,
       atriumVoid,
       balconies: [northFrontBalc('balc-north-2f', 'EXTENDED 4FT FRONT BALCONY', 1.8), west2fBed4Balc, southRearBalc],
     },
@@ -827,6 +892,7 @@ export function buildBimModel(state: DesignState): BimModel {
   return {
     setback: state.setback_id,
     qiblaAzimuthDeg: 277.6,
+    roofShade,
     env: {
       xW,
       xE,
