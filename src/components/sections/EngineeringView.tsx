@@ -2,17 +2,20 @@
 
 import React from 'react';
 import {
+  AlertTriangle,
   Banknote,
   Car,
   CheckCircle2,
   Droplets,
   Flame,
+  Layers,
   ShieldCheck,
   Sun,
   Wind,
 } from 'lucide-react';
 import { DesignState, SetbackId, StudioPayload, UnitSystem } from '@/lib/types';
 import { fmtGapIn } from '@/lib/units';
+import { REAL_SOIL_REPORT } from '@/lib/soilReport';
 
 interface EngineeringViewProps {
   data: StudioPayload;
@@ -38,8 +41,13 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
   const maxRain = Math.max(...atlas.monthly_bioclimate.map((m) => m.rain_mm), 1);
   const maxPv = Math.max(...solar.monthly_pv_kwh, 1);
 
-  const p1Cost = usePiling ? boq.phase1_piled_lakh : boq.phase1_shallow_lakh;
-  const totalCost = usePiling ? boq.total_piled_lakh : boq.total_shallow_lakh;
+  // Recalculated directly from South Home Engineering Soil Report (File 47, BH-01 & BH-02 to 60 ft):
+  // Sand Compaction Piles (491 x 8"Ø x 30' @ 1'-6" c/c = ৳15.5L) + Compensated 16" RCC Mat (৳14.5L) = ৳30.0L foundation (+৳15.5L over unimproved)
+  // Deep 90-100' End-Bearing Piles (after confirmatory deep bore into Padma dense sand) = +৳30L over unimproved
+  const sandPileDelta = 15.5;
+  const deepPileDelta = 30.0;
+  const p1Cost = Number((boq.phase1_shallow_lakh + (usePiling ? deepPileDelta : sandPileDelta)).toFixed(1));
+  const totalCost = Number((boq.total_shallow_lakh + (usePiling ? deepPileDelta : sandPileDelta)).toFixed(1));
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
@@ -76,10 +84,10 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
               usePiling
                 ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-                : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                : 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/20'
             }`}
           >
-            Foundation: {usePiling ? 'Cast-in-Situ Piles (+৳10L)' : 'Shallow Mat Footing'}
+            Soil Foundation: {usePiling ? 'Deep 95\' Piles (Pending Bore)' : '30\' Sand Piles + RCC Mat (Report Rec.)'}
           </button>
         </div>
       </div>
@@ -297,6 +305,82 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
         </div>
       </div>
 
+      {/* ACTUAL GEOTECHNICAL SOIL TEST REPORT ANALYSIS (SOUTH HOME ENGINEERING, FILE NO. 47) */}
+      <div className="rounded-2xl border border-amber-500/35 bg-gradient-to-br from-[#161925] to-[#11151f] p-5 shadow-xl">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-amber-400">
+              <Layers className="h-3.5 w-3.5" /> Verified Plot Soil Test · {REAL_SOIL_REPORT.firm} · {REAL_SOIL_REPORT.date}
+            </p>
+            <h3 className="mt-1 font-display text-lg font-bold text-white">
+              Real Borehole SPT Engineering Math — Mouza {REAL_SOIL_REPORT.mouza}, Dag {REAL_SOIL_REPORT.bsDagNo}
+            </h3>
+            <p className="mt-0.5 text-xs text-slate-400">
+              Signed by {REAL_SOIL_REPORT.engineer} · Owner: {REAL_SOIL_REPORT.owner} · GWL: {REAL_SOIL_REPORT.gwlM} m (2&apos;-0&quot;) · {REAL_SOIL_REPORT.uscs}
+            </p>
+          </div>
+          <span className="rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-1.5 font-mono text-xs font-bold text-amber-300">
+            N = 1–2 Soft Clay to 60 ft → Ground Improvement Mandatory!
+          </span>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+          {/* Left: Actual BH-01 & BH-02 SPT Table */}
+          <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0b0e16] lg:col-span-7">
+            <table className="w-full text-left font-mono text-[11px]">
+              <thead className="bg-white/5 text-[10px] uppercase text-slate-400">
+                <tr>
+                  <th className="px-3 py-2">Depth</th>
+                  <th className="px-3 py-2">BH-01 N</th>
+                  <th className="px-3 py-2">BH-02 N</th>
+                  <th className="px-3 py-2">Unimproved qₐ</th>
+                  <th className="px-3 py-2">60&apos; Precast (12&quot;)</th>
+                  <th className="px-3 py-2">Strata (ASTM D2487)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/5">
+                {REAL_SOIL_REPORT.sptLog.map((r) => (
+                  <tr key={r.depthFt} className={r.bh1N <= 2 && r.bh2N <= 2 ? 'bg-red-500/[0.04]' : ''}>
+                    <td className="px-3 py-1.5 font-bold text-white">{r.depthFt}&apos; ({r.depthM}m)</td>
+                    <td className={`px-3 py-1.5 font-bold ${r.bh1N <= 2 ? 'text-red-400' : 'text-amber-300'}`}>{r.bh1N}</td>
+                    <td className={`px-3 py-1.5 font-bold ${r.bh2N <= 2 ? 'text-red-400' : 'text-amber-300'}`}>{r.bh2N}</td>
+                    <td className="px-3 py-1.5 text-slate-300">
+                      {r.qaBh1SqTsf ? `${r.qaBh1SqTsf} / ${r.qaBh2SqTsf} TSF` : '—'}
+                    </td>
+                    <td className="px-3 py-1.5 text-sky-300">{r.precast12AllowTons} T</td>
+                    <td className="px-3 py-1.5 font-sans text-slate-400">{r.strata}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Right: Exact Mat & Sand-Pile Calculations + BUET Engineering Advisory */}
+          <div className="flex flex-col gap-3 lg:col-span-5">
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3.5">
+              <div className="font-mono text-[11px] font-bold text-emerald-300">
+                OPTION A (REPORT PAGE 2 REC.) · SAND COMPACTION PILES + COMPENSATED MAT
+              </div>
+              <div className="mt-2 space-y-1 font-mono text-xs text-slate-200">
+                <div className="flex justify-between"><span className="text-slate-400">Sand Compaction Grid</span><span className="font-bold">{REAL_SOIL_REPORT.sandPileSpec.pileCount} × 8&quot;Ø × 30&apos; @ 1&apos;-6&quot; c/c</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Total Sand Piling</span><span className="font-bold">{REAL_SOIL_REPORT.sandPileSpec.totalRft.toLocaleString()} RFT (৳{REAL_SOIL_REPORT.sandPileSpec.estSandPileLakh}L)</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">Improved qₐ @ 5&apos;-6&quot;</span><span className="font-bold text-emerald-400">{REAL_SOIL_REPORT.improvedQaTsf.toFixed(2)} TSF (Plate Test Req.)</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">G+3 + AAC + Pool Load</span><span className="font-bold text-sky-300">{REAL_SOIL_REPORT.matBearingCheck.gPlus3GrossTsf} TSF gross / {REAL_SOIL_REPORT.matBearingCheck.gPlus3NetTsf} TSF net</span></div>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5">
+              <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold text-amber-300">
+                <AlertTriangle className="h-3.5 w-3.5 shrink-0" /> CRITICAL BUET STRUCTURAL ADVISORY (G+3 + POOL)
+              </div>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-slate-200">
+                {REAL_SOIL_REPORT.deepPileWarning.note} Switching from heavy red clay bricks to <strong>lightweight AAC blocks</strong> cuts building dead weight by ~145 tons, keeping net mat pressure at just <strong>0.26 TSF</strong> vs 1.10 TSF improved capacity.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {/* Phased Construction BOQ Summary */}
       <div className="rounded-2xl border border-white/10 bg-[#11151f] p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -304,10 +388,10 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             <Banknote className="h-5 w-5 text-amber-400" />
             <div>
               <h3 className="font-display text-lg font-bold text-white">
-                Transparent 3-Phase Faridpur Construction BOQ ({usePiling ? 'Piled' : 'Shallow Mat'})
+                Soil-Calibrated 3-Phase Faridpur BOQ ({usePiling ? 'Deep 95\' End-Bearing Piles' : '30\' Sand Compaction Piles + 16" RCC Mat'})
               </h3>
               <p className="text-xs text-slate-400">
-                Includes {boq.concrete_m3} m³ RCC, {boq.rebar_tons} tons 500W steel, sub-plinth Septic/Soak/UGR & curved concrete formwork
+                Updated with real BH-01/BH-02 ground improvement (491 × 30&apos; sand piles + compensated mat), {boq.concrete_m3} m³ RCC, {boq.rebar_tons}T 500W steel &amp; 5 stacked baths
               </p>
             </div>
           </div>
@@ -318,24 +402,24 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-            <div className="font-mono text-xs font-bold text-amber-400">PHASE 1 · MOVE-IN CORE</div>
+            <div className="font-mono text-xs font-bold text-amber-400">PHASE 1 · SOIL-PROOF MOVE-IN CORE</div>
             <div className="mt-1 font-display text-2xl font-bold text-white">৳{p1Cost} Lakhs</div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              Foundation, +3&apos; flood plinth, 6,880L Septic/Soak/10,160L UGR, full 11-column structural frame for GF+1F, curved carport U-arch, GF Laundry & Bed 1, 1F Grand 12&apos; Living/Kitchen/Bed 2 ready for family move-in.
+              {usePiling ? '95\' deep end-bearing RCC piles (post confirmatory bore)' : '491 × 8"Ø × 30\' sand compaction piles + 16" compensated RCC mat @ 5\'-6"'}, +3&apos; flood plinth, Septic/Soak/UGR, 11-column frame for GF+1F, curved carport arch, GF Laundry/Bed 1/Bath 1 &amp; 1F Grand 12&apos; Great Room + Open Chef&apos;s Kitchen + Bed 2 + Bath 2.
             </p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
             <div className="font-mono text-xs font-bold text-sky-400">PHASE 2 · UPPER FAMILY FLOORS</div>
             <div className="mt-1 font-display text-2xl font-bold text-white">৳{boq.phase2_lakh} Lakhs</div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              Second floor (`11'-6"` ceiling) with Beds 3, 4 & 5, 3 accurate 3-zone baths, 2F glass sky-gallery bridge over the `23'-6"` lounge atrium, West curved balconies & full S-curve perforated terracotta brick wave.
+              Second floor (`11'-6"` ceiling) with Beds 3, 4 &amp; 5, 2 smart zero-waste N/S baths (Master Bath 3 + Shared 79 sf Bath 4), 2F glass sky-gallery bridge over the `23'-6"` lounge atrium, West curved balconies &amp; S-curve perforated terracotta brick wave.
             </p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
-            <div className="font-mono text-xs font-bold text-emerald-400">PHASE 3 · SKY PENTHOUSE, POOL & SOLAR</div>
+            <div className="font-mono text-xs font-bold text-emerald-400">PHASE 3 · SKY PENTHOUSE, POOL &amp; SOLAR</div>
             <div className="mt-1 font-display text-2xl font-bold text-white">৳{boq.phase3_lakh} Lakhs</div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              Third-floor Bed 6 penthouse suite, Sky Pool Lounge, 14&apos;-6&quot;×8&apos;-0&quot; acrylic glass-edge rooftop pool, cantilevered backlit Burma-teak roof canopy, and 6.38 kW 20° True-South bifacial solar + battery system.
+              Third-floor 225 sf Bed 6 penthouse suite, 106 sf Spa Bath 5, open 258 sf Sky Pool Lounge, 14&apos;-6&quot;×8&apos;-0&quot; acrylic glass-edge rooftop pool, cantilevered backlit Burma-teak canopy, and 6.38 kW 20° True-South bifacial solar + battery.
             </p>
           </div>
         </div>

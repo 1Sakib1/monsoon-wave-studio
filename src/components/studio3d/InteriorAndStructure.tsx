@@ -779,24 +779,125 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                   <cylinderGeometry args={[2.1, 1.95, 1.08, 24]} />
                 </mesh>
 
-                {/* Open-Concept 11'-0" Waterfall Kitchen + 6-Seat Dining */}
-                <mesh position={[wx(xW + 1.55), 1.5, wz(yC + 5.3)]} material={mats.teakRich}>
-                  <boxGeometry args={[2.1, 3.0, 9.0]} />
-                </mesh>
-                <mesh position={[wx(xW + 6.25), 1.5, wz(yC + 5.4)]} material={mats.quartz} castShadow>
-                  <boxGeometry args={[2.9, 3.0, 8.8]} />
-                </mesh>
-                <mesh position={[wx(xW + 12.6), 1.25, wz(yC + 5.2)]} material={mats.teakRich} castShadow>
-                  <boxGeometry args={[4.0, 2.45, 7.6]} />
-                </mesh>
+                {/* 1:1 BIM-Synced FULL ARCHITECTURAL OPEN CHEF'S KITCHEN + 9' WATERFALL ISLAND + 6-SEAT DINING */}
+                {floors.f1.kitchen && (() => {
+                  const k = floors.f1.kitchen;
+                  const [rx, ry, rw, rh] = k.rearCounter;
+                  const [retX, retY, retW, retH] = k.returnCounter;
+                  const [fx, fy, fw, fh] = k.fridgeRect;
+                  const [hx, hy, hw, hh] = k.hobRect;
+                  const [sx, sy, sw, sh] = k.sinkRect;
+                  const [ix, iy, iw, ih] = k.islandRect;
+                  const [dx, dy, dw, dh] = k.diningTable;
+                  return (
+                    <group>
+                      {/* L-Shaped Teak Base Cabinets + White Quartz Countertops */}
+                      <mesh position={[wx(rx + rw * 0.5), 1.4, wz(ry + rh * 0.5)]} material={mats.teakRich} castShadow>
+                        <boxGeometry args={[rw, 2.8, rh]} />
+                      </mesh>
+                      <mesh position={[wx(rx + rw * 0.5), 2.9, wz(ry + rh * 0.5)]} material={mats.quartz}>
+                        <boxGeometry args={[rw + 0.08, 0.2, rh + 0.08]} />
+                      </mesh>
+                      <mesh position={[wx(retX + retW * 0.5), 1.4, wz(retY + retH * 0.5)]} material={mats.teakRich} castShadow>
+                        <boxGeometry args={[retW, 2.8, retH]} />
+                      </mesh>
+                      <mesh position={[wx(retX + retW * 0.5), 2.9, wz(retY + retH * 0.5)]} material={mats.quartz}>
+                        <boxGeometry args={[retW + 0.08, 0.2, retH + 0.08]} />
+                      </mesh>
+                      {/* Sleek Tall Oven/Pantry Tower on South Return */}
+                      <mesh position={[wx(retX + retW - 1.3), 4.0, wz(retY + retH * 0.5)]} material={mats.teakSoffit} castShadow>
+                        <boxGeometry args={[2.3, 8.0, retH]} />
+                      </mesh>
+                      <mesh position={[wx(retX + retW - 1.3), 4.3, wz(retY - 0.04)]} material={mats.charcoalMetal}>
+                        <boxGeometry args={[1.6, 1.8, 0.08]} />
+                      </mesh>
+                      {/* Double-Door Brushed Dark Stainless Refrigerator (REF) */}
+                      <mesh position={[wx(fx + fw * 0.5), 3.3, wz(fy + fh * 0.5)]} material={mats.charcoalMetal} castShadow>
+                        <boxGeometry args={[fw, 6.6, fh]} />
+                      </mesh>
+                      <mesh position={[wx(fx + fw + 0.04), 3.4, wz(fy + fh * 0.5)]} material={mats.bronzeMetal}>
+                        <boxGeometry args={[0.06, 2.2, 0.14]} />
+                      </mesh>
+                      {/* 4-Burner Glass Cooktop (HOB) + Stainless Range Hood */}
+                      <mesh position={[wx(hx + hw * 0.5), 3.04, wz(hy + hh * 0.5)]} material={mats.charcoalMetal}>
+                        <boxGeometry args={[hw, 0.08, hh]} />
+                      </mesh>
+                      {[
+                        [hx + hw * 0.3, hy + hh * 0.28],
+                        [hx + hw * 0.72, hy + hh * 0.28],
+                        [hx + hw * 0.3, hy + hh * 0.72],
+                        [hx + hw * 0.72, hy + hh * 0.72],
+                      ].map(([bx, by], i) => (
+                        <mesh key={i} position={[wx(bx), 3.1, wz(by)]} material={mats.bronzeMetal}>
+                          <cylinderGeometry args={[0.26, 0.26, 0.04, 12]} />
+                        </mesh>
+                      ))}
+                      <mesh position={[wx(hx + hw * 0.5), 7.1, wz(hy + hh * 0.5)]} material={mats.charcoalMetal}>
+                        <boxGeometry args={[hw + 0.2, 0.75, hh + 0.3]} />
+                      </mesh>
+                      {/* Double-Bowl Stainless Kitchen Sink + Faucet */}
+                      <mesh position={[wx(sx + sw * 0.5), 3.03, wz(sy + sh * 0.5)]} material={mats.basaltStep}>
+                        <boxGeometry args={[sw, 0.06, sh]} />
+                      </mesh>
+                      <mesh position={[wx(sx + 0.2), 3.55, wz(sy + sh * 0.5)]} material={mats.charcoalMetal}>
+                        <cylinderGeometry args={[0.06, 0.06, 1.0, 8]} />
+                      </mesh>
 
-                {/* Dedicated West-Facing Musalla / Prayer Rug (Oriented 277.6° WNW toward Kaaba!) */}
-                <mesh position={[wx(xW + 3.3), 0.06, wz(yD - 2.9)]} material={mats.sageCloth} receiveShadow>
-                  <boxGeometry args={[4.2, 0.08, 2.4]} />
-                </mesh>
-                <mesh position={[wx(xW + 1.5), 0.11, wz(yD - 2.9)]} material={mats.ledWarm}>
-                  <boxGeometry args={[0.18, 0.04, 1.8]} />
-                </mesh>
+                      {/* 9'-0" Quartz Waterfall Breakfast Island + 4 Sleek Barstools */}
+                      <mesh position={[wx(ix + iw * 0.5), 1.45, wz(iy + ih * 0.5)]} material={mats.quartz} castShadow receiveShadow>
+                        <boxGeometry args={[iw, 2.9, ih]} />
+                      </mesh>
+                      <mesh position={[wx(ix + iw * 0.5), 2.94, wz(iy + ih * 0.5)]} material={mats.linen}>
+                        <boxGeometry args={[iw + 0.2, 0.14, ih + 0.1]} />
+                      </mesh>
+                      {k.stools.map(([stx, sty], idx) => (
+                        <group key={idx} position={[wx(stx), 0, wz(sty)]}>
+                          <mesh position={[0, 1.05, 0]} material={mats.charcoalMetal}>
+                            <cylinderGeometry args={[0.08, 0.14, 2.1, 10]} />
+                          </mesh>
+                          <mesh position={[0, 2.15, 0]} material={mats.teakRich} castShadow>
+                            <cylinderGeometry args={[0.52, 0.48, 0.18, 14]} />
+                          </mesh>
+                        </group>
+                      ))}
+
+                      {/* Sculpted 6-Seat Solid Teak Dining Table (Slender Top + Legs — NOT a solid box!) + 6 Chairs */}
+                      <mesh position={[wx(dx + dw * 0.5), 2.48, wz(dy + dh * 0.5)]} material={mats.teakRich} castShadow receiveShadow>
+                        <boxGeometry args={[dw, 0.22, dh]} />
+                      </mesh>
+                      {[
+                        [dx + 0.4, dy + 0.6],
+                        [dx + dw - 0.4, dy + 0.6],
+                        [dx + 0.4, dy + dh - 0.6],
+                        [dx + dw - 0.4, dy + dh - 0.6],
+                      ].map(([lx, ly], i) => (
+                        <mesh key={i} position={[wx(lx), 1.2, wz(ly)]} material={mats.charcoalMetal}>
+                          <boxGeometry args={[0.2, 2.4, 0.2]} />
+                        </mesh>
+                      ))}
+                      {k.diningChairs.map(([chx, chy], idx) => {
+                        const isWest = idx < 3;
+                        return (
+                          <group key={idx} position={[wx(chx), 0, wz(chy)]}>
+                            <mesh position={[0, 1.48, 0]} material={mats.sofa} castShadow>
+                              <boxGeometry args={[1.1, 0.22, 1.25]} />
+                            </mesh>
+                            <mesh position={[isWest ? -0.48 : 0.48, 2.18, 0]} material={mats.teakRich}>
+                              <boxGeometry args={[0.16, 1.35, 1.2]} />
+                            </mesh>
+                            {[-0.42, 0.42].map((lx) =>
+                              [-0.48, 0.48].map((lz) => (
+                                <mesh key={`${lx}-${lz}`} position={[lx, 0.72, lz]} material={mats.charcoalMetal}>
+                                  <boxGeometry args={[0.1, 1.4, 0.1]} />
+                                </mesh>
+                              ))
+                            )}
+                          </group>
+                        );
+                      })}
+                    </group>
+                  );
+                })()}
               </group>
 
               {/* Soaring 23'-6" Sculptural Multi-Globe Brass Chandelier */}

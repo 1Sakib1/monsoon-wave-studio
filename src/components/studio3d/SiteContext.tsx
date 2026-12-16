@@ -168,39 +168,46 @@ export const SiteContext: React.FC<SiteContextProps> = ({ mats }) => {
         </mesh>
       ))}
 
-      {/* 8'-0" Brick-Paved North Access Lane (AND matching Left/East Faridpur side alley just like P1!) */}
+      {/* 8'-0" Brick-Paved North Access Lane ONLY (NO fake East side road — East is Neighboring Land per original maps!) */}
       <mesh position={[wx(mainRoadX + 8.0 + 82), 0.02, wz(-4.0)]} material={mats.laneBrick} receiveShadow>
         <boxGeometry args={[164, 0.24, 8.4]} />
-      </mesh>
-      <mesh position={[wx(29.2), 0.02, wz(28.0)]} material={mats.laneBrick} receiveShadow>
-        <boxGeometry args={[9.2, 0.24, 72.0]} />
       </mesh>
       {/* Weathered concrete lane curb along plot front */}
       <mesh position={[wx(12.2), 0.2, wz(-0.1)]} material={mats.concreteDark} receiveShadow>
         <boxGeometry args={[140, 0.3, 0.55]} />
       </mesh>
 
-      {/* Authentic Faridpur Neighbor Compound Walls lining the Left/East Side Alley & West Boundary (ZERO cardboard cube!) */}
-      <mesh position={[wx(34.2), 3.3, wz(26)]} material={mats.neighborWall} castShadow receiveShadow>
-        <boxGeometry args={[0.65, 6.6, 56]} />
-      </mesh>
+      {/* Authentic Faridpur Neighboring Land Boundary Walls along the 8' North Lane (ZERO fake East side road!) */}
       <mesh position={[wx(-11.5), 2.8, wz(-0.1)]} material={mats.neighborWall} receiveShadow>
         <boxGeometry args={[23.0, 5.6, 0.6]} />
       </mesh>
+      <mesh position={[wx(36.0), 2.8, wz(-0.1)]} material={mats.neighborWall} receiveShadow>
+        <boxGeometry args={[23.0, 5.6, 0.6]} />
+      </mesh>
+
+      {/* Subtle Low Neighboring Residential Homestead on East Neighboring Land (Matching Real Google Street View!) */}
+      <group position={[wx(38.0), 0, wz(24.0)]}>
+        <mesh position={[0, 5.5, 0]} material={mats.neighborWall} receiveShadow>
+          <boxGeometry args={[18.0, 11.0, 26.0]} />
+        </mesh>
+        <mesh position={[0, 11.3, 0]} material={mats.concreteDark}>
+          <boxGeometry args={[19.2, 0.7, 27.2]} />
+        </mesh>
+      </group>
 
       {/* Exact 3.01-Decimal Trapezoidal Plot Pad */}
       <mesh geometry={plotGeo} position={[0, 0.32, 0]} material={mats.basaltStep} receiveShadow />
 
-      {/* Feathered Curved Coconut Palms framing Left & Right of the Residence (Matching P1's Tropical Skyline!) */}
-      <CoconutPalm position={[wx(37.5), 0, wz(10.0)]} height={34} leanX={-2.5} leanZ={-1.2} rotY={0.4} mats={mats} />
-      <CoconutPalm position={[wx(40.0), 0, wz(34.0)]} height={29} leanX={2.2} leanZ={1.5} rotY={1.7} mats={mats} />
+      {/* Feathered Curved Coconut Palms framing Left & Right of the Residence (Clear of Neighbor Roof!) */}
+      <CoconutPalm position={[wx(34.5), 0, wz(6.0)]} height={34} leanX={-2.5} leanZ={-1.2} rotY={0.4} mats={mats} />
+      <CoconutPalm position={[wx(52.0), 0, wz(38.0)]} height={29} leanX={2.2} leanZ={1.5} rotY={1.7} mats={mats} />
       <CoconutPalm position={[wx(-12.5), 0, wz(20.0)]} height={29} leanX={-2.6} leanZ={0.8} rotY={2.5} mats={mats} />
       <CoconutPalm position={[wx(-15.5), 0, wz(46.0)]} height={27} leanX={-1.8} leanZ={2.2} rotY={4.1} mats={mats} />
       <CoconutPalm position={[wx(28.5), 0, wz(60.0)]} height={26} leanX={2.0} leanZ={2.0} rotY={0.9} mats={mats} />
 
-      {/* Organic Leafy Faridpur Tropical Backdrop Trees (ZERO green cartoon balls!) */}
-      <OrganicFoliageTree position={[wx(44.0), 0, wz(22.0)]} height={24} mats={mats} />
-      <OrganicFoliageTree position={[wx(46.0), 0, wz(46.0)]} height={26} mats={mats} />
+      {/* Organic Leafy Faridpur Tropical Backdrop Trees (Clear of Neighbor Roof!) */}
+      <OrganicFoliageTree position={[wx(54.0), 0, wz(16.0)]} height={24} mats={mats} />
+      <OrganicFoliageTree position={[wx(50.0), 0, wz(48.0)]} height={26} mats={mats} />
       <OrganicFoliageTree position={[wx(-22.0), 0, wz(16.0)]} height={22} mats={mats} />
       <OrganicFoliageTree position={[wx(-28.0), 0, wz(40.0)]} height={25} mats={mats} />
       <OrganicFoliageTree position={[wx(-72.0), 0, wz(16.0)]} height={24} mats={mats} />

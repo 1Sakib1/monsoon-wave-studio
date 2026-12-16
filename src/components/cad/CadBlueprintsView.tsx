@@ -35,10 +35,10 @@ interface CadBlueprintsViewProps {
 }
 
 const SHEETS: { id: SheetId; code: string; label: string }[] = [
-  { id: 'gf', code: 'A-101', label: 'Ground Floor · Carport & MEP' },
-  { id: 'f1', code: 'A-102', label: "1F · 12' Living, Musalla & Bed 2" },
-  { id: 'f2', code: 'A-103', label: '2F · Atrium & Beds 3-5' },
-  { id: 'roof', code: 'A-104', label: '3F · Penthouse & Pool' },
+  { id: 'gf', code: 'A-101', label: 'GF · Carport, Foyer & Bed 1' },
+  { id: 'f1', code: 'A-102', label: "1F · 12' Lounge & Open Kitchen" },
+  { id: 'f2', code: 'A-103', label: '2F · Atrium, Beds 3-5 & 2 Baths' },
+  { id: 'roof', code: 'A-104', label: '3F · Penthouse, Spa & Pool' },
   { id: 'elevation', code: 'A-105', label: 'Front Elevation (P1)' },
   { id: 'section', code: 'A-106', label: 'Longitudinal Section' },
 ];
@@ -555,7 +555,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 </>
               )}
 
-              {/* 5. ROOM ZONE SHADING (Subtle architectural tones for wet areas, void, pool & musalla) */}
+              {/* 5. ROOM ZONE SHADING (Subtle architectural tones for wet areas, void & pool) */}
               {activeFloor.rooms.map((r) => {
                 const fill =
                   r.kind === 'bath'
@@ -564,8 +564,6 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     ? pal.poolBg
                     : r.kind === 'void'
                     ? pal.voidBg
-                    : r.kind === 'prayer'
-                    ? pal.balcBg
                     : pal.roomBg;
                 return (
                   <rect key={`bg-${r.id}`} x={px(r.x)} y={py(r.y)} width={r.w * S} height={r.h * S} fill={fill} />
@@ -650,26 +648,74 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     </g>
                   )}
 
-                  {/* 1F Formal Living L-Sofa + 75" TV Wall + 11' Waterfall Kitchen Island + 6-Seat Dining + Qibla Musalla Prayer Mats! */}
-                  {sheet === 'f1' && (
-                    <g>
-                      {/* 75" TV Media Wall (West) + L-Sectional Sofa + Oval Coffee Table */}
-                      <rect x={px(env.xW + 0.6)} y={py(env.yA + 3.0)} width={1.4 * S} height={9.6 * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1" />
-                      <rect x={px(env.xE - 4.2)} y={py(env.yA + 2.8)} width={3.1 * S} height={10.2 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
-                      <rect x={px(env.xE - 10.0)} y={py(env.yA + 10.0)} width={8.9 * S} height={3.0 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
-                      <ellipse cx={px((env.xW + env.xE) * 0.5 + 0.5)} cy={py(env.yA + 7.2)} rx={1.9 * S} ry={3.0 * S} fill={pal.paper} stroke={pal.furnStroke} strokeWidth="1.05" />
-                      {/* Dashed Ceiling Opening Line showing 23'-6" Open Atrium Above! */}
-                      <rect x={px(env.xE - 9.8)} y={py(env.yA + 0.5)} width={9.3 * S} height={10.0 * S} fill="none" stroke={pal.winInk} strokeWidth="1.1" strokeDasharray="5 3" />
-                      {/* 11'-0" Open Kitchen Counter + Sink + Hob + Quartz Island + 6-Seat Dining */}
-                      <rect x={px(env.xW + 0.5)} y={py(env.yC + 0.8)} width={2.1 * S} height={9.0 * S} fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
-                      <rect x={px(env.xW + 4.8)} y={py(env.yC + 1.0)} width={2.9 * S} height={8.8 * S} rx="2" fill={pal.paper} stroke={pal.inkMid} strokeWidth="1.25" />
-                      <rect x={px(env.xW + 10.6)} y={py(env.yC + 1.4)} width={4.0 * S} height={7.6 * S} rx="2" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
-                      {/* Dedicated West-Facing Musalla / Prayer Niche (277.6° WNW Qibla Arrow!) */}
-                      <rect x={px(env.xW + 1.2)} y={py(env.yD - 4.1)} width={4.2 * S} height={2.4 * S} rx="2" fill={pal.balcBg} stroke={pal.qiblaInk} strokeWidth="1.1" strokeDasharray="3 2" />
-                      <line x1={px(env.xW + 4.6)} y1={py(env.yD - 2.9)} x2={px(env.xW + 1.7)} y2={py(env.yD - 2.9)} stroke={pal.qiblaInk} strokeWidth="1.5" />
-                      <polygon points={`${px(env.xW + 1.4)},${py(env.yD - 2.9)} ${px(env.xW + 2.3)},${py(env.yD - 3.35)} ${px(env.xW + 2.3)},${py(env.yD - 2.45)}`} fill={pal.qiblaInk} />
-                    </g>
-                  )}
+                  {/* 1F Grand 12' TV/Prayer Lounge + FULL ARCHITECTURAL OPEN CHEF'S KITCHEN & 6-SEAT DINING (1:1 BIM!) */}
+                  {sheet === 'f1' && activeFloor.kitchen && (() => {
+                    const k = activeFloor.kitchen;
+                    const [rx, ry, rw, rh] = k.rearCounter;
+                    const [retX, retY, retW, retH] = k.returnCounter;
+                    const [fx, fy, fw, fh] = k.fridgeRect;
+                    const [hx, hy, hw, hh] = k.hobRect;
+                    const [sx, sy, sw, sh] = k.sinkRect;
+                    const [ix, iy, iw, ih] = k.islandRect;
+                    const [dx, dy, dw, dh] = k.diningTable;
+                    return (
+                      <g>
+                        {/* 75" TV Media Wall (West) + L-Sectional Sofa + Oval Coffee Table + Spacious Qibla Prayer Floor */}
+                        <rect x={px(env.xW + 0.6)} y={py(env.yA + 3.0)} width={1.4 * S} height={9.6 * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1" />
+                        <rect x={px(env.xE - 4.2)} y={py(env.yA + 2.8)} width={3.1 * S} height={10.2 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
+                        <rect x={px(env.xE - 10.0)} y={py(env.yA + 10.0)} width={8.9 * S} height={3.0 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
+                        <ellipse cx={px((env.xW + env.xE) * 0.5 + 0.5)} cy={py(env.yA + 7.2)} rx={1.9 * S} ry={3.0 * S} fill={pal.paper} stroke={pal.furnStroke} strokeWidth="1.05" />
+                        {/* Dashed Ceiling Opening Line showing 23'-6" Open Atrium Above! */}
+                        <rect x={px(env.xE - 9.8)} y={py(env.yA + 0.5)} width={9.3 * S} height={10.0 * S} fill="none" stroke={pal.winInk} strokeWidth="1.1" strokeDasharray="5 3" />
+
+                        {/* L-Shaped Chef's Kitchen Countertop Run (Rear West + South Oven/Pantry Return) */}
+                        <rect x={px(rx)} y={py(ry)} width={rw * S} height={rh * S} fill={pal.furnFill} stroke={pal.inkMid} strokeWidth="1.2" />
+                        <rect x={px(retX)} y={py(retY)} width={retW * S} height={retH * S} fill={pal.furnFill} stroke={pal.inkMid} strokeWidth="1.2" />
+                        {/* Double-Door Refrigerator (REF) */}
+                        <rect x={px(fx)} y={py(fy)} width={fw * S} height={fh * S} fill={pal.roadFill} stroke={pal.ink} strokeWidth="1.3" />
+                        <line x1={px(fx)} y1={py(fy)} x2={px(fx + fw)} y2={py(fy + fh)} stroke={pal.gridLine} strokeWidth="0.6" />
+                        <line x1={px(fx + fw)} y1={py(fy)} x2={px(fx)} y2={py(fy + fh)} stroke={pal.gridLine} strokeWidth="0.6" />
+                        <text x={px(fx + fw / 2)} y={py(fy + fh / 2) + 2.5} textAnchor="middle" fill={pal.ink} fontSize="6.4" fontWeight="800" fontFamily="JetBrains Mono">REF</text>
+                        {/* 4-Burner Gas/Induction Cooktop (HOB) */}
+                        <rect x={px(hx)} y={py(hy)} width={hw * S} height={hh * S} rx="1.5" fill={pal.paper} stroke={pal.ink} strokeWidth="1.1" />
+                        {[
+                          [hx + hw * 0.3, hy + hh * 0.28, 3.8],
+                          [hx + hw * 0.72, hy + hh * 0.28, 3.2],
+                          [hx + hw * 0.3, hy + hh * 0.72, 3.2],
+                          [hx + hw * 0.72, hy + hh * 0.72, 4.2],
+                        ].map(([bx, by, br], idx) => (
+                          <circle key={idx} cx={px(bx)} cy={py(by)} r={br} fill="none" stroke={pal.doorInk} strokeWidth="1.15" />
+                        ))}
+                        {/* Double-Bowl Stainless Kitchen Sink (SINK) */}
+                        <rect x={px(sx)} y={py(sy)} width={sw * S} height={sh * S} rx="1.5" fill={pal.wetBg} stroke={pal.winInk} strokeWidth="1.1" />
+                        <rect x={px(sx + 0.2)} y={py(sy + 0.2)} width={(sw - 0.4) * S} height={(sh * 0.44) * S} rx="1.5" fill={pal.paper} stroke={pal.winInk} strokeWidth="0.85" />
+                        <rect x={px(sx + 0.2)} y={py(sy + sh * 0.52)} width={(sw - 0.4) * S} height={(sh * 0.42) * S} rx="1.5" fill={pal.paper} stroke={pal.winInk} strokeWidth="0.85" />
+                        <circle cx={px(sx + sw * 0.5)} cy={py(sy + sh * 0.24)} r="1.6" fill={pal.winInk} />
+                        <circle cx={px(sx + sw * 0.5)} cy={py(sy + sh * 0.73)} r="1.6" fill={pal.winInk} />
+                        {/* Built-In Oven / Pantry Tower on South Return */}
+                        <rect x={px(retX + retW - 2.6)} y={py(retY + 0.2)} width={2.4 * S} height={(retH - 0.4) * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1" />
+                        <text x={px(retX + retW - 1.4)} y={py(retY + retH / 2) + 2} textAnchor="middle" fill={pal.birStroke} fontSize="5.8" fontWeight="800" fontFamily="JetBrains Mono">OVEN</text>
+
+                        {/* 9'-0" Quartz Waterfall Breakfast Island + 4 Sleek Barstools */}
+                        <rect x={px(ix)} y={py(iy)} width={iw * S} height={ih * S} rx="2" fill={pal.paper} stroke={pal.ink} strokeWidth="1.45" />
+                        <text x={px(ix + iw / 2)} y={py(iy + ih / 2)} textAnchor="middle" fill={pal.inkMid} fontSize="6.2" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(-90 ${px(ix + iw / 2)} ${py(iy + ih / 2)})`}>
+                          WATERFALL ISLAND
+                        </text>
+                        {k.stools.map(([stx, sty], idx) => (
+                          <circle key={`stool-${idx}`} cx={px(stx)} cy={py(sty)} r="5.5" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.05" />
+                        ))}
+
+                        {/* 6-Seat Formal Family Dining Table + 6 Architectural Dining Chairs */}
+                        <rect x={px(dx)} y={py(dy)} width={dw * S} height={dh * S} rx="2.5" fill={pal.furnFill} stroke={pal.inkMid} strokeWidth="1.25" />
+                        <text x={px(dx + dw / 2)} y={py(dy + dh / 2)} textAnchor="middle" fill={pal.inkMid} fontSize="6.2" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(-90 ${px(dx + dw / 2)} ${py(dy + dh / 2)})`}>
+                          6-SEAT DINING
+                        </text>
+                        {k.diningChairs.map(([chx, chy], idx) => (
+                          <rect key={`ch-${idx}`} x={px(chx) - 5} y={py(chy) - 5.5} width="10" height="11" rx="2" fill={pal.paper} stroke={pal.furnStroke} strokeWidth="0.95" />
+                        ))}
+                      </g>
+                    );
+                  })()}
 
                   {/* 3F Sky Pool Lounge Bar + Sofa + Rooftop Infinity Pool Water Lines & Sun Loungers */}
                   {sheet === 'roof' && (
@@ -725,8 +771,8 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 const cx =
                   r.id === 'r-f2-bt3'
                     ? px(r.x + r.w * 0.58)
-                    : r.id === 'r-f2-bt4' || r.id === 'r-f2-bt5'
-                    ? px(r.x + r.w * 0.36)
+                    : r.id === 'r-f1-kit'
+                    ? px(r.x + r.w * 0.72)
                     : px(r.x + r.w / 2);
                 const cy =
                   r.id === 'r-f2-b4'
@@ -735,18 +781,14 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     ? py(r.y + r.h - 4.2)
                     : r.kind === 'bedroom'
                     ? py(r.y + r.h - 2.0)
-                    : r.id === 'r-f1-mus'
-                    ? py(r.y + 1.0)
-                    : r.id === 'r-gf-pw'
-                    ? py(r.y + 1.6)
-                    : r.id === 'r-f2-bt4'
-                    ? py(r.y + 2.6)
-                    : r.id === 'r-f2-bt5'
-                    ? py(r.y + 4.3)
+                    : r.id === 'r-f1-kit'
+                    ? py(r.y + r.h - 1.9)
+                    : r.id === 'r-f1-liv'
+                    ? py(r.y + 13.8)
                     : py(r.y + r.h / 2);
                 const areaSf = Math.round(r.w * r.h);
                 const tight = r.w < 7.5;
-                const boxW = tight ? Math.min(r.w * S - 6, 76) : Math.min(r.w * S - 8, 152);
+                const boxW = tight ? Math.min(r.w * S - 6, 78) : Math.min(r.w * S - 8, 162);
                 return (
                   <g key={`lbl-${r.id}`} className="pointer-events-none">
                     <rect x={cx - boxW / 2} y={cy - 11} width={boxW} height={22} rx="2" fill={pal.paper} fillOpacity="0.9" stroke={pal.gridLine} strokeWidth="0.6" />
@@ -799,7 +841,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 <text x="12" y="62" fill={pal.birStroke} fontSize="6.8" fontWeight="700" fontFamily="JetBrains Mono">BIR: 2&apos;-0&quot; Deep Built-In Robe (0 Walk-In Waste!)</text>
                 <rect x="12" y="74" width="226" height="32" rx="3" fill={pal.balcBg} stroke={pal.qiblaInk} strokeWidth="1.1" />
                 <text x="20" y="88" fill={pal.qiblaInk} fontSize="7.2" fontWeight="800" fontFamily="JetBrains Mono">✓ QIBLA AUDIT (277.6° WNW): PASS</text>
-                <text x="20" y="100" fill={pal.inkMid} fontSize="6.4" fontFamily="JetBrains Mono">6/6 Beds Feet SOUTH · 9/9 WCs N/S (90° Qibla)</text>
+                <text x="20" y="100" fill={pal.inkMid} fontSize="6.4" fontFamily="JetBrains Mono">6/6 Beds Feet SOUTH · 5/5 N/S Baths · 0 Stair Overlap</text>
 
                 {/* Middle Column: Project Identity & Scale Bar */}
                 <line x1="560" y1="0" x2="560" y2="118" stroke={pal.ink} strokeWidth="1" />
@@ -923,10 +965,10 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 const sArea = b1 ? fmtArea(Math.round(b1.w * b1.h), unit) : '169 sf';
                 const pArea = b6 ? fmtArea(Math.round(b6.w * b6.h), unit) : '225 sf';
                 return [
-                  { y: 292, h: 66, left: `GF (${fmtLen(env.heights.gf, unit)}) · RHD CARPORT`, right: `LAUNDRY · BED 1 (${sArea} + BIR)`, elev: `+${fmtLen(3.0, unit)}` },
-                  { y: 220, h: 72, left: `1F (${fmtLen(env.heights.f1, unit)}) · TV LIVING & KITCHEN`, right: `MUSALLA · BED 2 (${sArea} + BIR)`, elev: `+${fmtLen(14.0, unit)}` },
-                  { y: 151, h: 69, left: `2F (${fmtLen(env.heights.f2, unit)}) · BED 3 & BED 4`, right: `BED 5 (${sArea}) · 3 N/S BATHS`, elev: `+${fmtLen(26.0, unit)}` },
-                  { y: 85, h: 66, left: `3F (${fmtLen(env.heights.roof, unit)}) · BED 6 (${pArea} + BIR)`, right: 'SKY LOUNGE', elev: `+${fmtLen(37.5, unit)}` },
+                  { y: 292, h: 66, left: `GF (${fmtLen(env.heights.gf, unit)}) · RHD CARPORT`, right: `LAUNDRY · BED 1 (${sArea}) · BATH 1`, elev: `+${fmtLen(3.0, unit)}` },
+                  { y: 220, h: 72, left: `1F (${fmtLen(env.heights.f1, unit)}) · GREAT LOUNGE`, right: `CHEF KITCHEN · BED 2 · BATH 2`, elev: `+${fmtLen(14.0, unit)}` },
+                  { y: 151, h: 69, left: `2F (${fmtLen(env.heights.f2, unit)}) · BED 3 & BED 4`, right: `BED 5 (${sArea}) · 2 N/S BATHS`, elev: `+${fmtLen(26.0, unit)}` },
+                  { y: 85, h: 66, left: `3F (${fmtLen(env.heights.roof, unit)}) · BED 6 (${pArea})`, right: 'SKY LOUNGE', elev: `+${fmtLen(37.5, unit)}` },
                 ].map((fl) => (
                   <g key={fl.elev}>
                     <rect x="150" y={fl.y} width={fl.y < 100 ? 302 : 470} height={fl.h} fill={pal.roomBg} stroke={pal.ink} strokeWidth="1.8" />
@@ -969,12 +1011,12 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
           </div>
           <div className="mt-3 space-y-1.5 font-mono text-xs">
             <div className="flex justify-between"><span className="text-slate-400">Beds Feet Toward West</span><span className="font-bold text-emerald-400">0 / {bim.qiblaAudit.bedsTotal} (All Feet SOUTH)</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">WCs Facing/Backing Qibla</span><span className="font-bold text-emerald-400">0 / {bim.qiblaAudit.wcsTotal} (All N/S 90°)</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Optimized Smart Baths</span><span className="font-bold text-emerald-400">{bim.qiblaAudit.wcsTotal} Total (0 Facing/Backing W)</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Stairwell Overlaps</span><span className="font-bold text-emerald-400">{bim.qiblaAudit.stairCollisionCount} (100% Clear Stair Hall)</span></div>
             <div className="flex justify-between"><span className="text-slate-400">Walk-In Closets Removed</span><span className="font-bold text-amber-300">All Replaced by {bim.qiblaAudit.builtInRobesCount} BIRs</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">1F Dedicated Musalla</span><span className="font-bold text-emerald-400">Faces 277.6° WNW</span></div>
           </div>
           <p className="mt-2.5 text-[11px] leading-relaxed text-slate-300">
-            Every bedroom &amp; bathroom in BOTH 2D CAD and 3D WebGL is generated from the exact same BIM SSOT (`bimModel.ts`) — zero divergence.
+            Streamlined from 9 baths down to 5 zero-waste stacked baths — freeing 589 sf for the 1F Great Lounge (with ample West-facing prayer space) &amp; full L-shaped Chef&apos;s Kitchen.
           </p>
         </div>
 

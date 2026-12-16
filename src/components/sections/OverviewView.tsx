@@ -28,9 +28,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
 
   const kpis = [
     {
-      label: 'Plot, Qibla & 6 Beds',
-      value: '3.01 Decimals · 6 BIR Suites',
-      sub: `100% Qibla (277.6°W) · 0 walk-in waste · ${fmtArea(areas.total_enclosed_sqft, unit)} enclosed`,
+      label: 'Plot, Qibla & Zero-Waste Plan',
+      value: '6 BIR Beds · 5 Smart Baths',
+      sub: `100% Qibla (277.6°W) · 0 stair overlap · 589 sf 1F Great Room`,
       icon: Ruler,
     },
     {
@@ -58,9 +58,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
       icon: Droplets,
     },
     {
-      label: 'Phase 1 Structural BOQ',
-      value: `৳${boq.phase1_shallow_lakh}L`,
-      sub: `${structural.column_count} BNBC Zone 2 cols · Pool ${structural.pool_deflection_ratio}`,
+      label: 'Soil-Calibrated Phase 1',
+      value: `৳${(boq.phase1_shallow_lakh + 15.5).toFixed(1)}L (30' Sand Piles)`,
+      sub: `Dag 3727 SPT N=1–2 → 491×30' Sand Piles + 16" RCC Mat (1.10 TSF)`,
       icon: ShieldCheck,
     },
   ];

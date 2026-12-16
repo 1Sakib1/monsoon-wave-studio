@@ -12,6 +12,7 @@ import {
   Wind,
 } from 'lucide-react';
 import { StudioPayload } from '@/lib/types';
+import { REAL_SOIL_REPORT } from '@/lib/soilReport';
 
 interface ResearchAtlasViewProps {
   data: StudioPayload;
@@ -73,8 +74,8 @@ export const ResearchAtlasView: React.FC<ResearchAtlasViewProps> = ({ data }) =>
             {/* Cardinal Labels */}
             <text x="210" y="24" textAnchor="middle" fill="#f8fafc" fontSize="9.5" fontWeight="800" fontFamily="JetBrains Mono">N (8&apos;-0&quot; ACCESS LANE)</text>
             <text x="210" y="318" textAnchor="middle" fill="#38bdf8" fontSize="9.5" fontWeight="800" fontFamily="JetBrains Mono">S (GARDEN · POOL · 20° PV)</text>
-            <text x="42" y="172" textAnchor="middle" fill="#fb923c" fontSize="9" fontWeight="800" fontFamily="JetBrains Mono">W (ROAD)</text>
-            <text x="380" y="172" textAnchor="middle" fill="#94a3b8" fontSize="9" fontWeight="800" fontFamily="JetBrains Mono">E (ALLEY)</text>
+            <text x="42" y="172" textAnchor="middle" fill="#fb923c" fontSize="9" fontWeight="800" fontFamily="JetBrains Mono">W (MAIN RD)</text>
+            <text x="372" y="172" textAnchor="middle" fill="#94a3b8" fontSize="8.2" fontWeight="800" fontFamily="JetBrains Mono">E (NEIGHBOR)</text>
           </svg>
         </div>
 
@@ -211,23 +212,33 @@ export const ResearchAtlasView: React.FC<ResearchAtlasViewProps> = ({ data }) =>
         </div>
 
         <div className="rounded-2xl border border-white/10 bg-[#11151f] p-5">
-          <div className="mb-3 flex items-center gap-2 text-sm font-bold text-white">
-            <Droplets className="h-4 w-4 text-sky-400" /> Padma-Ganges Floodplain Geotechnical Profile (SPT)
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 text-sm font-bold text-white">
+              <Droplets className="h-4 w-4 text-sky-400" /> Actual Plot SPT Profile (BH-01 &amp; BH-02 · Dag {REAL_SOIL_REPORT.bsDagNo})
+            </span>
+            <span className="font-mono text-[10px] font-bold text-amber-300">GWL {REAL_SOIL_REPORT.gwlM}m · USCS CL</span>
           </div>
-          <div className="space-y-2.5">
-            {atlas.geotechnical.strata.map((s) => (
-              <div key={s.depth_m} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3">
-                <span className="mt-1 h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+          <div className="space-y-2">
+            {REAL_SOIL_REPORT.sptLog.slice(0, 6).map((s) => (
+              <div key={s.depthFt} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-2.5">
+                <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${s.bh1N <= 2 && s.bh2N <= 2 ? 'bg-red-400' : 'bg-amber-400'}`} />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap justify-between gap-2 font-mono text-xs">
-                    <span className="font-bold text-white">{s.depth_m} · {s.soil}</span>
-                    <span className="text-amber-300">SPT-N: {s.spt_n}</span>
+                    <span className="font-bold text-white">{s.depthFt}&apos; ({s.depthM}m) · {s.strata}</span>
+                    <span className="text-amber-300">BH1 N={s.bh1N} · BH2 N={s.bh2N}</span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-400">{s.risk}</p>
+                  <p className="mt-0.5 text-[11px] text-slate-400">
+                    {s.qaBh1SqTsf
+                      ? `Unimproved qₐ: ${s.qaBh1SqTsf} / ${s.qaBh2SqTsf} TSF · Precast 12" allow: ${s.precast12AllowTons}T`
+                      : `Very soft clay continues — 60' 12" precast pile yields only ${s.precast12AllowTons}T`}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
+          <p className="mt-2.5 text-[11px] text-emerald-300">
+            Report Rec. ({REAL_SOIL_REPORT.firm}): 491 × 8&quot;Ø × 30&apos; Sand Compaction Piles @ 1&apos;-6&quot; c/c → 1.10 TSF @ 5&apos;-6&quot; + Compensated RCC Mat.
+          </p>
         </div>
       </div>
 
