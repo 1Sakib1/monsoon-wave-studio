@@ -1315,6 +1315,11 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                   <cylinderGeometry args={[2.0, 1.85, 1.08, 24]} />
                 </mesh>
 
+                {/* Architectural Structural End-Post C-C2 receiving 1F Sliding Glass Divider cleanly */}
+                <mesh position={[wx(env.xC2), wallHF1 * 0.5, wz(yC)]} material={mats.concrete} castShadow receiveShadow>
+                  <boxGeometry args={[0.83, wallHF1, 0.83]} />
+                </mesh>
+
                 {/* 1:1 BIM-Synced FULL ARCHITECTURAL OPEN CHEF'S KITCHEN + 9' WATERFALL ISLAND + 6-SEAT DINING */}
                 {floors.f1.kitchen && (() => {
                   const k = floors.f1.kitchen;
@@ -1667,7 +1672,7 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
             const isWest = col.line.includes('West');
             const color = isPool ? '#f59e0b' : isSpine ? '#10b981' : '#f97316';
             const hFt = col.grid === 'A' ? eRF + wallHRF + 2.0 : eRF + 1.2;
-            const colX = isSpine ? env.xSp : isWest ? env.xW : env.xE;
+            const colX = col.id === 'C-C2' ? env.xC2 : isSpine ? env.xSp : isWest ? env.xW : env.xE;
             const colY = col.grid === 'A' ? yA : col.grid === 'C' ? yC : col.grid === 'D' ? yD : yE;
             return (
               <mesh key={col.id} position={[wx(colX), hFt * 0.5, wz(colY)]}>

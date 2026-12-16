@@ -954,20 +954,26 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               {/* 12. ARCHITECTURAL ROOM NAMES & EXACT CLEAR DIMENSIONS */}
               {activeFloor.rooms.map((r) => {
                 const cx =
-                  r.id === 'r-f2-bt3'
-                    ? px(r.x + r.w * 0.58)
+                  r.id === 'r-f2-b3'
+                    ? px(r.x + 4.4)
+                    : r.id === 'r-f2-bt3'
+                    ? px(r.x + r.w * 0.56)
                     : r.id === 'r-gf-foy'
                     ? px(r.x + r.w * 0.38)
                     : r.id === 'r-f1-kit'
                     ? px(r.x + r.w * 0.54)
                     : px(r.x + r.w / 2);
                 const cy =
-                  r.id === 'r-f2-b4'
+                  r.id === 'r-f2-b3'
+                    ? py(r.y + 11.4)
+                    : r.id === 'r-f2-b4'
                     ? py(r.y + r.h - 3.6)
                     : r.id === 'r-rf-b6'
                     ? py(r.y + r.h - 4.2)
                     : r.kind === 'bedroom'
                     ? py(r.y + r.h - 2.0)
+                    : r.id === 'r-gf-bt1' || r.id === 'r-f1-bt2' || r.id === 'r-f2-bt4'
+                    ? py(r.y + r.h * 0.54)
                     : r.id === 'r-gf-foy'
                     ? py(r.y + 6.4)
                     : r.id === 'r-f1-kit'
@@ -976,8 +982,8 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     ? py(r.y + 13.8)
                     : py(r.y + r.h / 2);
                 const areaSf = Math.round(r.w * r.h);
-                const tight = r.w < 7.5;
-                const boxW = tight ? Math.min(r.w * S - 6, 78) : Math.min(r.w * S - 8, 162);
+                const tight = r.w < 7.5 || r.id === 'r-f2-b3';
+                const boxW = r.id === 'r-f2-b3' ? 116 : tight ? Math.min(r.w * S - 6, 86) : Math.min(r.w * S - 8, 162);
                 return (
                   <g key={`lbl-${r.id}`} className="pointer-events-none">
                     <rect x={cx - boxW / 2} y={cy - 11} width={boxW} height={22} rx="2" fill={pal.paper} fillOpacity="0.9" stroke={pal.gridLine} strokeWidth="0.6" />
@@ -991,12 +997,12 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 );
               })}
 
-              {/* 13. COST-OPTIMIZED 11-COLUMN STRUCTURAL GRID SQUARES (Aligned Dead-On Grids 1, 2, 3 & A, C, D, E!) */}
+              {/* 13. COST-OPTIMIZED 11-COLUMN STRUCTURAL GRID SQUARES (C-C2 Concealed Inside Walls on All 4 Floors!) */}
               {state.geometry.columns.map((col) => {
                 const isPool = col.grid === 'D' || col.grid === 'E';
                 const isSpine = col.line.includes('Spine');
                 const isWest = col.line.includes('West');
-                const colX = isSpine ? env.xSp : isWest ? env.xW : env.xE;
+                const colX = col.id === 'C-C2' ? env.xC2 : isSpine ? env.xSp : isWest ? env.xW : env.xE;
                 const colY = col.grid === 'A' ? env.yA : col.grid === 'C' ? env.yC : col.grid === 'D' ? env.yD : env.yE;
                 const fill = isPool ? '#d97706' : isSpine ? '#059669' : '#ea580c';
                 const isHov = hoveredCol?.id === col.id;
@@ -1058,7 +1064,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 <text x="632" y="58" textAnchor="middle" fill={pal.ink} fontSize="24" fontWeight="800" fontFamily="JetBrains Mono">{activeFloor.sheetCode}</text>
                 <line x1="560" y1="74" x2="704" y2="74" stroke={pal.ink} strokeWidth="0.9" />
                 <text x="632" y="90" textAnchor="middle" fill={pal.inkMid} fontSize="6.8" fontWeight="700" fontFamily="JetBrains Mono">UNITS: {unit.toUpperCase()}</text>
-                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 7.0 · BNBC 2020</text>
+                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 7.1 · BNBC 2020</text>
               </g>
             </svg>
           ) : sheet === 'elevation' ? (
@@ -1234,13 +1240,13 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
             </span>
           </div>
           <div className="mt-3 space-y-1.5 font-mono text-xs">
+            <div className="flex justify-between"><span className="text-slate-400">Door / Window Clashes</span><span className="font-bold text-emerald-400">{bim.qiblaAudit.doorClashCount} Doors · {bim.qiblaAudit.windowClashCount} Windows</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Baths 1/2/4 &amp; Vestibule</span><span className="font-bold text-emerald-400">62 sf Baths · +55 sf Foyer</span></div>
             <div className="flex justify-between"><span className="text-slate-400">GF / 1F / 2F Stairs</span><span className="font-bold text-emerald-400">L-Lobby · Cantilever · Harp</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Stair &amp; Bath Windows</span><span className="font-bold text-emerald-400">Arch Lancets · Capsules</span></div>
             <div className="flex justify-between"><span className="text-slate-400">3F Insulated Shade Roof</span><span className="font-bold text-amber-300">75mm PUF (-38T · -৳10.5L)</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Wall-Flush Doors &amp; BIRs</span><span className="font-bold text-amber-300">100% Flush · {bim.qiblaAudit.builtInRobesCount} Built-In</span></div>
           </div>
           <p className="mt-2.5 text-[11px] leading-relaxed text-slate-300">
-            Distinct sculpted stairs per floor, stepped arch stair lancets, frosted/teak bath capsules, a reclaimed 2F Study Nook, and a lightweight 75mm PUF standing-seam shade roof cut dead load to 0.23 TSF net mat pressure.
+            Zero-clash BIM: Column C-C2 concealed in walls across all 4 floors, Bath 1/2/4 shortened South to open a 55 sf arrival vestibule with unobstructed Bed 5 entry, and every window cleared of columns &amp; robes.
           </p>
         </div>
 

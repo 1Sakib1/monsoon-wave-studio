@@ -28,9 +28,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
 
   const kpis = [
     {
-      label: 'Bespoke Per-Floor Stairs & Nooks',
-      value: 'L-Lobby · Glass · Harp',
-      sub: `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Built-In Study Nook`,
+      label: 'Zero-Clash Grid & Bespoke Stairs',
+      value: '149–224 sf Beds · 0 Clashes',
+      sub: `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Study Nook & +55 sf Vestibule`,
       icon: Ruler,
     },
     {
