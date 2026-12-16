@@ -60,7 +60,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
   const svgRef = useRef<SVGSVGElement>(null);
 
   const bim = useMemo(() => buildBimModel(state), [state]);
-  const { env, parking, stair } = bim;
+  const { env, parking, gfStair, upperStair } = bim;
   const mep = state.geometry.mep;
   const dblH = state.geometry.envelope.double_height_lounge_ft ?? 23.5;
 
@@ -413,9 +413,9 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
         <line x1={-bw / 2} y1={-bl / 2 + 31} x2={bw / 2} y2={-bl / 2 + 31} stroke={pal.furnStroke} strokeWidth="0.9" strokeDasharray="4 2" />
         <rect x={-bw / 2 - 15} y={-bl / 2 + 2} width={12} height={14} rx="1.5" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="0.85" />
         <rect x={bw / 2 + 3} y={-bl / 2 + 2} width={12} height={14} rx="1.5" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="0.85" />
-        {/* Explicit Feet-South Qibla Compliance Arrow */}
-        <text x="0" y={bl / 2 - 14} textAnchor="middle" fill={pal.qiblaInk} fontSize="5.8" fontWeight="800" fontFamily="JetBrains Mono">
-          {b.sizeLabel} · FEET ↓ S
+        {/* Clean Architectural Bed Label */}
+        <text x="0" y={bl / 2 - 14} textAnchor="middle" fill={pal.inkMid} fontSize="5.8" fontWeight="700" fontFamily="JetBrains Mono">
+          {b.sizeLabel} BED
         </text>
       </g>
     );
@@ -442,13 +442,10 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
         {/* Floating Vanity & Oval Ceramic Basin */}
         <rect x={px(vx)} y={py(vy)} width={vw * S} height={vh * S} rx="1.5" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.05" />
         <ellipse cx={px(vx + vw * 0.5)} cy={py(vy + vh * 0.5)} rx={Math.min(7, vw * S * 0.34)} ry={Math.min(10, vh * S * 0.34)} fill={pal.paper} stroke={pal.winInk} strokeWidth="0.95" />
-        {/* Qibla-Perpendicular WC Pan (Cistern + Elongated Bowl + Facing Arrow!) */}
+        {/* Clean Architectural WC Symbol (Cistern + Elongated Bowl) */}
         <g transform={`translate(${wxPx},${wyPx}) rotate(${rot})`}>
           <rect x="-8" y="-11" width="16" height="7" rx="1.5" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1" />
           <ellipse cx="0" cy="4" rx="6.5" ry="9" fill={pal.paper} stroke={pal.furnStroke} strokeWidth="1.15" />
-          <text x="0" y="18" textAnchor="middle" fill={pal.qiblaInk} fontSize="5.3" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(${-rot} 0 18)`}>
-            WC {bt.wcFacing === 'S' ? '↓S' : '↑N'}
-          </text>
         </g>
         {/* Stacked Plumbing Shaft (PS) */}
         {bt.shaftPos && (
@@ -671,52 +668,93 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 </g>
               ))}
 
-              {/* 8. OPEN-WELL SCULPTURAL DOG-LEG STAIRCASE WITH REAL 3'-6" MID-LANDING & WIDE NORTH ARRIVAL LANDING! */}
-              <g>
-                {/* GF Flared Feature Entry Starter Treads */}
-                {sheet === 'gf' && (
-                  <g>
-                    <rect x={px(stair.x0 - 0.8)} y={py(stair.flaredGfY)} width={(stair.flightW + 0.8) * S} height={0.75 * S} fill={pal.birFill} stroke={pal.stairInk} strokeWidth="1.2" />
-                    <rect x={px(stair.x0 - 0.4)} y={py(stair.flaredGfY + 0.75)} width={(stair.flightW + 0.4) * S} height={0.75 * S} fill={pal.birFill} stroke={pal.stairInk} strokeWidth="1.2" />
-                  </g>
-                )}
-                {/* Stair Core Perimeter Frame & Central 4" Open Harp-Rod Spine */}
-                <rect x={px(stair.x0)} y={py(stair.y0)} width={(stair.x1 - stair.x0) * S} height={(stair.y1 - stair.y0) * S} fill="none" stroke={pal.stairInk} strokeWidth="1.25" />
-                <rect x={px(stair.x0 + stair.flightW)} y={py(stair.y0)} width={stair.wellGap * S} height={(stair.yMid - stair.y0) * S} fill={pal.voidBg} stroke={pal.stairInk} strokeWidth="0.95" />
-                {/* Flight 1 Treads (West Leg: UP South y0 -> yMid) */}
-                {Array.from({ length: 10 }).map((_, idx) => {
-                  const ty = py(stair.y0 + idx * ((stair.yMid - stair.y0) / 10));
-                  return <line key={`f1-${idx}`} x1={px(stair.x0)} y1={ty} x2={px(stair.x0 + stair.flightW)} y2={ty} stroke={pal.stairInk} strokeWidth="1.05" />;
-                })}
-                {/* Flight 2 Treads (East Leg: UP North yMid -> y0; translucent on GF showing Under-Stair Laundry below!) */}
-                {Array.from({ length: 10 }).map((_, idx) => {
-                  const ty = py(stair.y0 + idx * ((stair.yMid - stair.y0) / 10));
-                  return <line key={`f2-${idx}`} x1={px(stair.x1 - stair.flightW)} y1={ty} x2={px(stair.x1)} y2={ty} stroke={pal.stairInk} strokeWidth="1.05" opacity={sheet === 'gf' ? 0.42 : 1} />;
-                })}
-                {/* Panoramic South Mid-Landing Line & Label */}
-                <line x1={px(stair.x0)} y1={py(stair.yMid)} x2={px(stair.x1)} y2={py(stair.yMid)} stroke={pal.stairInk} strokeWidth="1.4" />
-                <text x={px((stair.x0 + stair.x1) * 0.5)} y={py((stair.yMid + stair.y1) * 0.5) + 2} textAnchor="middle" fill={pal.stairInk} fontSize="5.8" fontWeight="800" fontFamily="JetBrains Mono">
-                  MID-LANDING (3&apos;-6&quot;)
-                </text>
-                {/* Flight 1 UP Arrow (South) & Flight 2 UP Arrow (North) */}
-                <line x1={px(stair.x0 + stair.flightW * 0.5)} y1={py(stair.y0 + 0.6)} x2={px(stair.x0 + stair.flightW * 0.5)} y2={py(stair.yMid - 0.8)} stroke={pal.ink} strokeWidth="1.2" />
-                <polygon
-                  points={`${px(stair.x0 + stair.flightW * 0.5)},${py(stair.yMid - 0.35)} ${px(stair.x0 + stair.flightW * 0.5) - 3.2},${py(stair.yMid - 1.1)} ${px(stair.x0 + stair.flightW * 0.5) + 3.2},${py(stair.yMid - 1.1)}`}
-                  fill={pal.ink}
-                />
-                {sheet !== 'gf' && (
-                  <>
-                    <line x1={px(stair.x1 - stair.flightW * 0.5)} y1={py(stair.yMid - 0.6)} x2={px(stair.x1 - stair.flightW * 0.5)} y2={py(stair.y0 + 0.8)} stroke={pal.ink} strokeWidth="1.2" />
+              {/* 8. BESPOKE PER-FLOOR ARCHITECTURAL STAIRCASE (GF L-LOBBY STAIR vs 1F/2F/3F EAST RIBBON STAIR — 3'-9" CLEAR OF BATH DOORS!) */}
+              {sheet === 'gf' ? (
+                <g>
+                  {/* GF Flight 1 (West -> East along solid North foyer wall, with 2 flared sculptural starter treads!) */}
+                  <rect x={px(gfStair.f1X0)} y={py(gfStair.f1Y0)} width={(gfStair.f1X1 - gfStair.f1X0) * S} height={(gfStair.f1Y1 - gfStair.f1Y0) * S} fill={pal.roomBg} stroke={pal.stairInk} strokeWidth="1.25" />
+                  {/* Flared starter treads stepping South into Reception Foyer */}
+                  <rect x={px(gfStair.f1X0)} y={py(gfStair.f1Y1)} width={((gfStair.f1X1 - gfStair.f1X0) / gfStair.f1Steps) * S} height={1.15 * S} fill={pal.birFill} stroke={pal.stairInk} strokeWidth="1.1" />
+                  <rect x={px(gfStair.f1X0 + (gfStair.f1X1 - gfStair.f1X0) / gfStair.f1Steps)} y={py(gfStair.f1Y1)} width={((gfStair.f1X1 - gfStair.f1X0) / gfStair.f1Steps) * S} height={0.55 * S} fill={pal.birFill} stroke={pal.stairInk} strokeWidth="1.1" />
+                  {Array.from({ length: gfStair.f1Steps }).map((_, i) => {
+                    const tx = px(gfStair.f1X0 + i * ((gfStair.f1X1 - gfStair.f1X0) / gfStair.f1Steps));
+                    return <line key={`gf1-${i}`} x1={tx} y1={py(gfStair.f1Y0)} x2={tx} y2={py(gfStair.f1Y1)} stroke={pal.stairInk} strokeWidth="1.05" />;
+                  })}
+                  {/* NE Corner Quarter-Landing */}
+                  <rect x={px(gfStair.f2X0)} y={py(gfStair.f1Y0)} width={(gfStair.f2X1 - gfStair.f2X0) * S} height={(gfStair.f1Y1 - gfStair.f1Y0) * S} fill={pal.voidBg} stroke={pal.stairInk} strokeWidth="1.35" />
+                  <text x={px((gfStair.f2X0 + gfStair.f2X1) * 0.5)} y={py((gfStair.f1Y0 + gfStair.f1Y1) * 0.5) + 2} textAnchor="middle" fill={pal.stairInk} fontSize="5.4" fontWeight="800" fontFamily="JetBrains Mono">LANDING</text>
+                  {/* GF Flight 2 (North -> South along East glass window — translucent over Under-Stair Laundry!) */}
+                  <rect x={px(gfStair.f2X0)} y={py(gfStair.f2Y0)} width={(gfStair.f2X1 - gfStair.f2X0) * S} height={(gfStair.f2Y1 - gfStair.f2Y0) * S} fill="none" stroke={pal.stairInk} strokeWidth="1.25" />
+                  {Array.from({ length: gfStair.f2Steps }).map((_, i) => {
+                    const ty = py(gfStair.f2Y0 + i * ((gfStair.f2Y1 - gfStair.f2Y0) / gfStair.f2Steps));
+                    return <line key={`gf2-${i}`} x1={px(gfStair.f2X0)} y1={ty} x2={px(gfStair.f2X1)} y2={ty} stroke={pal.stairInk} strokeWidth="1.0" opacity={i >= 2 ? 0.38 : 1} />;
+                  })}
+                  {/* Architectural UP Direction Path Arrow (W->E then Turn N->S) */}
+                  <polyline
+                    points={`${px(gfStair.f1X0 + 0.5)},${py((gfStair.f1Y0 + gfStair.f1Y1) * 0.5)} ${px((gfStair.f2X0 + gfStair.f2X1) * 0.5)},${py((gfStair.f1Y0 + gfStair.f1Y1) * 0.5)} ${px((gfStair.f2X0 + gfStair.f2X1) * 0.5)},${py(gfStair.f2Y1 - 0.8)}`}
+                    fill="none"
+                    stroke={pal.ink}
+                    strokeWidth="1.25"
+                  />
+                  <polygon
+                    points={`${px((gfStair.f2X0 + gfStair.f2X1) * 0.5)},${py(gfStair.f2Y1 - 0.25)} ${px((gfStair.f2X0 + gfStair.f2X1) * 0.5) - 3.2},${py(gfStair.f2Y1 - 1.1)} ${px((gfStair.f2X0 + gfStair.f2X1) * 0.5) + 3.2},${py(gfStair.f2Y1 - 1.1)}`}
+                    fill={pal.ink}
+                  />
+                  <text x={px((gfStair.f1X0 + gfStair.f1X1) * 0.5)} y={py(gfStair.f1Y1 + 1.0)} textAnchor="middle" fill={pal.stairInk} fontSize="5.6" fontWeight="800" fontFamily="JetBrains Mono">
+                    UP 19R (L-STAIR)
+                  </text>
+                </g>
+              ) : (
+                <g>
+                  {/* UPPER FLOORS (1F/2F/3F): SOARING 3'-7" FLOATING EAST RIBBON STAIR (y = 17.8 -> 33.8 — 3'-9" CLEAR OF BATH DOORS!) */}
+                  <rect
+                    x={px(upperStair.x0)}
+                    y={py(sheet === 'roof' ? env.yC : upperStair.y0)}
+                    width={(upperStair.x1 - upperStair.x0) * S}
+                    height={(upperStair.y1 - (sheet === 'roof' ? env.yC : upperStair.y0)) * S}
+                    fill={sheet === 'roof' ? pal.voidBg : 'none'}
+                    stroke={pal.stairInk}
+                    strokeWidth="1.25"
+                  />
+                  {Array.from({ length: sheet === 'roof' ? 14 : upperStair.steps }).map((_, idx) => {
+                    const yStart = sheet === 'roof' ? env.yC : upperStair.y0;
+                    const count = sheet === 'roof' ? 14 : upperStair.steps;
+                    const ty = py(yStart + idx * ((upperStair.y1 - yStart) / count));
+                    return <line key={`up-${idx}`} x1={px(upperStair.x0)} y1={ty} x2={px(upperStair.x1)} y2={ty} stroke={pal.stairInk} strokeWidth="1.05" opacity={sheet === 'roof' ? 0.55 : 1} />;
+                  })}
+                  <line
+                    x1={px((upperStair.x0 + upperStair.x1) * 0.5)}
+                    y1={py(sheet === 'roof' ? upperStair.y1 - 0.8 : upperStair.y0 + 0.8)}
+                    x2={px((upperStair.x0 + upperStair.x1) * 0.5)}
+                    y2={py(sheet === 'roof' ? env.yC + 1.0 : upperStair.y1 - 1.0)}
+                    stroke={pal.ink}
+                    strokeWidth="1.3"
+                  />
+                  {sheet === 'roof' ? (
                     <polygon
-                      points={`${px(stair.x1 - stair.flightW * 0.5)},${py(stair.y0 + 0.35)} ${px(stair.x1 - stair.flightW * 0.5) - 3.2},${py(stair.y0 + 1.1)} ${px(stair.x1 - stair.flightW * 0.5) + 3.2},${py(stair.y0 + 1.1)}`}
+                      points={`${px((upperStair.x0 + upperStair.x1) * 0.5)},${py(env.yC + 0.45)} ${px((upperStair.x0 + upperStair.x1) * 0.5) - 3.2},${py(env.yC + 1.3)} ${px((upperStair.x0 + upperStair.x1) * 0.5) + 3.2},${py(env.yC + 1.3)}`}
                       fill={pal.ink}
                     />
-                  </>
-                )}
-                <text x={px(stair.x0 + stair.flightW * 0.5)} y={py((stair.y0 + stair.yMid) * 0.5)} textAnchor="middle" fill={pal.stairInk} fontSize="5.6" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(-90 ${px(stair.x0 + stair.flightW * 0.5)} ${py((stair.y0 + stair.yMid) * 0.5)})`}>
-                  UP (20R)
-                </text>
-              </g>
+                  ) : (
+                    <polygon
+                      points={`${px((upperStair.x0 + upperStair.x1) * 0.5)},${py(upperStair.y1 - 0.35)} ${px((upperStair.x0 + upperStair.x1) * 0.5) - 3.2},${py(upperStair.y1 - 1.25)} ${px((upperStair.x0 + upperStair.x1) * 0.5) + 3.2},${py(upperStair.y1 - 1.25)}`}
+                      fill={pal.ink}
+                    />
+                  )}
+                  <text
+                    x={px((upperStair.x0 + upperStair.x1) * 0.5)}
+                    y={py(sheet === 'roof' ? (env.yC + upperStair.y1) * 0.5 : (upperStair.y0 + upperStair.y1) * 0.5)}
+                    textAnchor="middle"
+                    fill={pal.stairInk}
+                    fontSize="5.8"
+                    fontWeight="800"
+                    fontFamily="JetBrains Mono"
+                    transform={`rotate(-90 ${px((upperStair.x0 + upperStair.x1) * 0.5)} ${py(sheet === 'roof' ? (env.yC + upperStair.y1) * 0.5 : (upperStair.y0 + upperStair.y1) * 0.5)})`}
+                  >
+                    {sheet === 'roof' ? 'DN 20R (GLASS RAIL)' : 'UP 20R (RIBBON)'}
+                  </text>
+                </g>
+              )}
 
               {/* 9. DOORS & WINDOWS WITH ARCHITECTURAL TAGS */}
               {activeFloor.windows.map(renderWindow)}
@@ -742,11 +780,11 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                         <circle cx={px(ln.dryerPos[0])} cy={py(ln.dryerPos[1])} r="7.5" fill="none" stroke={pal.doorInk} strokeWidth="0.95" />
                         <text x={px(ln.dryerPos[0])} y={py(ln.dryerPos[1]) + 2} textAnchor="middle" fill={pal.ink} fontSize="5.8" fontWeight="800" fontFamily="JetBrains Mono">D</text>
                         <rect x={px(ln.tubRect[0])} y={py(ln.tubRect[1])} width={ln.tubRect[2] * S} height={ln.tubRect[3] * S} fill={pal.paper} stroke={pal.winInk} strokeWidth="0.95" />
-                        <text x={px(stair.x0 - 0.6)} y={py(ln.y + ln.h * 0.72)} textAnchor="end" fill={pal.winInk} fontSize="5.6" fontWeight="800" fontFamily="JetBrains Mono">
+                        <text x={px(gfStair.f2X0 - 1.7)} y={py(ln.y + ln.h * 0.55)} textAnchor="end" fill={pal.winInk} fontSize="5.6" fontWeight="800" fontFamily="JetBrains Mono">
                           UNDER-STAIR LAUNDRY
                         </text>
-                        <text x={px(stair.x0 - 0.6)} y={py(ln.y + ln.h * 0.72) + 8} textAnchor="end" fill={pal.inkMute} fontSize="5.0" fontFamily="JetBrains Mono">
-                          (UNDER EAST FLIGHT · {ln.clearHeadroomFt})
+                        <text x={px(gfStair.f2X0 - 1.7)} y={py(ln.y + ln.h * 0.55) + 8} textAnchor="end" fill={pal.inkMute} fontSize="5.0" fontFamily="JetBrains Mono">
+                          (HEADROOM {ln.clearHeadroomFt})
                         </text>
                       </g>
                     );
@@ -764,13 +802,13 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     const [dx, dy, dw, dh] = k.diningTable;
                     return (
                       <g>
-                        {/* 75" TV Media Wall (West) + L-Sectional Sofa + Oval Coffee Table + Spacious Qibla Prayer Floor */}
-                        <rect x={px(env.xW + 0.6)} y={py(env.yA + 3.0)} width={1.4 * S} height={9.6 * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1" />
-                        <rect x={px(env.xE - 4.2)} y={py(env.yA + 2.8)} width={3.1 * S} height={10.2 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
-                        <rect x={px(env.xE - 10.0)} y={py(env.yA + 10.0)} width={8.9 * S} height={3.0 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
-                        <ellipse cx={px((env.xW + env.xE) * 0.5 + 0.5)} cy={py(env.yA + 7.2)} rx={1.9 * S} ry={3.0 * S} fill={pal.paper} stroke={pal.furnStroke} strokeWidth="1.05" />
+                        {/* 75" Solid-Wall TV Media Console (West) + L-Sectional Sofa (Clear of East Ribbon Stair!) + Oval Table */}
+                        <rect x={px(env.xW + 0.5)} y={py(env.yA + 3.2)} width={1.35 * S} height={9.6 * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1" />
+                        <rect x={px(env.xStW - 4.85)} y={py(env.yA + 2.6)} width={2.9 * S} height={8.8 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
+                        <rect x={px(env.xStW - 10.2)} y={py(env.yA + 8.6)} width={8.2 * S} height={2.8 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.15" />
+                        <ellipse cx={px(env.xW + 7.8)} cy={py(env.yA + 6.6)} rx={1.8 * S} ry={2.8 * S} fill={pal.paper} stroke={pal.furnStroke} strokeWidth="1.05" />
                         {/* Dashed Ceiling Opening Line showing 23'-6" Open Atrium Above! */}
-                        <rect x={px(env.xE - 9.8)} y={py(env.yA + 0.5)} width={9.3 * S} height={10.0 * S} fill="none" stroke={pal.winInk} strokeWidth="1.1" strokeDasharray="5 3" />
+                        <rect x={px(env.xE - 10.4)} y={py(env.yA + 0.45)} width={9.95 * S} height={8.55 * S} fill="none" stroke={pal.winInk} strokeWidth="1.1" strokeDasharray="5 3" />
 
                         {/* L-Shaped Chef's Kitchen Countertop Run (Rear West + South Oven/Pantry Return) */}
                         <rect x={px(rx)} y={py(ry)} width={rw * S} height={rh * S} fill={pal.furnFill} stroke={pal.inkMid} strokeWidth="1.2" />
@@ -875,8 +913,10 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 const cx =
                   r.id === 'r-f2-bt3'
                     ? px(r.x + r.w * 0.58)
+                    : r.id === 'r-gf-foy'
+                    ? px(r.x + r.w * 0.38)
                     : r.id === 'r-f1-kit'
-                    ? px(r.x + r.w * 0.72)
+                    ? px(r.x + r.w * 0.54)
                     : px(r.x + r.w / 2);
                 const cy =
                   r.id === 'r-f2-b4'
@@ -886,7 +926,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     : r.kind === 'bedroom'
                     ? py(r.y + r.h - 2.0)
                     : r.id === 'r-gf-foy'
-                    ? py(r.y + 5.0)
+                    ? py(r.y + 6.4)
                     : r.id === 'r-f1-kit'
                     ? py(r.y + r.h - 1.25)
                     : r.id === 'r-f1-liv'
@@ -925,42 +965,44 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 );
               })}
 
-              {/* 14. TRUE NORTH + EXACT QIBLA (277.6° WNW KAABA) ARCHITECTURAL COMPASS ROSE */}
-              <g transform="translate(658, 128)">
-                <circle cx="0" cy="0" r="34" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.2" />
-                {/* North Needle */}
-                <polygon points="0,-26 -6,4 0,-2 6,4" fill={pal.ink} />
-                <text x="0" y="-38" textAnchor="middle" fill={pal.ink} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">N</text>
-                {/* Qibla 277.6° WNW Kaaba Vector Arrow */}
-                <line x1="0" y1="0" x2="-27" y2="-3.6" stroke={pal.qiblaInk} strokeWidth="2.4" />
-                <polygon points="-31,-4.2 -22,-8 -23,0.8" fill={pal.qiblaInk} />
-                <text x="0" y="20" textAnchor="middle" fill={pal.qiblaInk} fontSize="6.4" fontWeight="800" fontFamily="JetBrains Mono">QIBLA 277.6°W</text>
-                <text x="0" y="28" textAnchor="middle" fill={pal.inkMute} fontSize="5.4" fontFamily="JetBrains Mono">KAABA (MAKKAH)</text>
+              {/* 14. PROFESSIONAL ARCHITECTURAL TRUE NORTH COMPASS ROSE */}
+              <g transform="translate(658, 124)">
+                <circle cx="0" cy="0" r="28" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.1" />
+                <circle cx="0" cy="0" r="23" fill="none" stroke={pal.gridLine} strokeWidth="0.6" strokeDasharray="3 2" />
+                <line x1="-32" y1="0" x2="32" y2="0" stroke={pal.gridLine} strokeWidth="0.6" />
+                <line x1="0" y1="-32" x2="0" y2="32" stroke={pal.gridLine} strokeWidth="0.6" />
+                {/* Classic Split Architectural North Pointer */}
+                <polygon points="0,-24 -7,8 0,2" fill={pal.ink} />
+                <polygon points="0,-24 7,8 0,2" fill={pal.paper} stroke={pal.ink} strokeWidth="1.1" />
+                <text x="0" y="-34" textAnchor="middle" fill={pal.ink} fontSize="10" fontWeight="800" fontFamily="JetBrains Mono">N</text>
+                <text x="0" y="38" textAnchor="middle" fill={pal.inkMute} fontSize="6" fontWeight="700" fontFamily="JetBrains Mono">TRUE NORTH</text>
               </g>
 
-              {/* 15. DOOR / WINDOW / QIBLA LEGEND STRIP + PROFESSIONAL ARCHITECTURAL TITLE BLOCK */}
+              {/* 15. PROFESSIONAL ISO/BNBC DOOR & WINDOW SCHEDULE + ARCHITECTURAL TITLE BLOCK */}
               <g transform="translate(28, 972)">
                 <rect x="0" y="0" width="704" height="118" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.4" />
-                {/* Left Column: Opening & Qibla Compliance Schedule */}
-                <line x1="250" y1="0" x2="250" y2="118" stroke={pal.ink} strokeWidth="1" />
-                <text x="12" y="18" fill={pal.ink} fontSize="7.6" fontWeight="800" fontFamily="JetBrains Mono">DOOR, WINDOW &amp; QIBLA SCHEDULE</text>
-                <text x="12" y="34" fill={pal.inkMid} fontSize="6.8" fontFamily="JetBrains Mono">D2: 3&apos;-4&quot;×7&apos;-6&quot; Teak · D3: 2&apos;-6&quot; Bath · D4: 5&apos;-6&quot; Double</text>
-                <text x="12" y="48" fill={pal.inkMid} fontSize="6.8" fontFamily="JetBrains Mono">SD1/2: Low-E Slider · W2: 11&apos;-4&quot; Dog-Leg Stair</text>
-                <text x="12" y="62" fill={pal.birStroke} fontSize="6.8" fontWeight="700" fontFamily="JetBrains Mono">BIR: 2&apos;-0&quot; Deep Built-In Robe (0 Walk-In Waste!)</text>
-                <rect x="12" y="74" width="226" height="32" rx="3" fill={pal.balcBg} stroke={pal.qiblaInk} strokeWidth="1.1" />
-                <text x="20" y="88" fill={pal.qiblaInk} fontSize="7.2" fontWeight="800" fontFamily="JetBrains Mono">✓ QIBLA AUDIT (277.6° WNW): PASS</text>
-                <text x="20" y="100" fill={pal.inkMid} fontSize="6.4" fontFamily="JetBrains Mono">6/6 Beds Feet SOUTH · 5/5 N/S Baths · 0 Stair Overlap</text>
+                {/* Left Column: Opening & Finish Schedule */}
+                <line x1="256" y1="0" x2="256" y2="118" stroke={pal.ink} strokeWidth="1" />
+                <text x="12" y="18" fill={pal.ink} fontSize="7.5" fontWeight="800" fontFamily="JetBrains Mono">DOOR, WINDOW &amp; FINISH SCHEDULE</text>
+                <line x1="12" y1="23" x2="244" y2="23" stroke={pal.gridLine} strokeWidth="0.7" />
+                <text x="12" y="36" fill={pal.inkMid} fontSize="6.5" fontFamily="JetBrains Mono">D2: 3&apos;-4&quot;×7&apos;-6&quot; Solid Teak · D3: 2&apos;-6&quot;×7&apos;-0&quot; Bath</text>
+                <text x="12" y="49" fill={pal.inkMid} fontSize="6.5" fontFamily="JetBrains Mono">D4: 5&apos;-6&quot; Double Glazed · D5: Flush Teak Bifold</text>
+                <text x="12" y="62" fill={pal.inkMid} fontSize="6.5" fontFamily="JetBrains Mono">SD1/2: Low-E Slider · W2: 14&apos;-6&quot; Stair Glazing</text>
+                <text x="12" y="75" fill={pal.birStroke} fontSize="6.5" fontWeight="700" fontFamily="JetBrains Mono">BIR: 2&apos;-0&quot; Flush Built-In Robe (All Bedrooms)</text>
+                <rect x="12" y="84" width="232" height="24" rx="2" fill={pal.paper} stroke={pal.gridLine} strokeWidth="0.9" />
+                <text x="20" y="95" fill={pal.ink} fontSize="6.4" fontWeight="800" fontFamily="JetBrains Mono">GENERAL NOTES · BNBC 2020 / DAG 3727</text>
+                <text x="20" y="104" fill={pal.inkMute} fontSize="5.8" fontFamily="JetBrains Mono">10&quot; AAC Ext · 5&quot; Int · 100% Wall-Flush Doors</text>
 
                 {/* Middle Column: Project Identity & Scale Bar */}
                 <line x1="560" y1="0" x2="560" y2="118" stroke={pal.ink} strokeWidth="1" />
-                <text x="264" y="22" fill={pal.doorInk} fontSize="7.5" fontWeight="800" fontFamily="JetBrains Mono">ARCHITECTURAL CONSTRUCTION SET · 1:1 BIM–3D LOCK</text>
-                <text x="264" y="40" fill={pal.ink} fontSize="11.5" fontWeight="800" fontFamily="JetBrains Mono">THE MONSOON WAVE RESIDENCE</text>
-                <text x="264" y="55" fill={pal.inkMid} fontSize="6.6" fontWeight="700" fontFamily="JetBrains Mono">{activeFloor.title}</text>
-                <text x="264" y="69" fill={pal.inkMute} fontSize="6.3" fontFamily="JetBrains Mono">
-                  FARIDPUR · 3.01 DEC · {bim.setback.toUpperCase()} · CLG {fmtLen(activeFloor.clearHeightFt, unit)}
+                <text x="268" y="22" fill={pal.doorInk} fontSize="7.2" fontWeight="800" fontFamily="JetBrains Mono">ARCHITECTURAL WORKING DRAWINGS · 1:1 BIM–3D LOCK</text>
+                <text x="268" y="40" fill={pal.ink} fontSize="11.5" fontWeight="800" fontFamily="JetBrains Mono">THE MONSOON WAVE RESIDENCE</text>
+                <text x="268" y="55" fill={pal.inkMid} fontSize="6.4" fontWeight="700" fontFamily="JetBrains Mono">{activeFloor.title}</text>
+                <text x="268" y="69" fill={pal.inkMute} fontSize="6.2" fontFamily="JetBrains Mono">
+                  GUHALAKSHMIPUR (DAG 3727), FARIDPUR · 3.01 DEC · CLG {fmtLen(activeFloor.clearHeightFt, unit)}
                 </text>
                 {/* Graphic Architectural Scale Bar */}
-                <g transform="translate(264, 84)">
+                <g transform="translate(268, 84)">
                   <rect x="0" y="0" width={5 * S} height="6" fill={pal.ink} />
                   <rect x={5 * S} y="0" width={5 * S} height="6" fill="none" stroke={pal.ink} strokeWidth="1" />
                   <text x="0" y="18" fill={pal.inkMid} fontSize="6.8" fontFamily="JetBrains Mono">0</text>
@@ -972,8 +1014,8 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 <text x="632" y="24" textAnchor="middle" fill={pal.inkMute} fontSize="7.2" fontWeight="700" fontFamily="JetBrains Mono">SHEET NUMBER</text>
                 <text x="632" y="58" textAnchor="middle" fill={pal.ink} fontSize="24" fontWeight="800" fontFamily="JetBrains Mono">{activeFloor.sheetCode}</text>
                 <line x1="560" y1="74" x2="704" y2="74" stroke={pal.ink} strokeWidth="0.9" />
-                <text x="632" y="90" textAnchor="middle" fill={pal.inkMid} fontSize="7" fontWeight="700" fontFamily="JetBrains Mono">UNITS: {unit.toUpperCase()}</text>
-                <text x="632" y="106" textAnchor="middle" fill={pal.qiblaInk} fontSize="7" fontWeight="800" fontFamily="JetBrains Mono">REV 2.0 · QIBLA VERIFIED</text>
+                <text x="632" y="90" textAnchor="middle" fill={pal.inkMid} fontSize="6.8" fontWeight="700" fontFamily="JetBrains Mono">UNITS: {unit.toUpperCase()}</text>
+                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 6.1 · BNBC 2020</text>
               </g>
             </svg>
           ) : sheet === 'elevation' ? (
@@ -1006,8 +1048,8 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               ))}
 
               <line x1="56" y1="540" x2="670" y2="540" stroke={pal.ink} strokeWidth="2.4" />
-              <text x="160" y="48" textAnchor="middle" fill={pal.inkMute} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">◀ EAST (LEFT IN P1)</text>
-              <text x="488" y="48" textAnchor="middle" fill={pal.qiblaInk} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">WEST / QIBLA 277.6°W (RIGHT IN P1) ▶</text>
+              <text x="160" y="48" textAnchor="middle" fill={pal.inkMute} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">◀ EAST EDGE (NEIGHBOR LAND)</text>
+              <text x="488" y="48" textAnchor="middle" fill={pal.ink} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">WEST EDGE (MAIN ROAD SIDE) ▶</text>
 
               <polygon points="196,114 484,114 474,128 206,128" fill="#0f2c59" fillOpacity="0.88" stroke={pal.ink} strokeWidth="1.4" />
               <text x="340" y="106" textAnchor="middle" fill={pal.winInk} fontSize="8" fontWeight="800" fontFamily="JetBrains Mono">
@@ -1128,24 +1170,24 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
 
       {/* Right Column: Islamic Qibla Compliance Proof, Maximized Bedroom Schedule, RHD Kinematics & 11-Col Inspector */}
       <div className="flex flex-col gap-3.5 lg:col-span-4">
-        {/* Islamic Qibla & Built-In Robe Verification Card */}
+        {/* Architectural Code & Spatial Verification Card */}
         <div className="rounded-2xl border border-emerald-500/30 bg-emerald-500/5 p-4">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
-              <Compass className="h-4 w-4" /> Qibla (277.6°W) &amp; Spatial Audit
+              <Compass className="h-4 w-4" /> BNBC 2020 &amp; Spatial Audit
             </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">
               <CheckCircle2 className="h-3 w-3" /> {bim.qiblaAudit.status}
             </span>
           </div>
           <div className="mt-3 space-y-1.5 font-mono text-xs">
-            <div className="flex justify-between"><span className="text-slate-400">Beds Feet Toward West</span><span className="font-bold text-emerald-400">0 / {bim.qiblaAudit.bedsTotal} (All Feet SOUTH)</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Optimized Smart Baths</span><span className="font-bold text-emerald-400">{bim.qiblaAudit.wcsTotal} Total (0 Facing/Backing W)</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Stairwell Overlaps</span><span className="font-bold text-emerald-400">{bim.qiblaAudit.stairCollisionCount} (100% Clear Stair Hall)</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">Walk-In Closets Removed</span><span className="font-bold text-amber-300">All Replaced by {bim.qiblaAudit.builtInRobesCount} BIRs</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">GF Stair Design</span><span className="font-bold text-emerald-400">Sculptural L-Lobby (19R)</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Upper Stairs (1F–3F)</span><span className="font-bold text-emerald-400">3&apos;-7&quot; East Ribbon (20R)</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Bath Door Clearances</span><span className="font-bold text-emerald-400">3&apos;-9&quot; Clear · 11&apos;+ Headroom</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">Wall-Flush Doors &amp; BIRs</span><span className="font-bold text-amber-300">100% Flush · {bim.qiblaAudit.builtInRobesCount} Built-In</span></div>
           </div>
           <p className="mt-2.5 text-[11px] leading-relaxed text-slate-300">
-            Expanded 21&apos;-5&quot; core + compact Open-Well Dog-Leg Stair (real 3&apos;-6&quot; mid-landing &amp; 3&apos;–5&apos; open North landings) + 1F Acoustic Sliding Glass Divider right to the Island &amp; zero wasted balcony behind the TV!
+            Bespoke per-floor stair architecture frees +2&apos;-9&quot; across 1F–3F (expanding 2F Bed 4 to 184 sf &amp; 1F Kitchen/Dining to 277 sf) with zero bath-door headroom clashes.
           </p>
         </div>
 

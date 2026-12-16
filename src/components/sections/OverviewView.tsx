@@ -28,9 +28,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
 
   const kpis = [
     {
-      label: 'Expanded Rooms & Dog-Leg Stair',
-      value: '151–235 sf Beds · 5 Baths',
-      sub: `Flared GF stair · 3'-6" mid-landing · 1F sliding glass divider to island`,
+      label: 'Expanded Rooms & Bespoke Stairs',
+      value: '149–235 sf Beds · 5 Baths',
+      sub: `GF L-Lobby stair · 1F–3F 3'-7" Ribbon stair · 1F sliding glass divider to island`,
       icon: Ruler,
     },
     {
