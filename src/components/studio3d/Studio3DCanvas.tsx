@@ -125,7 +125,7 @@ const SceneContent: React.FC<Studio3DCanvasProps> = ({
       <SiteContext mats={mats} />
       <FacadeP1 state={state} mats={mats} slice={slice} cutaway={cutaway} xray={xray} />
       <VehiclesAndGates
-        parkingLayout={state.physics.vehicles.parking_layout}
+        state={state}
         gateOpen={gateOpen}
         mats={mats}
       />

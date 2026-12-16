@@ -217,9 +217,9 @@ export const StudioApp: React.FC = () => {
       <footer className="mt-12 border-t border-white/10 bg-[#07090e] py-6">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6">
           <span className="font-mono">
-            The Monsoon Wave Residence · Chunaghata, Faridpur · Unified Vercel + GitHub Architectural Studio
+            The Monsoon Wave Residence · Guhalakshmipur (Dag 3727), Faridpur · Unified Vercel + GitHub Studio v5.0
           </span>
-          <span>Preliminary engineering studio — final construction requires BNBC/BUET structural stamp & 25m SPT soil test.</span>
+          <span>Official Dag 3727 Soil Report (File 47) integrated — final construction requires BNBC/BUET structural stamp &amp; Plate Load confirmation.</span>
         </div>
       </footer>
     </div>

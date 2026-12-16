@@ -206,20 +206,20 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
           </div>
           <div className="mt-4 grid grid-cols-3 gap-2 font-mono text-center">
             <div className="rounded-xl bg-white/5 p-2.5">
-              <div className="text-base font-bold text-emerald-400">{fmtGapIn(vehicles.side_wall_gap_in, unit)}</div>
-              <div className="text-[9px] text-slate-400">West SUV</div>
+              <div className="text-base font-bold text-emerald-400">{fmtGapIn(59, unit)}</div>
+              <div className="text-[9px] text-slate-400">West Open</div>
             </div>
             <div className="rounded-xl bg-white/5 p-2.5">
-              <div className="text-base font-bold text-emerald-400">{fmtGapIn(vehicles.center_door_gap_in, unit)}</div>
+              <div className="text-base font-bold text-emerald-400">{fmtGapIn(32, unit)}</div>
               <div className="text-[9px] text-slate-400">Center Gap</div>
             </div>
             <div className="rounded-xl bg-white/5 p-2.5">
-              <div className="text-base font-bold text-emerald-400">{fmtGapIn(vehicles.east_sedan_gap_in ?? 64, unit)}</div>
-              <div className="text-[9px] text-slate-400">East Open</div>
+              <div className="text-base font-bold text-emerald-400">{fmtGapIn(35, unit)}</div>
+              <div className="text-[9px] text-slate-400">East Wall</div>
             </div>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Front concrete arch leg terminates cleanly at `y = 7'-0"` — behind that point the East bay is 100% open over the flush granite walkway so ALL doors of both RHD vehicles open effortlessly.
+            Grounded concrete arch legs extend solidly to ±0&apos;-0&quot; grade (`y = 3.1'`), leaving `2.55'` clear for the 8-leaf narrow accordion gate (`2.26'` depth → `0"` collision). Behind `y = 7'-1"`, the West bay opens `59"` over the right-side granite walkway!
           </p>
         </div>
 

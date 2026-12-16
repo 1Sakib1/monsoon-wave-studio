@@ -198,8 +198,8 @@ export const SiteContext: React.FC<SiteContextProps> = ({ mats }) => {
       {/* Exact 3.01-Decimal Trapezoidal Plot Pad */}
       <mesh geometry={plotGeo} position={[0, 0.32, 0]} material={mats.basaltStep} receiveShadow />
 
-      {/* Feathered Curved Coconut Palms framing Left & Right of the Residence (Clear of Neighbor Roof!) */}
-      <CoconutPalm position={[wx(34.5), 0, wz(6.0)]} height={34} leanX={-2.5} leanZ={-1.2} rotY={0.4} mats={mats} />
+      {/* Feathered Curved Coconut Palms framing Left & Right of the Residence (Clear of Neighbor Roof & Lounge Camera!) */}
+      <CoconutPalm position={[wx(39.0), 0, wz(11.0)]} height={34} leanX={-2.5} leanZ={-1.2} rotY={0.4} mats={mats} />
       <CoconutPalm position={[wx(52.0), 0, wz(38.0)]} height={29} leanX={2.2} leanZ={1.5} rotY={1.7} mats={mats} />
       <CoconutPalm position={[wx(-12.5), 0, wz(20.0)]} height={29} leanX={-2.6} leanZ={0.8} rotY={2.5} mats={mats} />
       <CoconutPalm position={[wx(-15.5), 0, wz(46.0)]} height={27} leanX={-1.8} leanZ={2.2} rotY={4.1} mats={mats} />
@@ -214,9 +214,9 @@ export const SiteContext: React.FC<SiteContextProps> = ({ mats }) => {
       <OrganicFoliageTree position={[wx(-70.0), 0, wz(46.0)]} height={22} mats={mats} />
       <OrganicFoliageTree position={[wx(12.0), 0, wz(76.0)]} height={26} mats={mats} />
 
-      {/* Lush Low Tropical Foliage flanking the East Granite Walkway & West Entry Corner */}
-      <TropicalBorderCluster position={[wx(22.5), 0.35, wz(5.5)]} scale={0.95} mats={mats} />
-      <TropicalBorderCluster position={[wx(17.8), 0.35, wz(7.0)]} scale={0.85} mats={mats} />
+      {/* Lush Low Tropical Foliage cleanly flanking the RIGHT-SIDE (West) Granite Walkway (0 shrubs inside carport!) */}
+      <TropicalBorderCluster position={[wx(0.95), 0.35, wz(5.8)]} scale={0.58} mats={mats} />
+      <TropicalBorderCluster position={[wx(3.95), 0.35, wz(11.5)]} scale={0.54} mats={mats} />
       <TropicalBorderCluster position={[wx(-3.2), 0.2, wz(4.5)]} scale={1.15} mats={mats} />
     </group>
   );

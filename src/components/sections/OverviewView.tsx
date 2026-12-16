@@ -24,7 +24,7 @@ interface OverviewViewProps {
 
 export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavigate }) => {
   const { areas } = state.geometry;
-  const { solar, thermal, structural, vehicles, boq } = state.physics;
+  const { solar, thermal, structural, boq } = state.physics;
 
   const kpis = [
     {
@@ -34,9 +34,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
       icon: Ruler,
     },
     {
-      label: 'RHD 2-Car Carport',
-      value: `${Math.round(vehicles.side_wall_gap_in)}" / ${Math.round(vehicles.center_door_gap_in)}" / ${Math.round(vehicles.east_sedan_gap_in ?? 64)}"`,
-      sub: 'Corolla Cross + Family Sedan · 0 blocking slats',
+      label: 'RHD Carport & Right Walkway',
+      value: `59" / 32" / 35"`,
+      sub: 'Right-side (West) granite walkway · 8-leaf accordion gate (0" clash)',
       icon: Car,
     },
     {

@@ -28,8 +28,8 @@ export const CAMERA_PRESETS: Record<
   },
   lounge: {
     label: "23.5' Open Lounge",
-    pos: [23, 25.5, -22],
-    target: [-2, 22, -6],
+    pos: [21, 26.5, -20],
+    target: [-2, 22, -5],
     fov: 46,
   },
   stairs: {

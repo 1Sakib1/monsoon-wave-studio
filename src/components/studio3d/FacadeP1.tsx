@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { DesignState, FloorSlice } from '@/lib/types';
 import { StudioMaterialSet } from '@/lib/textures';
 import { PLINTH_Y, wx, wz } from '@/lib/coords';
+import { buildBimModel } from '@/lib/bimModel';
 
 interface FacadeP1Props {
   state: DesignState;
@@ -44,7 +45,6 @@ const OrganicCurvedBalcony: React.FC<{
     const curve = new THREE.CatmullRomCurve3(rawPts, false, 'catmullrom', 0.35);
     const sampled = curve.getPoints(32);
 
-    // Frameless glass balustrade ribbon + botanical hanging fern curtain along the exact curve!
     const railH = 3.15;
     const gPos: number[] = [];
     const gIdx: number[] = [];
@@ -57,7 +57,6 @@ const OrganicCurvedBalcony: React.FC<{
       const p = sampled[i];
       if (i > 0) arcLen += p.distanceTo(sampled[i - 1]);
       gPos.push(p.x, 1.0, p.z, p.x, 1.0 + railH, p.z);
-      // Hanging fern curtain drapes gracefully from +1.65 down to -0.95 below slab edge!
       fPos.push(p.x, -0.95, p.z, p.x, 1.65, p.z);
       const u = arcLen * 0.14;
       fUv.push(u, 0, u, 1);
@@ -95,68 +94,61 @@ const OrganicCurvedBalcony: React.FC<{
 };
 
 export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway, xray }) => {
-  const env = state.geometry.envelope;
+  const bim = useMemo(() => buildBimModel(state), [state]);
+  const { env, parking } = bim;
   const cad = state.geometry.cad;
-  const sh = env.story_heights_ft ?? { gf: 11.0, f1: 12.0, f2: 11.5, roof_pavilion: 11.0, oht_tower: 9.5 };
-  const xW = env.x_west_ft;
-  const xE = env.x_east_ft;
-  const xSp = env.x_spine_ft;
-  const walkX = env.walkway_x_ft ?? 19.67;
-  const yA = env.y_north_grid_a_ft;
-  const yC = env.y_grid_c_ft;
-  const yD = env.y_grid_d_ft;
-  const yE = env.y_south_grid_e_ft;
+  const { xW, xE, xSp, yA, yC, yD, yE, coreW, heights } = env;
   const midX = (xW + xE) * 0.5;
-  const coreW = env.width_ft;
 
-  const eGF = PLINTH_Y;          // +3'-0"
-  const e1F = eGF + sh.gf;       // +14'-0"
-  const e2F = e1F + sh.f1;       // +26'-0"
-  const eRF = e2F + sh.f2;       // +37'-6"
-  const wallHRF = sh.roof_pavilion - 0.9;
+  const eGF = PLINTH_Y;                // +3'-0"
+  const e1F = eGF + heights.gf;        // +14'-0"
+  const e2F = e1F + heights.f1;        // +26'-0"
+  const eRF = e2F + heights.f2;        // +37'-6"
+  const wallHRF = heights.roof - 0.9;
 
-  // P1 EXACT FRONT ALIGNMENT:
-  // Viewing from North street (-Z): low X = RIGHT (West), high X = LEFT (East)!
-  // P1 SECRET #1: Carport U-arch & 1F horizontal brick parapet extend wider to FAR RIGHT (xRightArch = -0.35),
-  // while 2F & 3F upper right wall steps gracefully inward (xRightUpper = xW + 0.1) — creating P1's iconic stepped podium!
-  const yFront = yA - 3.8;
-  const balcDepth = yA - yFront;
-  const xRightArch = -0.35;          // Far right outer edge of carport arch & 1F brick parapet!
-  const xRightUpper = xW + 0.1;      // Stepped-in 2F & 3F right facade edge (2.35' inward from carport lip!)
-  const xLeftEdge = xE + 0.45;       // Far left (East) corner of 1F/2F concrete arches & 3F brick crest!
-  const fullW = xLeftEdge - xRightArch; // ~23.46 ft total sculpted width!
+  // RIGHT-SIDE (WEST) WALKWAY ALIGNMENT (Viewed from North street facing South: low X = RIGHT/West, high X = LEFT/East):
+  // - Right-side pedestrian granite garden promenade: x = 0.55 .. 4.40 (open to sky!)
+  // - Grounded Twin-Legged Concrete Carport U-Arch: x = 4.50 .. 23.75, yFront = 3.10 (ZERO gate collision, grounded to y = 0.0!)
+  const yFront = parking.archFrontY;   // 3.10 ft (leaves 2.55' clear behind gate line -> zero accordion gate clipping!)
+  const balcDepth = yA - yFront;       // 2.90 ft
+  const xWestEdge = xW - 0.4;          // Far right (West) corner of 1F/2F concrete arches & 3F brick crest (~1.60)
+  const xEastArch = parking.archX1;    // Far left (East) outer edge of carport arch & 1F horizontal brick parapet (23.75)
+  const xEastUpper = xE - 0.1;         // Stepped-in 2F & 3F left (East) facade edge (22.56)
+  const fullW = xEastArch - xWestEdge; // ~22.15 ft total sculpted P1 wave width!
 
   const showF1 = slice === 'all' || slice === 'roof' || slice === 'f2' || slice === 'f1';
   const showF2 = slice === 'all' || slice === 'roof' || slice === 'f2';
   const showRoof = slice === 'all' || slice === 'roof';
 
-  // --- 1. MONUMENTAL P1 TWIN-LEGGED CURVED CONCRETE CARPORT U-ARCH (Thick sculpted cheeks + Open Rear East for 64" RHD Swing!) ---
+  // --- 1. GROUNDED TWIN-LEGGED CURVED CONCRETE CARPORT U-ARCH (SEATED AT GRADE y = 0.0 -> ZERO FLOATING LEG!) ---
   const { carportFrontGeo, carportRearGeo, carportW, carportTotalDepth } = useMemo(() => {
-    const x1 = Math.min(xE - 3.6, walkX - 0.75); // Leaves generous lush open East walkway on left just like P1!
-    const w = x1 - xRightArch;
-    const h = sh.gf + 0.14;
-    const totalD = yC - yFront;
-    const portalD = 4.6;
+    const x0 = parking.archX0; // 4.50 (West leg, terminates after 4.0' portal -> 59" open West swing!)
+    const x1 = parking.archX1; // 23.75 (East leg, runs continuously back to yC!)
+    const w = x1 - x0;
+    const hTotal = eGF + heights.gf + 0.14; // 14.14' measured solidly from GRADE y=0.0 up to 1F slab!
+    const totalD = yC - yFront;             // 18.90'
+    const portalD = 4.0;                    // Front arch portal ends at y = 7.10 -> zero blocking behind!
     const rearD = Math.max(4.0, totalD - portalD);
-    const rOut = 4.6;
-    const wallT = 1.65;
+    const rOutWest = 3.8; // Sculpted rounded outer corner facing Right-side (West) granite walkway
+    const rOutEast = 0.25; // Crisp flush 90° East outer corner so the P1 terracotta brick wave seats 100% SOLID on top!
+    const wallT = 0.95; // Sleek 11.5" structural RCC arch wall -> maximizes interior car door clearance!
     const roofT = 1.45;
-    const rIn = 3.5;
+    const rIn = 3.2;
 
+    // Front portal has BOTH legs extending all the way down to y = 0.0 (grade!)
     const frontS = new THREE.Shape();
     frontS.moveTo(0, 0);
-    frontS.lineTo(0, h - rOut);
-    frontS.quadraticCurveTo(0, h, rOut, h);
-    frontS.lineTo(w - rOut, h);
-    frontS.quadraticCurveTo(w, h, w, h - rOut);
+    frontS.lineTo(0, hTotal - rOutWest);
+    frontS.quadraticCurveTo(0, hTotal, rOutWest, hTotal);
+    frontS.lineTo(w - rOutEast, hTotal);
+    frontS.quadraticCurveTo(w, hTotal, w, hTotal - rOutEast);
     frontS.lineTo(w, 0);
-    // Flared thick sculpted inner arch leg curving smoothly down to grade (P1 signature!)
-    frontS.lineTo(w - wallT - 0.65, 0);
-    frontS.quadraticCurveTo(w - wallT - 0.25, h * 0.4, w - wallT, h - roofT - rIn);
-    frontS.quadraticCurveTo(w - wallT, h - roofT, w - wallT - rIn, h - roofT);
-    frontS.lineTo(wallT + rIn, h - roofT);
-    frontS.quadraticCurveTo(wallT, h - roofT, wallT, h - roofT - rIn);
-    frontS.quadraticCurveTo(wallT + 0.25, h * 0.4, wallT + 0.65, 0);
+    frontS.lineTo(w - wallT - 0.35, 0);
+    frontS.quadraticCurveTo(w - wallT - 0.15, hTotal * 0.48, w - wallT, hTotal - roofT - rIn);
+    frontS.quadraticCurveTo(w - wallT, hTotal - roofT, w - wallT - rIn, hTotal - roofT);
+    frontS.lineTo(wallT + rIn, hTotal - roofT);
+    frontS.quadraticCurveTo(wallT, hTotal - roofT, wallT, hTotal - roofT - rIn);
+    frontS.quadraticCurveTo(wallT + 0.15, hTotal * 0.48, wallT + 0.35, 0);
     frontS.closePath();
 
     const fGeo = new THREE.ExtrudeGeometry(frontS, {
@@ -168,15 +160,16 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
       curveSegments: 48,
     });
 
+    // Rear bay: West side (x=0) is OPEN beneath roof slab for 59" SUV door swing over West walkway; East side (x=w) solid to grade!
     const rearS = new THREE.Shape();
-    rearS.moveTo(0, 0);
-    rearS.lineTo(0, h - rOut);
-    rearS.quadraticCurveTo(0, h, rOut, h);
-    rearS.lineTo(w, h);
-    rearS.lineTo(w, h - roofT);
-    rearS.lineTo(wallT + rIn, h - roofT);
-    rearS.quadraticCurveTo(wallT, h - roofT, wallT, h - roofT - rIn);
-    rearS.lineTo(wallT + 0.65, 0);
+    rearS.moveTo(0, hTotal - roofT);
+    rearS.lineTo(0, hTotal);
+    rearS.lineTo(w - rOutEast, hTotal);
+    rearS.quadraticCurveTo(w, hTotal, w, hTotal - rOutEast);
+    rearS.lineTo(w, 0);
+    rearS.lineTo(w - wallT - 0.35, 0);
+    rearS.lineTo(w - wallT, hTotal - roofT - rIn);
+    rearS.quadraticCurveTo(w - wallT, hTotal - roofT, w - wallT - rIn, hTotal - roofT);
     rearS.closePath();
 
     const rGeo = new THREE.ExtrudeGeometry(rearS, {
@@ -186,44 +179,39 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
     });
 
     return { carportFrontGeo: fGeo, carportRearGeo: rGeo, carportW: w, carportTotalDepth: totalD };
-  }, [xRightArch, xE, walkX, sh.gf, yC, yFront]);
+  }, [parking.archX0, parking.archX1, eGF, heights.gf, yC, yFront]);
 
-  // --- 2. RAZOR-SMOOTH 1-DRAW-CALL CUBIC BÉZIER P1 TERRACOTTA BRICK JALI WAVE (ZERO CHUNKY BLOCKS, ZERO RED TUBES!) ---
+  // --- 2. SMOOTH 1-DRAW-CALL CUBIC BÉZIER P1 TERRACOTTA BRICK WAVE (Seated on East Carport -> Sweeps UP to 3F West!) ---
   const brickWaveGeo = useMemo(() => {
-    const H = eRF + 3.6 - e1F; // 27.1 ft total vertical span from 1F carport top to 3F brick crest
+    const H = eRF + 3.6 - e1F;
     const s = new THREE.Shape();
-    // 2D local space: x=0 is FAR RIGHT (xRightArch), x=fullW is FAR LEFT (xLeftEdge); y=0 is e1F, y=H is 3F brick crest top!
-    s.moveTo(0, 0);
-    // Far-right vertical end of 1F carport-top brick parapet (3.7' tall!)
-    s.lineTo(0, 3.7);
-    // Flat horizontal parapet running across the stepped-out right carport roof, then sweeping boldly up-left with P1's lush broad S-wave waist!
-    s.lineTo(fullW * 0.25, 3.7);
+    // 2D local space: x=0 is FAR RIGHT (xWestEdge), x=fullW is FAR LEFT (xEastArch); y=0 is e1F, y=H is 3F crest!
+    s.moveTo(0, H);
+    s.lineTo(fullW * 0.24, H);
     s.bezierCurveTo(
-      fullW * 0.42, 3.7,
-      fullW * 0.42, H * 0.50,
+      fullW * 0.38, H,
+      fullW * 0.45, H * 0.94,
       fullW * 0.50, H * 0.78
     );
     s.bezierCurveTo(
-      fullW * 0.55, H * 0.94,
-      fullW * 0.62, H,
-      fullW * 0.76, H
+      fullW * 0.58, H * 0.50,
+      fullW * 0.58, 3.7,
+      fullW * 0.75, 3.7
     );
-    // Top-left horizontal 3F brick parapet crest running flush to FAR LEFT East corner!
-    s.lineTo(fullW, H);
-    s.lineTo(fullW, H - 3.6);
-    // Lower edge sweeping back down-right concentric with the 2F & 1F East Concrete Arches!
-    s.lineTo(fullW * 0.77, H - 3.6);
+    s.lineTo(fullW, 3.7);
+    s.lineTo(fullW, 0);
+    s.lineTo(fullW * 0.70, 0);
     s.bezierCurveTo(
-      fullW * 0.64, H - 3.6,
-      fullW * 0.64, H * 0.54,
-      fullW * 0.58, H * 0.34
+      fullW * 0.54, 0,
+      fullW * 0.49, H * 0.12,
+      fullW * 0.42, H * 0.34
     );
     s.bezierCurveTo(
-      fullW * 0.51, H * 0.12,
-      fullW * 0.46, 0.0,
-      fullW * 0.30, 0.0
+      fullW * 0.36, H * 0.54,
+      fullW * 0.36, H - 3.6,
+      fullW * 0.23, H - 3.6
     );
-    s.lineTo(0, 0);
+    s.lineTo(0, H - 3.6);
     s.closePath();
 
     return new THREE.ExtrudeGeometry(s, {
@@ -236,25 +224,27 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
     });
   }, [e1F, eRF, fullW]);
 
-  // --- 3. MONOLITHIC BOARD-FORMED CONCRETE CONCAVE ARCHED EAST PORTALS (1F & 2F — EXACT P1 SIGNATURE!) ---
-  const eastPortals = useMemo(() => {
+  // --- 3. MONOLITHIC BOARD-FORMED CONCRETE CONCAVE ARCHED WEST PORTALS (1F & 2F) ---
+  const westPortals = useMemo(() => {
     const configs: [number, number, number][] = [
-      [e1F, e2F, xRightArch + fullW * 0.47], // 1F East huge sweeping arch right next to lower S-curve!
-      [e2F, eRF, xRightArch + fullW * 0.55], // 2F East huge sweeping arch right next to upper S-curve!
+      [e1F, e2F, xWestEdge + fullW * 0.53], // 1F West wide arched portal
+      [e2F, eRF, xWestEdge + fullW * 0.45], // 2F West wide arched portal
     ];
-    return configs.map(([fBot, fTop, xStart]) => {
+    return configs.map(([fBot, fTop, xEnd]) => {
       const fH = fTop - fBot;
-      const bayW = xLeftEdge - xStart;
-      const archR = Math.min(6.2, bayW * 0.62);
+      const bayW = xEnd - xWestEdge;
+      const archR = Math.min(6.0, bayW * 0.62);
 
       const s = new THREE.Shape();
       s.moveTo(0, 0);
       s.lineTo(0, fH);
       s.lineTo(bayW, fH);
-      s.lineTo(bayW, fH - 1.15);
-      s.lineTo(archR + 1.05, fH - 1.15);
-      s.quadraticCurveTo(1.05, fH - 1.15, 1.05, fH - 1.15 - archR);
-      s.lineTo(1.05, 0);
+      s.lineTo(bayW, 0);
+      s.lineTo(bayW - 1.05, 0);
+      s.lineTo(bayW - 1.05, fH - 1.15 - archR);
+      s.quadraticCurveTo(bayW - 1.05, fH - 1.15, bayW - 1.05 - archR, fH - 1.15);
+      s.lineTo(1.0, fH - 1.15);
+      s.lineTo(1.0, 0);
       s.closePath();
 
       const geo = new THREE.ExtrudeGeometry(s, {
@@ -266,36 +256,35 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
         curveSegments: 40,
       });
 
-      return { fBot, fTop, fH, xStart, bayW, geo };
+      return { fBot, fTop, fH, xEnd, bayW, geo };
     });
-  }, [e1F, e2F, eRF, xRightArch, xLeftEdge, fullW, balcDepth]);
+  }, [e1F, e2F, eRF, xWestEdge, fullW, balcDepth]);
 
-  // --- 4. 2F RIGHT CURVED COVE BALCONY & 3F RIGHT BOLDLY PROJECTING SMOOTH CONCRETE CRESCENT ---
-  const f2RightCovePoly: [number, number][] = useMemo(
+  // --- 4. 2F EAST COVE BALCONY & 3F EAST PROJECTING SMOOTH CONCRETE CRESCENT ---
+  const f2EastCovePoly: [number, number][] = useMemo(
     () => [
-      [xRightUpper, yA + 0.2],
-      [xRightUpper, yFront + 0.2],
-      [xRightArch + fullW * 0.36, yFront - 0.4],
-      [xRightArch + fullW * 0.50, yFront + 0.8],
-      [xRightArch + fullW * 0.52, yA + 0.2],
+      [xWestEdge + fullW * 0.48, yA + 0.2],
+      [xWestEdge + fullW * 0.50, yFront + 0.8],
+      [xWestEdge + fullW * 0.64, yFront - 0.3],
+      [xEastUpper, yFront + 0.2],
+      [xEastUpper, yA + 0.2],
     ],
-    [xRightUpper, xRightArch, fullW, yA, yFront]
+    [xWestEdge, xEastUpper, fullW, yA, yFront]
   );
 
   const f3CrescentPoly: [number, number][] = useMemo(
     () => [
-      [xRightUpper, yA + 0.3],
-      [xRightUpper - 0.15, yA - 2.3],
-      [xRightUpper + 2.2, yA - 4.35],
-      [xRightUpper + 6.4, yA - 4.65],
-      [xRightUpper + 10.0, yA - 4.0],
-      [xRightUpper + 11.4, yA - 2.2],
-      [xRightUpper + 11.6, yA + 0.2],
+      [xEastUpper - 11.4, yA + 0.2],
+      [xEastUpper - 11.2, yA - 2.0],
+      [xEastUpper - 9.8, yA - 3.7],
+      [xEastUpper - 6.2, yA - 4.35],
+      [xEastUpper - 2.1, yA - 4.0],
+      [xEastUpper + 0.1, yA - 2.1],
+      [xEastUpper, yA + 0.3],
     ],
-    [xRightUpper, yA]
+    [xEastUpper, yA]
   );
 
-  // P1 Stepped-In Floating Cantilevered Roof Canopy (Centered over recessed 3F penthouse, NOT spanning blindly edge-to-edge!)
   const canopyY = eRF + wallHRF + 0.9;
   const canopyW = coreW - 1.6;
   const canopyD = yD - yA + 5.8;
@@ -303,7 +292,6 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
   const wingW = canopyW - 2.0;
   const pvW = (wingW - 1.4) / 6 - 0.22;
 
-  // Discreet Rear-Core 4,500L OHT
   const ohtW = xE - xSp - 0.8;
   const ohtL = 7.8;
   const ohtH = 3.6;
@@ -327,34 +315,34 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
 
   return (
     <group>
-      {/* 1. GROUND FLOOR: P1 MONUMENTAL TWIN-LEGGED CURVED CONCRETE CARPORT U-ARCH */}
+      {/* 1. GROUND FLOOR: GROUNDED TWIN-LEGGED CURVED CONCRETE CARPORT U-ARCH (y = 0.0 -> ZERO FLOATING!) */}
       <group>
         <mesh
           geometry={carportFrontGeo}
           material={mats.concrete}
-          position={[wx(xRightArch), eGF, wz(yFront)]}
+          position={[wx(parking.archX0), 0, wz(yFront)]}
           castShadow
           receiveShadow
         />
         <mesh
           geometry={carportRearGeo}
           material={mats.concrete}
-          position={[wx(xRightArch), eGF, wz(yFront + 4.6)]}
+          position={[wx(parking.archX0), 0, wz(yFront + 4.0)]}
           castShadow
           receiveShadow
         />
-        {/* Recessed Warm Slatted Burma-Teak Carport Ceiling Soffit + Recessed LED Downlights */}
+        {/* Recessed Warm Slatted Burma-Teak Carport Ceiling Soffit + Downlights */}
         <mesh
-          position={[wx(xRightArch + carportW * 0.5), eGF + sh.gf - 1.38, wz((yFront + yC) * 0.5)]}
+          position={[wx(parking.archX0 + carportW * 0.5), eGF + heights.gf - 1.38, wz((yFront + yC) * 0.5)]}
           material={mats.teakSoffit}
         >
-          <boxGeometry args={[carportW - 5.4, 0.16, carportTotalDepth - 1.2]} />
+          <boxGeometry args={[carportW - 5.2, 0.16, carportTotalDepth - 1.2]} />
         </mesh>
         {[-0.24, 0.24].map((fx) =>
           [0.26, 0.58].map((fz) => (
             <mesh
               key={`${fx}-${fz}`}
-              position={[wx(xRightArch + carportW * (0.5 + fx)), eGF + sh.gf - 1.48, wz(yFront + carportTotalDepth * fz)]}
+              position={[wx(parking.archX0 + carportW * (0.5 + fx)), eGF + heights.gf - 1.48, wz(yFront + carportTotalDepth * fz)]}
               material={mats.ledWarm}
             >
               <cylinderGeometry args={[0.26, 0.26, 0.08, 12]} />
@@ -362,7 +350,7 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
           ))
         )}
         <pointLight
-          position={[wx(xRightArch + carportW * 0.5), eGF + sh.gf - 2.4, wz(yFront + carportTotalDepth * 0.42)]}
+          position={[wx(parking.archX0 + carportW * 0.5), eGF + heights.gf - 2.4, wz(yFront + carportTotalDepth * 0.42)]}
           color="#ffdca8"
           intensity={36}
           distance={26}
@@ -373,19 +361,18 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
       {/* 2. P1 SCULPTURAL FRONT FACADE (1-DRAW-CALL SMOOTH BÉZIER BRICK WAVE + CONCAVE CONCRETE ARCHES!) */}
       {!cutaway && slice === 'all' && (
         <group>
-          {/* THE ICONIC P1 CONTINUOUS S-CURVE PERFORATED TERRACOTTA BRICK JALI WAVE */}
           <mesh
             geometry={brickWaveGeo}
             material={[mats.brickWaveFront, mats.brickWaveEdge]}
-            position={[wx(xRightArch), e1F, wz(yFront - 0.22)]}
+            position={[wx(xWestEdge), e1F, wz(yFront - 0.22)]}
             castShadow
             receiveShadow
           />
 
-          {/* 1F & 2F East Concave Board-Formed Concrete Arched Portal Eyebrows + Warm Teak Soffits + Hanging Fern Curtains */}
-          {eastPortals.map((p, idx) => {
+          {/* 1F & 2F West Concave Board-Formed Concrete Arched Portal Eyebrows + Warm Teak Soffits + Ferns */}
+          {westPortals.map((p, idx) => {
             const railW = p.bayW - 2.1;
-            const cx = (p.xStart + xLeftEdge) * 0.5;
+            const cx = (xWestEdge + p.xEnd) * 0.5;
             return (
               <group key={idx}>
                 <mesh
@@ -394,74 +381,62 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
                   castShadow
                   receiveShadow
                 >
-                  <boxGeometry args={[p.bayW + 0.35, 1.0, balcDepth + 0.3]} />
-                </mesh>
-                <mesh
-                  position={[wx(xLeftEdge - 0.5), p.fBot + p.fH * 0.5, wz(yFront + balcDepth * 0.5)]}
-                  material={mats.concrete}
-                  castShadow
-                  receiveShadow
-                >
-                  <boxGeometry args={[1.0, p.fH, balcDepth + 0.3]} />
+                  <boxGeometry args={[p.bayW + 0.3, 1.0, balcDepth + 0.3]} />
                 </mesh>
                 <mesh
                   geometry={p.geo}
                   material={mats.concrete}
-                  position={[wx(p.xStart), p.fBot, wz(yFront - 0.04)]}
+                  position={[wx(xWestEdge), p.fBot, wz(yFront - 0.04)]}
                   castShadow
                   receiveShadow
                 />
-                {/* Recessed Slatted Burma-Teak Soffit + Glowing Linear Warm LED Cove + Soft Halo */}
-                <mesh position={[wx(cx + 0.25), p.fTop - 1.18, wz(yFront + balcDepth * 0.5)]} material={mats.teakSoffit}>
+                <mesh position={[wx(cx - 0.15), p.fTop - 1.18, wz(yFront + balcDepth * 0.5)]} material={mats.teakSoffit}>
                   <boxGeometry args={[p.bayW - 2.0, 0.14, balcDepth - 0.35]} />
                 </mesh>
-                <mesh position={[wx(cx + 0.25), p.fTop - 1.28, wz(yFront + 0.55)]} material={mats.ledWarm}>
+                <mesh position={[wx(cx - 0.15), p.fTop - 1.28, wz(yFront + 0.55)]} material={mats.ledWarm}>
                   <boxGeometry args={[p.bayW - 2.4, 0.08, 0.14]} />
                 </mesh>
-                <mesh position={[wx(cx + 0.25), p.fTop - 1.45, wz(yFront + 0.6)]} material={mats.ledGlowHalo}>
+                <mesh position={[wx(cx - 0.15), p.fTop - 1.45, wz(yFront + 0.6)]} material={mats.ledGlowHalo}>
                   <planeGeometry args={[p.bayW - 1.8, 2.2]} />
                 </mesh>
-                {/* Frameless Clear Glass Balustrade + Slim Bronze Top Cap */}
-                <mesh position={[wx(cx + 0.15), p.fBot + 1.0 + 1.55, wz(yFront + 0.32)]} material={mats.railingGlass}>
+                <mesh position={[wx(cx - 0.1), p.fBot + 1.0 + 1.55, wz(yFront + 0.32)]} material={mats.railingGlass}>
                   <boxGeometry args={[railW, 3.1, 0.08]} />
                 </mesh>
-                <mesh position={[wx(cx + 0.15), p.fBot + 1.0 + 3.12, wz(yFront + 0.32)]} material={mats.bronzeMetal}>
+                <mesh position={[wx(cx - 0.1), p.fBot + 1.0 + 3.12, wz(yFront + 0.32)]} material={mats.bronzeMetal}>
                   <boxGeometry args={[railW, 0.08, 0.12]} />
                 </mesh>
-                {/* Lush Double-Layer Botanical Hanging Fern Curtain draping naturally over the slab lip! */}
-                <mesh position={[wx(cx + 0.15), p.fBot + 0.65, wz(yFront - 0.06)]} material={mats.fernCurtain}>
+                <mesh position={[wx(cx - 0.1), p.fBot + 0.65, wz(yFront - 0.06)]} material={mats.fernCurtain}>
                   <planeGeometry args={[railW + 0.4, 2.8]} />
                 </mesh>
-                <mesh position={[wx(cx + 0.15), p.fBot + 0.85, wz(yFront + 0.18)]} material={mats.fernCurtain}>
+                <mesh position={[wx(cx - 0.1), p.fBot + 0.85, wz(yFront + 0.18)]} material={mats.fernCurtain}>
                   <planeGeometry args={[railW + 0.2, 2.4]} />
                 </mesh>
               </group>
             );
           })}
 
-          {/* 1F Recessed Carport-Top Terrace Slab & 2F Right Curved-Cove Balcony */}
+          {/* 1F East Carport-Top Terrace & 2F East Curved-Cove Balcony */}
           <mesh
-            position={[wx((xRightArch + xRightArch + fullW * 0.46) * 0.5), e1F + 0.45, wz(yFront + balcDepth * 0.5)]}
+            position={[wx((xWestEdge + fullW * 0.54 + xEastArch) * 0.5), e1F + 0.45, wz(yFront + balcDepth * 0.5)]}
             material={mats.concreteWarm}
             receiveShadow
           >
             <boxGeometry args={[fullW * 0.46, 0.9, balcDepth + 0.3]} />
           </mesh>
           <OrganicCurvedBalcony
-            poly={f2RightCovePoly}
-            outerLip={f2RightCovePoly.slice(1, 4)}
+            poly={f2EastCovePoly}
+            outerLip={f2EastCovePoly.slice(1, 4)}
             elev={e2F}
             mats={mats}
             withFerns={false}
           />
-          <mesh position={[wx(xRightUpper + 4.4), eRF - 0.14, wz(yFront + balcDepth * 0.55)]} material={mats.teakSoffit}>
+          <mesh position={[wx(xEastUpper - 4.4), eRF - 0.14, wz(yFront + balcDepth * 0.55)]} material={mats.teakSoffit}>
             <boxGeometry args={[8.4, 0.14, balcDepth - 0.2]} />
           </mesh>
-          <mesh position={[wx(xRightUpper + 4.4), eRF - 0.24, wz(yFront + 0.65)]} material={mats.ledWarm}>
+          <mesh position={[wx(xEastUpper - 4.4), eRF - 0.24, wz(yFront + 0.65)]} material={mats.ledWarm}>
             <boxGeometry args={[8.0, 0.08, 0.14]} />
           </mesh>
-          {/* Stepped-In Right Vertical Concrete Frame Pier (from 1F roof up to 3F crescent!) */}
-          <mesh position={[wx(xRightUpper + 0.48), (e1F + eRF) * 0.5, wz(yFront + 0.8)]} material={mats.concrete} castShadow>
+          <mesh position={[wx(xEastUpper - 0.48), (e1F + eRF) * 0.5, wz(yFront + 0.8)]} material={mats.concrete} castShadow>
             <boxGeometry args={[0.96, eRF - e1F, 1.5]} />
           </mesh>
         </group>
@@ -513,20 +488,13 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
         </group>
       )}
 
-      {/* 4. 3F ROOF CROWN: PROJECTING CURVED CRESCENT + STEPPED-IN FLOATING BACKLIT TEAK CANOPY + 2-ROW 20°S SOLAR */}
+      {/* 4. 3F ROOF CROWN: PROJECTING CURVED CRESCENT + FLOATING BACKLIT TEAK CANOPY + 2-ROW 20°S SOLAR */}
       {showRoof && (
         <group>
           {!cutaway && (
-            <>
-              <OrganicCurvedBalcony poly={f3CrescentPoly} outerLip={f3CrescentPoly.slice(0, 6)} elev={eRF} mats={mats} />
-              {/* Signature short terracotta brick return cap at 3F far-right corner (matches P1 top-right!) */}
-              <mesh position={[wx(xRightUpper + 0.45), eRF + 2.5, wz(yFront + 0.4)]} material={mats.brickWaveEdge} castShadow>
-                <boxGeometry args={[0.92, 3.2, 0.72]} />
-              </mesh>
-            </>
+            <OrganicCurvedBalcony poly={f3CrescentPoly} outerLip={f3CrescentPoly.slice(0, 6)} elev={eRF} mats={mats} />
           )}
 
-          {/* P1 Stepped-In Floating Cantilevered Roof Canopy, OHT & Solar (Hidden when slicing 'roof' so 3F Penthouse interior is inspectable!) */}
           {slice === 'all' && (
             <group>
               <mesh position={[wx(midX - 0.1), canopyY + 0.45, wz(canopyZ)]} material={mats.charcoalMetal} castShadow>
@@ -547,7 +515,7 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
                 <boxGeometry args={[ohtW, ohtH, ohtL]} />
               </mesh>
 
-              {/* Cyclone-Rated Low-Profile 2-Row 20° True-South 11x580W Bifacial Solar Array */}
+              {/* Cyclone-Rated 2-Row 20° True-South 11x580W Bifacial Solar Array */}
               {[0, 1].map((row) => {
                 const nCols = row === 0 ? 6 : 5;
                 const rowW = nCols * (pvW + 0.22) - 0.22;
