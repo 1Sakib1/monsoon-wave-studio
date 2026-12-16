@@ -248,37 +248,37 @@ export const VehiclesAndGates: React.FC<VehiclesAndGatesProps> = ({ state, gateO
         mats={mats}
       />
 
-      {/* Board-Formed Concrete Gate Piers (Right-side Wicket Pier @ 0.55, Divider Pier @ 4.55, East Pier @ 23.75) */}
-      {[0.55, 4.55, 23.75].map((px) => (
+      {/* Board-Formed Concrete Gate Piers (Right-side Wicket Pier @ 0.45, Divider Pier @ 4.05, East Pier @ 23.95) */}
+      {[0.45, 4.05, 23.95].map((px) => (
         <group key={px} position={[wx(px), 3.6, wz(gateY)]}>
           <mesh material={mats.concrete} castShadow receiveShadow>
-            <boxGeometry args={[1.05, 7.2, 1.25]} />
+            <boxGeometry args={[0.92, 7.2, 1.15]} />
           </mesh>
           <mesh position={[0, 3.66, 0]} material={mats.charcoalMetal}>
-            <boxGeometry args={[1.18, 0.14, 1.38]} />
+            <boxGeometry args={[1.05, 0.14, 1.28]} />
           </mesh>
         </group>
       ))}
 
       {/* Warm Vertical LED Gate Sconces */}
-      {[4.55, 23.75].map((px) => (
-        <mesh key={px} position={[wx(px), 4.9, wz(gateY - 0.68)]} material={mats.ledWarm}>
+      {[4.05, 23.95].map((px) => (
+        <mesh key={px} position={[wx(px), 4.9, wz(gateY - 0.62)]} material={mats.ledWarm}>
           <boxGeometry args={[0.18, 1.15, 0.12]} />
         </mesh>
       ))}
 
-      {/* 8-Leaf Narrow Accordion Drive Gate (x = 5.10..23.20 -> 2.26' leaf depth < 2.55' clear to arch at y=3.10' -> ZERO COLLISION!) */}
-      <AccordionHalfGate pierX={5.1} gateY={gateY + 0.08} leafW={2.26} side="west" gateOpen={gateOpen} mats={mats} />
-      <AccordionHalfGate pierX={23.2} gateY={gateY + 0.08} leafW={2.26} side="east" gateOpen={gateOpen} mats={mats} />
+      {/* 8-Leaf Narrow Accordion Drive Gate (x = 4.55..23.45 -> 2.36' leaf depth < 2.55' clear to arch at y=3.10' -> ZERO COLLISION!) */}
+      <AccordionHalfGate pierX={4.55} gateY={gateY + 0.08} leafW={2.36} side="west" gateOpen={gateOpen} mats={mats} />
+      <AccordionHalfGate pierX={23.45} gateY={gateY + 0.08} leafW={2.36} side="east" gateOpen={gateOpen} mats={mats} />
 
-      {/* RIGHT-SIDE (West, x = 1.1..4.0) Pedestrian Wicket Gate opening gently inward onto West Granite Walkway */}
-      <group position={[wx(1.12), 0.32, wz(gateY + 0.08)]} rotation={[0, -0.22, 0]}>
-        <mesh position={[1.45, 3.3, 0]} material={mats.charcoalMetal} castShadow>
-          <boxGeometry args={[2.9, 6.6, 0.18]} />
+      {/* RIGHT-SIDE (West, x = 0.95..3.55) Pedestrian Wicket Gate opening gently inward onto West Granite Walkway */}
+      <group position={[wx(0.95), 0.32, wz(gateY + 0.08)]} rotation={[0, -0.22, 0]}>
+        <mesh position={[1.3, 3.3, 0]} material={mats.charcoalMetal} castShadow>
+          <boxGeometry args={[2.6, 6.6, 0.18]} />
         </mesh>
         {Array.from({ length: 8 }).map((_, s) => (
-          <mesh key={s} position={[1.45, 0.75 + s * 0.72, 0]} material={mats.teakRich}>
-            <boxGeometry args={[2.55, 0.5, 0.22]} />
+          <mesh key={s} position={[1.3, 0.75 + s * 0.72, 0]} material={mats.teakRich}>
+            <boxGeometry args={[2.25, 0.5, 0.22]} />
           </mesh>
         ))}
       </group>

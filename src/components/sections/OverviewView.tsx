@@ -28,15 +28,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
 
   const kpis = [
     {
-      label: 'Plot, Qibla & Zero-Waste Plan',
-      value: '6 BIR Beds · 5 Smart Baths',
-      sub: `100% Qibla (277.6°W) · 0 stair overlap · 589 sf 1F Great Room`,
+      label: 'Expanded Rooms & Dog-Leg Stair',
+      value: '151–235 sf Beds · 5 Baths',
+      sub: `Flared GF stair · 3'-6" mid-landing · 1F sliding glass divider to island`,
       icon: Ruler,
     },
     {
-      label: 'RHD Carport & Right Walkway',
-      value: `59" / 32" / 35"`,
-      sub: 'Right-side (West) granite walkway · 8-leaf accordion gate (0" clash)',
+      label: 'Open-Side RHD Carport',
+      value: `65" / 35" / 38" Driver`,
+      sub: 'Front 3\'-1" arch portal ONLY · zero continuous East wall blocking driver!',
       icon: Car,
     },
     {
@@ -113,7 +113,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090b10] via-transparent to-black/25 lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#11151f]" />
             <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[11px] font-semibold text-amber-300 backdrop-blur-md">
-              CHUNAGHATA · FARIDPUR · 23.618° N, 89.842° E
+              GUHALAKSHMIPUR (DAG 3727) · FARIDPUR · 23.618° N, 89.842° E
             </div>
           </div>
 
