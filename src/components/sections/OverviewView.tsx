@@ -28,9 +28,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
 
   const kpis = [
     {
-      label: 'Plot & Program',
-      value: '3.01 Decimals · 6 Beds',
-      sub: `${fmtArea(areas.total_enclosed_sqft, unit)} enclosed + ${fmtArea(areas.total_balcony_sqft, unit)} terraces`,
+      label: 'Plot, Qibla & 6 Beds',
+      value: '3.01 Decimals · 6 BIR Suites',
+      sub: `100% Qibla (277.6°W) · 0 walk-in waste · ${fmtArea(areas.total_enclosed_sqft, unit)} enclosed`,
       icon: Ruler,
     },
     {
@@ -159,7 +159,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
               </div>
               <div>
                 <div className="text-lg font-bold text-emerald-400">100% PASS</div>
-                <div className="text-[11px] text-slate-400">BNBC & RHD Audit</div>
+                <div className="text-[11px] text-slate-400">Qibla · BNBC · RHD</div>
               </div>
               <div>
                 <div className="text-lg font-bold text-amber-400">{state.score.overall}/100</div>

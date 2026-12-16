@@ -371,7 +371,7 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
       </group>
 
       {/* 2. P1 SCULPTURAL FRONT FACADE (1-DRAW-CALL SMOOTH BÉZIER BRICK WAVE + CONCAVE CONCRETE ARCHES!) */}
-      {!cutaway && showF2 && (
+      {!cutaway && slice === 'all' && (
         <group>
           {/* THE ICONIC P1 CONTINUOUS S-CURVE PERFORATED TERRACOTTA BRICK JALI WAVE */}
           <mesh
@@ -484,7 +484,7 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
       {showRoof && <OrganicCurvedBalcony poly={seBalcPts} outerLip={seOuterLip} elev={eRF} mats={mats} />}
 
       {/* Rhythmic Full-Height West Main-Road Perforated Terracotta Jali Panels */}
-      {showF2 && (
+      {slice === 'all' && (
         <group>
           {[
             [yA + 1.0, yA + 4.8],
@@ -526,46 +526,50 @@ export const FacadeP1: React.FC<FacadeP1Props> = ({ state, mats, slice, cutaway,
             </>
           )}
 
-          {/* P1 Stepped-In Floating Cantilevered Dark-Charcoal Fascia & Warm Slatted Burma-Teak Soffit */}
-          <mesh position={[wx(midX - 0.1), canopyY + 0.45, wz(canopyZ)]} material={mats.charcoalMetal} castShadow>
-            <boxGeometry args={[canopyW, 0.9, canopyD]} />
-          </mesh>
-          <mesh position={[wx(midX - 0.1), canopyY - 0.04, wz(canopyZ)]} material={mats.teakSoffit}>
-            <boxGeometry args={[canopyW - 0.75, 0.16, canopyD - 0.75]} />
-          </mesh>
-          <mesh position={[wx(midX - 0.1), canopyY - 0.14, wz(yA - 3.1)]} material={mats.ledWarm}>
-            <boxGeometry args={[canopyW - 1.4, 0.11, 0.22]} />
-          </mesh>
-          <mesh position={[wx(midX - 0.1), canopyY - 0.35, wz(yA - 3.0)]} material={mats.ledGlowHalo}>
-            <planeGeometry args={[canopyW - 1.0, 2.6]} />
-          </mesh>
+          {/* P1 Stepped-In Floating Cantilevered Roof Canopy, OHT & Solar (Hidden when slicing 'roof' so 3F Penthouse interior is inspectable!) */}
+          {slice === 'all' && (
+            <group>
+              <mesh position={[wx(midX - 0.1), canopyY + 0.45, wz(canopyZ)]} material={mats.charcoalMetal} castShadow>
+                <boxGeometry args={[canopyW, 0.9, canopyD]} />
+              </mesh>
+              <mesh position={[wx(midX - 0.1), canopyY - 0.04, wz(canopyZ)]} material={mats.teakSoffit}>
+                <boxGeometry args={[canopyW - 0.75, 0.16, canopyD - 0.75]} />
+              </mesh>
+              <mesh position={[wx(midX - 0.1), canopyY - 0.14, wz(yA - 3.1)]} material={mats.ledWarm}>
+                <boxGeometry args={[canopyW - 1.4, 0.11, 0.22]} />
+              </mesh>
+              <mesh position={[wx(midX - 0.1), canopyY - 0.35, wz(yA - 3.0)]} material={mats.ledGlowHalo}>
+                <planeGeometry args={[canopyW - 1.0, 2.6]} />
+              </mesh>
 
-          {/* Discreet Rear-Core 4,500L OHT */}
-          <mesh position={[wx(ohtX), eRF + wallHRF + 0.7 + ohtH * 0.5, wz(ohtY)]} material={mats.concrete} castShadow>
-            <boxGeometry args={[ohtW, ohtH, ohtL]} />
-          </mesh>
+              {/* Discreet Rear-Core 4,500L OHT */}
+              <mesh position={[wx(ohtX), eRF + wallHRF + 0.7 + ohtH * 0.5, wz(ohtY)]} material={mats.concrete} castShadow>
+                <boxGeometry args={[ohtW, ohtH, ohtL]} />
+              </mesh>
 
-          {/* Cyclone-Rated Low-Profile 2-Row 20° True-South 11x580W Bifacial Solar Array */}
-          {[0, 1].map((row) => {
-            const nCols = row === 0 ? 6 : 5;
-            const rowW = nCols * (pvW + 0.22) - 0.22;
-            return (
-              <group
-                key={row}
-                position={[wx(midX - 0.1), canopyY + 1.45, wz(yA + 6.2 + row * 8.4)]}
-                rotation={[THREE.MathUtils.degToRad(20.0), 0, 0]}
-              >
-                <mesh material={mats.solarFrame}>
-                  <boxGeometry args={[rowW + 0.5, 0.15, 5.8]} />
-                </mesh>
-                {Array.from({ length: nCols }).map((_, c) => (
-                  <mesh key={c} position={[-rowW * 0.5 + (c + 0.5) * pvW + c * 0.22, 0.14, 0]} material={mats.solarCell}>
-                    <boxGeometry args={[pvW - 0.14, 0.12, 5.5]} />
-                  </mesh>
-                ))}
-              </group>
-            );
-          })}
+              {/* Cyclone-Rated Low-Profile 2-Row 20° True-South 11x580W Bifacial Solar Array */}
+              {[0, 1].map((row) => {
+                const nCols = row === 0 ? 6 : 5;
+                const rowW = nCols * (pvW + 0.22) - 0.22;
+                return (
+                  <group
+                    key={row}
+                    position={[wx(midX - 0.1), canopyY + 1.45, wz(yA + 6.2 + row * 8.4)]}
+                    rotation={[THREE.MathUtils.degToRad(20.0), 0, 0]}
+                  >
+                    <mesh material={mats.solarFrame}>
+                      <boxGeometry args={[rowW + 0.5, 0.15, 5.8]} />
+                    </mesh>
+                    {Array.from({ length: nCols }).map((_, c) => (
+                      <mesh key={c} position={[-rowW * 0.5 + (c + 0.5) * pvW + c * 0.22, 0.14, 0]} material={mats.solarCell}>
+                        <boxGeometry args={[pvW - 0.14, 0.12, 5.5]} />
+                      </mesh>
+                    ))}
+                  </group>
+                );
+              })}
+            </group>
+          )}
         </group>
       )}
     </group>

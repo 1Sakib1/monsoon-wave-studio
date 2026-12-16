@@ -40,9 +40,9 @@ export const CAMERA_PRESETS: Record<
   },
   dollhouse: {
     label: '2F Dollhouse',
-    pos: [-36, 60, -44],
-    target: [0, 24, 2],
-    fov: 40,
+    pos: [-24, 72, -26],
+    target: [0, 22, 3],
+    fov: 38,
   },
   roof: {
     label: 'Pool & Solar',
