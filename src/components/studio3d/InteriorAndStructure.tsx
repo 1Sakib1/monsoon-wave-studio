@@ -1064,7 +1064,8 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
 
   const { xW, xE, xStW, yA, yC, yD, yE, coreW, heights } = env;
   const midX = (xW + xE) * 0.5;
-  const atrium = floors.f2.atriumVoid!;
+  const atrium = (floors.f2.atriumVoid ?? floors.f2.chimneyVoid)!;
+  const isPavilion = bim.modelId === 'tropical_pavilion';
 
   const eGF = PLINTH_Y;
   const e1F = eGF + heights.gf;
@@ -1499,13 +1500,41 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
           {showF2 && (
             <group>
               <mesh geometry={f2SlabGeo} material={mats.concrete} position={[0, e2F, 0]} castShadow receiveShadow />
-              {/* Frameless Glass Mezzanine Sky-Bridge guarding the 103 sf Open Atrium */}
+              {/* Frameless Glass Guardrail around 2F Open Atrium or 35' Front Solar Chimney */}
               <mesh position={[wx((atrium.x0 + atrium.x1) * 0.5), e2F + 0.9 + 1.75, wz(atrium.y1)]} material={mats.railingGlass}>
                 <boxGeometry args={[atrium.x1 - atrium.x0, 3.5, 0.1]} />
               </mesh>
               <mesh position={[wx((atrium.x0 + atrium.x1) * 0.5), e2F + 0.9 + 3.52, wz(atrium.y1)]} material={mats.bronzeMetal}>
                 <boxGeometry args={[atrium.x1 - atrium.x0 + 0.1, 0.1, 0.2]} />
               </mesh>
+              {isPavilion && (
+                <group>
+                  <mesh position={[wx(atrium.x1), e2F + 0.9 + 1.75, wz((atrium.y0 + atrium.y1) * 0.5)]} material={mats.railingGlass}>
+                    <boxGeometry args={[0.1, 3.5, atrium.y1 - atrium.y0]} />
+                  </mesh>
+                  <mesh position={[wx(atrium.x1), e2F + 0.9 + 3.52, wz((atrium.y0 + atrium.y1) * 0.5)]} material={mats.bronzeMetal}>
+                    <boxGeometry args={[0.2, 0.1, atrium.y1 - atrium.y0 + 0.1]} />
+                  </mesh>
+                </group>
+              )}
+
+              {/* V2 Pavilion Dedicated 2F Sunlit Family Lounge / Den Sofa & Coffee Table */}
+              {floors.f2.familyDen && (() => {
+                const fd = floors.f2.familyDen;
+                return (
+                  <group position={[wx(fd.x + fd.w * 0.5), e2F + 0.94, wz(fd.y + fd.h * 0.5)]}>
+                    <mesh position={[0, 1.15, 0]} material={mats.sofa} castShadow>
+                      <boxGeometry args={[fd.w, 2.25, fd.h]} />
+                    </mesh>
+                    <mesh position={[0, 1.85, 0.85]} material={mats.terracottaCloth}>
+                      <boxGeometry args={[fd.w - 0.35, 1.0, 0.55]} />
+                    </mesh>
+                    <mesh position={[0, 0.55, -2.0]} material={mats.teakRich} castShadow>
+                      <boxGeometry args={[fd.w * 0.72, 1.0, 1.3]} />
+                    </mesh>
+                  </group>
+                );
+              })()}
 
               {/* Exact BIM 2F Walls, Windows & Doors */}
               <BimFloorArchitecture

@@ -67,6 +67,8 @@ export interface StudioMaterialSet {
   canopyLeaf: THREE.MeshStandardMaterial;
   bark: THREE.MeshStandardMaterial;
   neighborWall: THREE.MeshStandardMaterial;
+  terracottaPlaster: THREE.MeshStandardMaterial;
+  breezeBlock: THREE.MeshStandardMaterial;
   dispose: () => void;
 }
 
@@ -341,6 +343,26 @@ export function createStudioMaterials(): StudioMaterialSet {
   ctxGL.fillRect(0, 0, 128, 128);
   const glowTex = track(wrapTex(glAlb, 1, 1, true));
 
+  // 10. DECORATIVE CARPORT BREEZE-BLOCK SCREEN TEXTURE (Model B Presello Pavilion)
+  const [bbAlb, ctxBB] = makeCanvas(256, 256);
+  ctxBB.fillStyle = '#30343c';
+  ctxBB.fillRect(0, 0, 256, 256);
+  for (let gx = 0; gx < 4; gx++) {
+    for (let gy = 0; gy < 4; gy++) {
+      const bx = gx * 64;
+      const by = gy * 64;
+      ctxBB.strokeStyle = '#9e9990';
+      ctxBB.lineWidth = 10;
+      ctxBB.strokeRect(bx + 5, by + 5, 54, 54);
+      ctxBB.strokeStyle = '#8b857c';
+      ctxBB.lineWidth = 6;
+      ctxBB.beginPath();
+      ctxBB.arc(bx + 32, by + 32, 16, 0, Math.PI * 2);
+      ctxBB.stroke();
+    }
+  }
+  const breezeMap = track(wrapTex(bbAlb, 4, 3, true));
+
   const set: StudioMaterialSet = {
     concrete: new THREE.MeshStandardMaterial({
       map: concMap,
@@ -507,6 +529,8 @@ export function createStudioMaterials(): StudioMaterialSet {
     }),
     bark: new THREE.MeshStandardMaterial({ color: 0x5c4d3e, roughness: 0.94 }),
     neighborWall: new THREE.MeshStandardMaterial({ map: concBoxMap, color: 0xb4ab9e, roughness: 0.92 }),
+    terracottaPlaster: new THREE.MeshStandardMaterial({ color: 0xb06242, roughness: 0.86, metalness: 0.02 }),
+    breezeBlock: new THREE.MeshStandardMaterial({ map: breezeMap, roughness: 0.84, metalness: 0.05 }),
     dispose: () => {
       createdTex.forEach((t) => t.dispose());
     },

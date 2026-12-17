@@ -2,23 +2,31 @@
 
 import React, { useState } from 'react';
 import { CheckCircle2, ClipboardCheck, Download, GitCommit, Scale } from 'lucide-react';
-import { DesignState, SetbackId, StudioPayload } from '@/lib/types';
+import { DesignModelId, DesignState, SetbackId, StudioPayload } from '@/lib/types';
+import { getModelComparisonRows, MODEL_META, resolveModelState } from '@/lib/modelProfiles';
 
 interface AssessCompareViewProps {
   data: StudioPayload;
+  baseState: DesignState;
   state: DesignState;
+  modelId: DesignModelId;
   setback: SetbackId;
+  onSelectModel: (m: DesignModelId) => void;
   onSelectSetback: (s: SetbackId) => void;
 }
 
 export const AssessCompareView: React.FC<AssessCompareViewProps> = ({
   data,
+  baseState,
   state,
+  modelId,
   setback,
+  onSelectModel,
   onSelectSetback,
 }) => {
   const [notes, setNotes] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
+  const headToHead = getModelComparisonRows(baseState);
 
   const axes = Object.entries(state.score.axes).map(([k, v]) => ({
     label: k.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
@@ -28,86 +36,157 @@ export const AssessCompareView: React.FC<AssessCompareViewProps> = ({
   const exportBrief = () => {
     const payload = {
       project: data.meta.project_name,
+      model_id: modelId,
+      model_name: MODEL_META[modelId].name,
       setback_mode: setback,
       overall_score: state.score.overall,
       areas: state.geometry.areas,
-      phase1_shallow_lakh: state.physics.boq.phase1_shallow_lakh,
-      owner_feedback: notes || 'Approved P1 Exterior + Raised 11/12/11.5/11 ceilings + RHD 2-Car Carport + Sub-Plinth MEP',
+      phase1_with_sand_piles_lakh: Number((state.physics.boq.phase1_shallow_lakh + 15.5).toFixed(1)),
+      owner_feedback: notes || `Approved ${MODEL_META[modelId].shortName} (${setback}) + Dag 3727 Sand Compaction Piles + 75mm PUF Shade Roof`,
     };
     navigator.clipboard?.writeText(JSON.stringify(payload, null, 2));
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
 
+  const setbackRows = (['pourashava', 'bnbc'] as SetbackId[]).map((sb) => {
+    const base = data.states[`monsoon_wave__${sb}`] ?? Object.values(data.states)[0];
+    const resolved = resolveModelState(base, modelId);
+    return {
+      key: `${modelId}__${sb}`,
+      setbackId: sb,
+      label: sb === 'pourashava' ? 'Pourashava' : 'Strict BNBC',
+      enclosed_sqft: resolved.geometry.areas.total_enclosed_sqft,
+      balcony_sqft: resolved.geometry.areas.total_balcony_sqft,
+      west_heat_red_pct: resolved.physics.solar.west_heat_reduction_pct,
+      ac_tonnage_tr: resolved.physics.thermal.ac_tonnage_tr,
+      ach: resolved.physics.ventilation.ach_total,
+      pool_deflection: resolved.physics.structural.pool_deflection_ratio,
+      parking_gap_in: sb === 'pourashava' ? 35 : 26.4,
+      phase1_lakh: Number((resolved.physics.boq.phase1_shallow_lakh + 15.5).toFixed(1)),
+      overall_score: resolved.score.overall,
+    };
+  });
+
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
       {/* Header */}
       <div className="rounded-2xl border border-white/10 bg-[#11151f] p-5">
         <p className="font-mono text-xs uppercase tracking-widest text-amber-400">
-          Assessment, Regulatory Comparison & Decision Hub
+          Dual-Model Architectural Comparison &amp; Decision Hub
         </p>
         <h2 className="mt-1 font-display text-2xl font-bold text-white">
-          Compare Pourashava vs. Strict BNBC & Track Engineering Evolution
+          Compare V1 (Monsoon Wave) vs. V2 (Faridpur Pavilion) · Backed by Math &amp; Science
         </h2>
       </div>
 
-      {/* Pourashava vs Strict BNBC Side-by-Side Comparison Matrix */}
-      {data.comparison_matrix && (
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#11151f]">
-          <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5 text-sm font-bold text-white">
-            <Scale className="h-4 w-4 text-amber-400" /> Verified Regulatory Setback Comparison Matrix
+      {/* Head-to-Head V1 vs V2 Architectural & Scientific Comparison Matrix */}
+      <div className="overflow-hidden rounded-2xl border border-emerald-500/30 bg-[#11151f] shadow-xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-emerald-500/5 px-5 py-3.5">
+          <div className="flex items-center gap-2 text-sm font-bold text-white">
+            <Scale className="h-4 w-4 text-emerald-400" /> Head-to-Head Model Comparison ({setback === 'pourashava' ? 'Pourashava' : 'Strict BNBC 2020'})
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[760px] text-left font-mono text-xs">
-              <thead className="bg-white/5 text-[10px] uppercase text-slate-400">
-                <tr>
-                  <th className="px-4 py-2.5">Option</th>
-                  <th className="px-4 py-2.5">Enclosed</th>
-                  <th className="px-4 py-2.5">Terraces</th>
-                  <th className="px-4 py-2.5">West Heat</th>
-                  <th className="px-4 py-2.5">AC Load</th>
-                  <th className="px-4 py-2.5">Airflow</th>
-                  <th className="px-4 py-2.5">Pool Beam</th>
-                  <th className="px-4 py-2.5">Car Gap</th>
-                  <th className="px-4 py-2.5">Phase 1</th>
-                  <th className="px-4 py-2.5">Score</th>
-                  <th className="px-4 py-2.5">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/5">
-                {data.comparison_matrix.map((row) => {
-                  const isActive = row.key.endsWith(setback);
-                  const rowSetback: SetbackId = row.key.includes('bnbc') ? 'bnbc' : 'pourashava';
-                  return (
-                    <tr key={row.key} className={isActive ? 'bg-amber-500/10' : 'hover:bg-white/[0.02]'}>
-                      <td className="px-4 py-3 font-bold text-white">{row.setback}</td>
-                      <td className="px-4 py-3 text-slate-200">{row.enclosed_sqft.toLocaleString()} sf</td>
-                      <td className="px-4 py-3 text-emerald-300">+{row.balcony_sqft} sf</td>
-                      <td className="px-4 py-3 text-amber-300">-{row.west_heat_red_pct}%</td>
-                      <td className="px-4 py-3 text-sky-300">{row.ac_tonnage_tr} TR</td>
-                      <td className="px-4 py-3 text-cyan-300">{row.ach} ACH</td>
-                      <td className="px-4 py-3 text-emerald-400">{row.pool_deflection}</td>
-                      <td className="px-4 py-3 text-emerald-300">{row.parking_gap_in}&quot;</td>
-                      <td className="px-4 py-3 font-bold text-white">৳{row.phase1_shallow_lakh}L</td>
-                      <td className="px-4 py-3 font-bold text-amber-400">{row.overall_score}</td>
-                      <td className="px-4 py-3">
-                        <button
-                          onClick={() => onSelectSetback(rowSetback)}
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
-                            isActive ? 'bg-amber-500 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
-                          }`}
-                        >
-                          {isActive ? 'Active' : 'Inspect'}
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="flex items-center gap-2 font-mono text-xs">
+            <button
+              onClick={() => onSelectModel('monsoon_wave')}
+              className={`rounded-lg px-3 py-1.5 font-bold transition ${
+                modelId === 'monsoon_wave'
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10'
+              }`}
+            >
+              {modelId === 'monsoon_wave' ? '✓ Active: V1 Wave' : 'Inspect V1 Wave'}
+            </button>
+            <button
+              onClick={() => onSelectModel('tropical_pavilion')}
+              className={`rounded-lg px-3 py-1.5 font-bold transition ${
+                modelId === 'tropical_pavilion'
+                  ? 'bg-emerald-500 text-slate-950'
+                  : 'border border-emerald-500/35 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+              }`}
+            >
+              {modelId === 'tropical_pavilion' ? '✓ Active: V2 Pavilion' : 'Inspect V2 Pavilion'}
+            </button>
           </div>
         </div>
-      )}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left font-mono text-xs">
+            <thead className="bg-white/5 text-[10px] uppercase text-slate-400">
+              <tr>
+                <th className="px-4 py-2.5">Engineering Metric</th>
+                <th className="px-4 py-2.5 text-amber-300">{MODEL_META.monsoon_wave.shortName} (Saved v7.1)</th>
+                <th className="px-4 py-2.5 text-emerald-300">{MODEL_META.tropical_pavilion.shortName} (New)</th>
+                <th className="px-4 py-2.5">Engineering Basis</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {headToHead.map((row) => (
+                <tr key={row.metric} className="hover:bg-white/[0.02]">
+                  <td className="px-4 py-3 font-bold text-white">{row.metric}</td>
+                  <td className={`px-4 py-3 ${row.winner === 'v1' ? 'font-bold text-amber-300' : 'text-slate-300'}`}>{row.v1}</td>
+                  <td className={`px-4 py-3 ${row.winner === 'v2' ? 'font-bold text-emerald-400' : 'text-slate-200'}`}>{row.v2}</td>
+                  <td className="px-4 py-3 font-sans text-[11px] text-slate-400">{row.note}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Pourashava vs Strict BNBC Side-by-Side Comparison Matrix (Dynamically Resolved for Active Model V1 or V2!) */}
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#11151f]">
+        <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5 text-sm font-bold text-white">
+          <Scale className="h-4 w-4 text-amber-400" /> Verified Regulatory Setback Matrix · {MODEL_META[modelId].shortName}
+        </div>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left font-mono text-xs">
+            <thead className="bg-white/5 text-[10px] uppercase text-slate-400">
+              <tr>
+                <th className="px-4 py-2.5">Option</th>
+                <th className="px-4 py-2.5">Enclosed</th>
+                <th className="px-4 py-2.5">Terraces</th>
+                <th className="px-4 py-2.5">West Heat</th>
+                <th className="px-4 py-2.5">AC Load</th>
+                <th className="px-4 py-2.5">Airflow</th>
+                <th className="px-4 py-2.5">Pool Beam</th>
+                <th className="px-4 py-2.5">Car Gap</th>
+                <th className="px-4 py-2.5">Phase 1 (w/ Sand Piles)</th>
+                <th className="px-4 py-2.5">Score</th>
+                <th className="px-4 py-2.5">Action</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/5">
+              {setbackRows.map((row) => {
+                const isActive = row.setbackId === setback;
+                return (
+                  <tr key={row.key} className={isActive ? 'bg-amber-500/10' : 'hover:bg-white/[0.02]'}>
+                    <td className="px-4 py-3 font-bold text-white">{row.label}</td>
+                    <td className="px-4 py-3 text-slate-200">{row.enclosed_sqft.toLocaleString()} sf</td>
+                    <td className="px-4 py-3 text-emerald-300">+{row.balcony_sqft} sf</td>
+                    <td className="px-4 py-3 text-amber-300">-{row.west_heat_red_pct}%</td>
+                    <td className="px-4 py-3 text-sky-300">{row.ac_tonnage_tr} TR</td>
+                    <td className="px-4 py-3 text-cyan-300">{row.ach} ACH</td>
+                    <td className="px-4 py-3 text-emerald-400">{row.pool_deflection}</td>
+                    <td className="px-4 py-3 text-emerald-300">{row.parking_gap_in}&quot;</td>
+                    <td className="px-4 py-3 font-bold text-white">৳{row.phase1_lakh}L</td>
+                    <td className="px-4 py-3 font-bold text-amber-400">{row.overall_score}</td>
+                    <td className="px-4 py-3">
+                      <button
+                        onClick={() => onSelectSetback(row.setbackId)}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                          isActive ? 'bg-amber-500 text-slate-950' : 'bg-white/10 text-slate-200 hover:bg-white/20'
+                        }`}
+                      >
+                        {isActive ? 'Active' : 'Inspect'}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
 
       {/* 7-Axis Physics Scorecard + Feedback Exporter */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

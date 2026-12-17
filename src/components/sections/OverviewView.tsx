@@ -13,42 +13,53 @@ import {
   ShieldCheck,
   Sun,
 } from 'lucide-react';
-import { CameraPreset, DesignState, StudioView, UnitSystem } from '@/lib/types';
+import { CameraPreset, DesignModelId, DesignState, StudioView, UnitSystem } from '@/lib/types';
+import { MODEL_META } from '@/lib/modelProfiles';
 import { fmtArea, fmtLen } from '@/lib/units';
 
 interface OverviewViewProps {
   state: DesignState;
+  modelId: DesignModelId;
   unit: UnitSystem;
+  onSelectModel: (m: DesignModelId) => void;
   onNavigate: (view: StudioView, preset?: CameraPreset) => void;
 }
 
-export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavigate }) => {
+export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit, onSelectModel, onNavigate }) => {
   const { areas } = state.geometry;
-  const { solar, thermal, structural, boq } = state.physics;
+  const { solar, thermal, boq } = state.physics;
+  const meta = MODEL_META[modelId];
+  const isV2 = modelId === 'tropical_pavilion';
 
   const kpis = [
     {
-      label: 'Zero-Clash Grid & Bespoke Stairs',
-      value: '149–224 sf Beds · 0 Clashes',
-      sub: `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Study Nook & +55 sf Vestibule`,
+      label: isV2 ? 'Max-Space Orthogonal Rooms' : 'Zero-Clash Grid & Bespoke Stairs',
+      value: isV2 ? '157–243 sf Beds + 2F Den' : '149–224 sf Beds · 0 Clashes',
+      sub: isV2
+        ? `+296 sf usable space · 35' front solar chimney · 63 sf baths + 55 sf vestibule`
+        : `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Study Nook & +55 sf Vestibule`,
       icon: Ruler,
     },
     {
       label: 'Open-Side RHD Carport',
       value: `65" / 35" / 38" Driver`,
-      sub: 'Front 3\'-1" arch portal ONLY · zero continuous East wall blocking driver!',
+      sub: isV2
+        ? 'Flat cantilevered charcoal slab canopy · zero curved shuttering · 8-leaf gate'
+        : 'Front 3\'-1" arch portal ONLY · zero continuous East wall blocking driver!',
       icon: Car,
     },
     {
-      label: 'Raised Ceilings & Lounge',
-      value: `11' · 12' · 11.5' · 11'`,
-      sub: `23'-6" double-height open lounge (102 sf) + sky-bridge`,
+      label: isV2 ? '35\' Solar Chimney & Airflow' : 'Raised Ceilings & Lounge',
+      value: isV2 ? '8.6 ACH · 10.5\'/11.5\'/11\'/10.5\'' : `11' · 12' · 11.5' · 11'`,
+      sub: isV2
+        ? 'Triple-height front glazed light-well + 2F Family Lounge Den'
+        : `23'-6" double-height open lounge (102 sf) + sky-bridge`,
       icon: Compass,
     },
     {
-      label: '75mm PUF Shade Roof & Solar',
-      value: `-38T · -৳10.5L · ${solar.pv_capacity_kwp} kW`,
-      sub: `Standing-seam insulated steel canopy (0.23 TSF net) + ${solar.annual_pv_kwh.toLocaleString()} kWh/yr PV`,
+      label: isV2 ? 'Wide-Eave PUF Hip Roof & Solar' : '75mm PUF Shade Roof & Solar',
+      value: `-${meta.roofWeightSavedTons}T · -৳${meta.roofCostSavedLakh}L · ${solar.pv_capacity_kwp} kW`,
+      sub: `-${solar.west_heat_reduction_pct}% West heat · ${thermal.ac_tonnage_tr} TR AC · ${solar.annual_pv_kwh.toLocaleString()} kWh/yr PV`,
       icon: Sun,
     },
     {
@@ -60,45 +71,80 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
     {
       label: 'Soil-Calibrated Phase 1',
       value: `৳${(boq.phase1_shallow_lakh + 15.5).toFixed(1)}L (30' Sand Piles)`,
-      sub: `Dag 3727 SPT N=1–2 → 491×30' Sand Piles + 16" RCC Mat (1.10 TSF)`,
+      sub: `Dag 3727 SPT N=1–2 → ${meta.netMatTsf} TSF net mat (vs 1.10 TSF improved)`,
       icon: ShieldCheck,
     },
   ];
 
-  const highlights = [
-    {
-      title: 'P1 Sculptural Front Hero',
-      tag: 'Approved Exterior',
-      img: '/renders/p1-front-hero.jpg',
-      desc: 'Board-formed concrete twin-legged carport U-arch crowned by an unbroken S-curve perforated terracotta brick wave, concave arched portals, and a floating teak roof canopy.',
-      action: () => onNavigate('3d', 'hero'),
-      cta: 'Inspect P1 in Live 3D',
-    },
-    {
-      title: 'West Main-Road Landmark',
-      tag: 'Main Road Exposure',
-      img: '/renders/p2-west-mainroad.jpg',
-      desc: 'Three stacked cantilevered curved sunset balconies and full-height terracotta jali screens turn the brutal 296° WNW summer glare into Faridpur’s signature landmark.',
-      action: () => onNavigate('3d', 'west'),
-      cta: 'Orbit West Elevation',
-    },
-    {
-      title: "23'-6\" Double-Height Lounge",
-      tag: 'Spatial Heart',
-      img: '/renders/p3-double-height-lounge.jpg',
-      desc: 'Grand 12-foot first-floor living room & 11-foot waterfall quartz kitchen soaring into a 102 sf open atrium with a 2F frameless glass sky-gallery bridge.',
-      action: () => onNavigate('3d', 'lounge'),
-      cta: 'Cutaway Lounge in 3D',
-    },
-    {
-      title: 'Rooftop Infinity Pool & Solar',
-      tag: 'Sky Resort',
-      img: '/renders/p6-rooftop-pool.jpg',
-      desc: '6-column acrylic glass-edge lap pool over Grid D–E (L/672 rigidity) paired with cyclone-rated 2-row 20° True-South bifacial solar panels.',
-      action: () => onNavigate('3d', 'roof'),
-      cta: 'Explore Rooftop in 3D',
-    },
-  ];
+  const highlights = isV2
+    ? [
+        {
+          title: 'V2 Faridpur Pavilion Street Hero',
+          tag: 'Presello / Tokyo Inspired',
+          img: '/renders/v2-hero-street.jpg',
+          desc: '100% orthogonal matte-charcoal slab bands, soaring 35-ft triple-height central glazed solar chimney, vertical Burma-teak louver tower, flat cantilevered 2-car carport canopy, and wide-eave insulated hip shade roof.',
+          action: () => onNavigate('3d', 'hero'),
+          cta: 'Inspect V2 in Live 3D',
+        },
+        {
+          title: 'West Main-Road Corner Landmark',
+          tag: '-67.4% West Glare Cut',
+          img: '/renders/v2-west-mainroad.jpg',
+          desc: 'Wrap-around rectangular matte-charcoal glass corner balconies, warm terracotta smooth plaster accents, vertical Burma-teak sun-louver screens, and acrylic-edge rooftop plunge pool.',
+          action: () => onNavigate('3d', 'west'),
+          cta: 'Orbit West Elevation',
+        },
+        {
+          title: '35-ft Glazed Light-Well & Open Kitchen',
+          tag: '+296 sf Max-Space Plan',
+          img: '/renders/v2-interior-chimney.jpg',
+          desc: 'Compact 28 sf vertical light-well chimney floods the 1F lounge and 2F Family Den with natural daylight while reclaiming +64 sf of enclosed floor space, paired with the 3-panel sliding glass kitchen divider.',
+          action: () => onNavigate('3d', 'lounge'),
+          cta: 'Cutaway Lounge in 3D',
+        },
+        {
+          title: 'Compare V1 Wave vs V2 Pavilion',
+          tag: 'Save ৳23.6 Lakhs',
+          img: '/renders/p1-front-hero.jpg',
+          desc: 'Both architectural models are live on this site with zero-clash BIM, White CAD (A-101–A-106), and real Dag 3727 soil math. Compare curved sculpture (V1) vs max-space eco-luxury (V2) side-by-side.',
+          action: () => onNavigate('compare'),
+          cta: 'Open V1 vs V2 Matrix',
+        },
+      ]
+    : [
+        {
+          title: 'P1 Sculptural Front Hero',
+          tag: 'Saved V1 Exterior',
+          img: '/renders/p1-front-hero.jpg',
+          desc: 'Board-formed concrete twin-legged carport U-arch crowned by an unbroken S-curve perforated terracotta brick wave, concave arched portals, and a floating teak roof canopy.',
+          action: () => onNavigate('3d', 'hero'),
+          cta: 'Inspect V1 in Live 3D',
+        },
+        {
+          title: 'West Main-Road Landmark',
+          tag: 'Main Road Exposure',
+          img: '/renders/p2-west-mainroad.jpg',
+          desc: 'Three stacked cantilevered curved sunset balconies and full-height terracotta jali screens turn the brutal 296° WNW summer glare into Faridpur’s signature landmark.',
+          action: () => onNavigate('3d', 'west'),
+          cta: 'Orbit West Elevation',
+        },
+        {
+          title: "23'-6\" Double-Height Lounge",
+          tag: 'Spatial Heart',
+          img: '/renders/p3-double-height-lounge.jpg',
+          desc: 'Grand 12-foot first-floor living room & 11-foot waterfall quartz kitchen soaring into a 94 sf open atrium with a 2F frameless glass sky-gallery bridge.',
+          action: () => onNavigate('3d', 'lounge'),
+          cta: 'Cutaway Lounge in 3D',
+        },
+        {
+          title: 'Explore V2 · The Faridpur Pavilion',
+          tag: 'New Max-Space Model',
+          img: '/renders/v2-hero-street.jpg',
+          desc: 'Switch instantly to Model V2 for +296 sf extra usable room area, a 35-ft triple-height front glazed solar chimney, wide-eave insulated hip shade roof, and ৳23.6 Lakhs lower turnkey cost.',
+          action: () => onSelectModel('tropical_pavilion'),
+          cta: 'Switch to V2 Pavilion',
+        },
+      ];
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-10 px-4 py-6 sm:px-6 lg:py-8">
@@ -107,26 +153,28 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="relative min-h-[340px] sm:min-h-[440px] lg:col-span-7 lg:min-h-[560px]">
             <img
-              src="/renders/p1-front-hero.jpg"
-              alt="The Monsoon Wave Residence Faridpur — Approved P1 Golden-Hour Front Hero"
+              src={meta.heroImage}
+              alt={`${meta.name} Faridpur — Golden-Hour Architectural Hero`}
               className="h-full w-full object-cover"
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#090b10] via-transparent to-black/25 lg:bg-gradient-to-r lg:from-transparent lg:via-transparent lg:to-[#11151f]" />
             <div className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/55 px-3 py-1 font-mono text-[11px] font-semibold text-amber-300 backdrop-blur-md">
-              GUHALAKSHMIPUR (DAG 3727) · FARIDPUR · 23.618° N, 89.842° E
+              {meta.badge} · GUHALAKSHMIPUR (DAG 3727) · FARIDPUR
             </div>
           </div>
 
           <div className="flex flex-col justify-center gap-6 p-6 sm:p-8 lg:col-span-5 lg:p-10">
             <div className="space-y-3">
               <p className="font-mono text-xs font-semibold uppercase tracking-[0.22em] text-amber-400">
-                Architectural & Engineering Studio
+                {meta.referenceLabel}
               </p>
               <h1 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[42px] lg:leading-[1.1]">
-                The Monsoon Wave Residence
+                {meta.name}
               </h1>
               <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-                A climate-engineered 6-bedroom duplex residence for a 3.01-decimal ({fmtLen(24.333, unit)} × {fmtLen(52.0, unit)}/{fmtLen(55.667, unit)}) North-facing Faridpur plot — unifying sculpted board-formed concrete arches, a continuous terracotta brick wave, unobstructed 2-car RHD arrival, and a glass-edge rooftop pool.
+                {isV2
+                  ? `Max-space eco-luxury 6-bedroom orthogonal residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) Faridpur plot — delivering +296 sf extra living space, a 35-ft triple-height front glazed solar chimney, wide-eave 75mm PUF insulated hip shade roof, and ৳23.6L lower turnkey cost.`
+                  : `Saved Version 1 climate-engineered 6-bedroom duplex residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) North-facing Faridpur plot — unifying sculpted board-formed concrete arches, a continuous terracotta brick wave, unobstructed 2-car RHD arrival, and a glass-edge rooftop pool.`}
               </p>
             </div>
 
@@ -145,10 +193,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, unit, onNavig
                 <FileSpreadsheet className="h-4 w-4 text-sky-400" /> White CAD Blueprints
               </button>
               <button
-                onClick={() => onNavigate('gallery')}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-white/10"
+                onClick={() => onNavigate('compare')}
+                className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
               >
-                <ImageIcon className="h-4 w-4 text-amber-300" /> Photoreal Gallery
+                <ImageIcon className="h-4 w-4 text-emerald-300" /> Compare V1 vs V2
               </button>
             </div>
 

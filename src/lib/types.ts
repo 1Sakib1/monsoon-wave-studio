@@ -1,3 +1,4 @@
+export type DesignModelId = 'monsoon_wave' | 'tropical_pavilion';
 export type SetbackId = 'pourashava' | 'bnbc';
 export type UnitSystem = 'imperial' | 'metric';
 export type SeasonId = 'apr_peak' | 'jun_solstice' | 'sep_monsoon' | 'dec_winter';

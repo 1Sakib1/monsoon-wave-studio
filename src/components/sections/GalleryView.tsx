@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Box, Maximize2, X } from 'lucide-react';
-import { CameraPreset } from '@/lib/types';
+import { CameraPreset, DesignModelId } from '@/lib/types';
 
 interface GalleryItem {
   id: string;
@@ -84,31 +84,86 @@ const RENDERS: GalleryItem[] = [
   },
 ];
 
+const V2_RENDERS: GalleryItem[] = [
+  {
+    id: 'v2-1',
+    code: 'V2-1',
+    category: 'North Street Hero',
+    title: 'The Faridpur Pavilion — 35\' Front Glass Chimney & Wide-Eave Hip Roof',
+    image: '/renders/v2-hero-street.jpg',
+    preset: 'hero',
+    caption:
+      'Presello / Tokyo Mansion inspired orthogonal tropical residence tailored to the 24\'-4" Dag 3727 Faridpur plot: flat cantilevered matte-charcoal carport canopy (zero curved formwork), granite stepping-stone walkway to burnt-teak pivot door, soaring 35-ft charcoal-framed glazed solar chimney, vertical teak louver tower, terracotta plaster piers, and wide-eave 75mm PUF insulated hip roof.',
+    specs: ['Zero Curved Shuttering', "35' Solar Chimney", "3'-6\" Monsoon Eaves", '-৳23.6L Turnkey'],
+  },
+  {
+    id: 'v2-2',
+    code: 'V2-2',
+    category: 'West Main-Road Landmark',
+    title: 'Wrap-Around Corner Glass Balconies & Vertical Teak Afternoon Sun Louvers',
+    image: '/renders/v2-west-mainroad.jpg',
+    preset: 'west',
+    caption:
+      'Viewed from the 16\'-0" West connecting main road: strictly orthogonal matte-charcoal slab bands, warm terracotta smooth plaster, vertical Burma-teak batten sun-screens slashing 296° WNW April afternoon heat by -67.4%, acrylic-edge rooftop plunge pool, and flush ridge-mounted solar panels.',
+    specs: ['-67.4% West Heat', '5.48 TR Peak AC', 'Smart Plunge Pool', '0.21 TSF Net Mat'],
+  },
+  {
+    id: 'v2-3',
+    code: 'V2-3',
+    category: 'Interior Light-Well Heart',
+    title: '35-ft Glazed Light-Well, Sliding Glass Kitchen Divider & Waterfall Island',
+    image: '/renders/v2-interior-chimney.jpg',
+    preset: 'lounge',
+    caption:
+      'Compact 28 sf vertical glazed chimney pours tropical daylight deep into the 1F living lounge and 2F Family Den while reclaiming +64 sf of enclosed floor area — paired with the 3-panel matte-black acoustic sliding glass divider anchored to column C-C2, solid fluted teak TV wall, and cantilevered timber stair.',
+    specs: ['+296 sf Enclosed Gain', '8.6 ACH Stack Flow', 'Concealed C-C2 Post', '0 BIM Clashes'],
+  },
+];
+
 interface GalleryViewProps {
+  modelId: DesignModelId;
+  onSelectModel: (m: DesignModelId) => void;
   onOpenIn3D: (preset: CameraPreset) => void;
 }
 
-export const GalleryView: React.FC<GalleryViewProps> = ({ onOpenIn3D }) => {
+export const GalleryView: React.FC<GalleryViewProps> = ({ modelId, onSelectModel, onOpenIn3D }) => {
   const [active, setActive] = useState<GalleryItem | null>(null);
+  const items = modelId === 'tropical_pavilion' ? V2_RENDERS : RENDERS;
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-amber-400">
-            Hyper-Realistic Architectural Vision
+            Hyper-Realistic Architectural Vision · {modelId === 'tropical_pavilion' ? 'V2 Tropical Pavilion' : 'V1 Monsoon Wave'}
           </p>
           <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
-            Photorealistic Reference Gallery (P1–P6)
+            {modelId === 'tropical_pavilion'
+              ? 'V2 · The Faridpur Pavilion Reference Gallery (V2-1 – V2-3)'
+              : 'V1 · Monsoon Wave Reference Gallery (P1–P6)'}
           </h2>
           <p className="mt-1 text-sm text-slate-400">
-            Click any plate for full-screen architectural inspection, or jump straight to the synchronized camera angle in the live 3D studio.
+            Switch models anytime to compare photorealistic vision plates side-by-side, or jump directly into the live 3D studio.
           </p>
+        </div>
+        <div className="inline-flex rounded-xl border border-white/10 bg-[#11151f] p-1 font-mono text-xs">
+          <button
+            onClick={() => onSelectModel('monsoon_wave')}
+            className={`rounded-lg px-3 py-1.5 font-bold ${modelId === 'monsoon_wave' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+          >
+            V1 Wave (6)
+          </button>
+          <button
+            onClick={() => onSelectModel('tropical_pavilion')}
+            className={`rounded-lg px-3 py-1.5 font-bold ${modelId === 'tropical_pavilion' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+          >
+            V2 Pavilion (3)
+          </button>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-        {RENDERS.map((item) => (
+        {items.map((item) => (
           <article
             key={item.id}
             className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#11151f] shadow-xl transition hover:border-amber-500/40"
