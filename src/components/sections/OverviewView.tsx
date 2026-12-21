@@ -34,7 +34,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
   const kpis = [
     {
       label: isV2 ? 'Max-Space Orthogonal Rooms' : 'Zero-Clash Grid & Bespoke Stairs',
-      value: isV2 ? '157–243 sf Beds + 2F Den' : '149–224 sf Beds · 0 Clashes',
+      value: isV2 ? '182–243 sf King Beds + 2F Den' : '149–224 sf Beds · 0 Clashes',
       sub: isV2
         ? `+296 sf usable space · 35' front solar chimney · 63 sf baths + 55 sf vestibule`
         : `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Study Nook & +55 sf Vestibule`,

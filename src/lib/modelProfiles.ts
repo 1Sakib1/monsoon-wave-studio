@@ -51,7 +51,7 @@ export const MODEL_META: Record<DesignModelId, ModelMeta> = {
     roofCostSavedLakh: 11.5,
     netMatTsf: 0.21,
     grossMatTsf: 0.51,
-    bedRangeLabel: '157–243 sf (6 Beds + 2F Den)',
+    bedRangeLabel: '182–243 sf (All 6 King Beds + 2F Den)',
     poolLabel: "12'-6\" × 7'-6\" Smart Plunge Pool (10.0T)",
     stairSummary: 'GF L-Lobby · 1F Cantilever Glass · 2F Bronze Harp + 35\' Front Chimney',
     facadeSummary: '100% orthogonal charcoal slabs, twin piers, terracotta plaster & vertical teak-batten louvers',
@@ -214,7 +214,7 @@ export function getModelComparisonRows(v1Base: DesignState): HeadToHeadMetric[] 
     {
       metric: '6 Bedrooms + Robes',
       v1: '149–224 sf (6 Beds)',
-      v2: '157–243 sf (6 Beds + 2F Den)',
+      v2: '182–243 sf (All 6 King Beds + 2F Den)',
       winner: 'v2',
       note: 'All 6 beds expand +10–15% with flush Built-In Robes & zero clash',
     },

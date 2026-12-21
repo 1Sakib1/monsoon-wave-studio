@@ -1047,7 +1047,7 @@ export function buildBimModel(state: DesignState, modelId?: DesignModelId): BimM
  * MODEL B — V2: THE FARIDPUR PAVILION (MAX-SPACE ECO-LUXURY · PRESELLO / TOKYO MANSION INSPIRED)
  * - 100% Orthogonal Modular RCC Core (21'-9" x 45'-2" Pourashava) -> ZERO curved concrete shuttering!
  * - Replaces 94 sf 2F Atrium Void with a compact 28 sf 35'-tall Front Triple-Height Glazed Solar Chimney -> +296 sf MORE usable rooms!
- * - Expanded 6 Bedrooms (157-243 sf) + Dedicated 2F Family Lounge/Den + Reclaimed Study Nook + 55 sf SE Arrival Vestibule!
+ * - Expanded 6 Bedrooms (182-243 sf, all 6 King suites!) + Dedicated 2F Family Lounge/Den + Reclaimed Study Nook + 55 sf SE Arrival Vestibule!
  * - Wide-Eave (3'-6") 75mm PUF Insulated 10° Hip Shade Roof (-42T dead load -> 0.21 TSF net mat pressure, -৳23.6L turnkey savings!).
  */
 function buildTropicalPavilionBim(state: DesignState): BimModel {
@@ -1124,10 +1124,11 @@ function buildTropicalPavilionBim(state: DesignState): BimModel {
     eastWallGapIn: 38,
   };
 
-  // Signature 35-ft Triple-Height Front Glazed Solar Chimney (ONLY 27 sf void -> reclaims +64 sf on 2F!)
-  const xChim0 = isPour ? 12.6 : 12.2;
-  const xChim1 = isPour ? 16.8 : 15.6;
-  const yChimEnd = Number((yA + 6.9).toFixed(2)); // 11.70 Pour / 12.90 BNBC
+  // Signature 35-ft Triple-Height Front Glazed Solar Chimney shifted to LEFT (East) edge -> expands Bed 3 to 184 sf King Master!
+  const xBed3E = isPour ? 14.5 : 13.8;
+  const xChim0 = isPour ? 19.0 : xStW;
+  const xChim1 = Number((xE - 0.42).toFixed(2));
+  const yChimEnd = Number((yA + 7.2).toFixed(2)); // 12.00 Pour / 13.20 BNBC (6'-6" clear stair landing South!)
   const yBed3End = 19.0;
   const yBath3End = 24.8;
   const extT = 0.833;
@@ -1364,8 +1365,8 @@ function buildTropicalPavilionBim(state: DesignState): BimModel {
     { id: 'v2-f2-ext-e', x1: xE, y1: yA, x2: xE, y2: yE, thickFt: extT, exterior: true, cutawayFace: 'east' },
     { id: 'v2-f2-ext-n', x1: xW, y1: yA, x2: xE, y2: yA, thickFt: extT, exterior: true, cutawayFace: 'north' },
     { id: 'v2-f2-ext-s', x1: xW, y1: yE, x2: xE, y2: yE, thickFt: extT, exterior: true },
-    { id: 'v2-f2-b3-e', x1: xChim0, y1: yA, x2: xChim0, y2: yBed3End, thickFt: intT },
-    { id: 'v2-f2-b3-s', x1: xW, y1: yBed3End, x2: xChim0, y2: yBed3End, thickFt: intT },
+    { id: 'v2-f2-b3-e', x1: xBed3E, y1: yA, x2: xBed3E, y2: yBed3End, thickFt: intT },
+    { id: 'v2-f2-b3-s', x1: xW, y1: yBed3End, x2: xBed3E, y2: yBed3End, thickFt: intT },
     { id: 'v2-f2-bt3-e', x1: xC2, y1: yBed3End, x2: xC2, y2: yBath3End, thickFt: intT },
     { id: 'v2-f2-bt3-s', x1: xW, y1: yBath3End, x2: xSp, y2: yBath3End, thickFt: intT },
     { id: 'v2-f2-b4-e', x1: xSp, y1: yBath3End, x2: xSp, y2: yD, thickFt: intT },
@@ -1375,7 +1376,7 @@ function buildTropicalPavilionBim(state: DesignState): BimModel {
   ];
 
   const f2Doors: BimDoor[] = [
-    { id: 'v2-f2-d-b3', tag: 'D2', x: xChim0, y: Number((yBed3End - 3.3).toFixed(2)), w: 3.15, orient: 'V', swing: 'W', hinge: 'end', kind: 'hinged' },
+    { id: 'v2-f2-d-b3', tag: 'D2', x: xBed3E, y: Number((yBed3End - 3.3).toFixed(2)), w: 3.15, orient: 'V', swing: 'W', hinge: 'end', kind: 'hinged' },
     { id: 'v2-f2-d-bt3', tag: 'D3', x: Number((xC2 - 2.6).toFixed(2)), y: yBed3End, w: 2.35, orient: 'H', swing: 'S', hinge: 'end', kind: 'hinged' },
     { id: 'v2-f2-d-b4', tag: 'D2', x: xSp, y: Number((yBath3End + 0.35).toFixed(2)), w: 3.15, orient: 'V', swing: 'W', hinge: 'start', kind: 'hinged' },
     { id: 'v2-f2-d-b5', tag: 'D2', x: xSp, y: Number((yD + 0.65).toFixed(2)), w: 3.0, orient: 'V', swing: 'W', hinge: 'start', kind: 'hinged' },
@@ -1383,10 +1384,10 @@ function buildTropicalPavilionBim(state: DesignState): BimModel {
   ];
 
   const f2Windows: BimWindow[] = [
-    // Split North facade sliders: Bed 3 + 35' Glazed Chimney + 2F Family Den (ZERO wall/robe/col clash!)
-    { id: 'v2-f2-w-b3n', tag: 'SD1', x: Number((xW + 1.1).toFixed(2)), y: yA, len: Number((xChim0 - xW - 3.7).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider', cutawayFace: 'north' },
-    { id: 'v2-f2-w-chim', tag: 'CW1', x: Number((xChim0 + 0.45).toFixed(2)), y: yA, len: Number((xChim1 - xChim0 - 0.9).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.8, kind: 'casement', cutawayFace: 'north' },
-    { id: 'v2-f2-w-den', tag: 'SD1', x: Number((xChim1 + 0.5).toFixed(2)), y: yA, len: Number((xE - xChim1 - 1.7).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider', cutawayFace: 'north' },
+    // Split North facade sliders: Expanded Bed 3 + Center 2F Family Den + Left (East) 35' Glazed Chimney (ZERO wall/robe/col clash!)
+    { id: 'v2-f2-w-b3n', tag: 'SD1', x: Number((xW + 1.1).toFixed(2)), y: yA, len: Number((xBed3E - xW - 3.7).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider', cutawayFace: 'north' },
+    { id: 'v2-f2-w-den', tag: 'SD1', x: Number((xBed3E + 0.55).toFixed(2)), y: yA, len: Number((xChim0 - xBed3E - 1.1).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider', cutawayFace: 'north' },
+    { id: 'v2-f2-w-chim', tag: 'CW1', x: Number((xChim0 + 0.45).toFixed(2)), y: yA, len: Number((xE - xChim0 - 1.55).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.8, kind: 'casement', cutawayFace: 'north' },
     { id: 'v2-f2-w-b3w', tag: 'W1', x: xW, y: yA + 3.2, len: 6.4, orient: 'V', sillFt: 1.0, headFt: 8.8, kind: 'slider' },
     { id: 'v2-f2-w-bt3', tag: 'LV1', x: xW, y: 22.4, len: 1.8, orient: 'V', sillFt: 2.8, headFt: 8.8, kind: 'bath_capsule' },
     { id: 'v2-f2-w-b4w', tag: 'SD1', x: xW, y: Number((yBath3End + 1.8).toFixed(2)), len: 7.8, orient: 'V', sillFt: 0.1, headFt: 8.8, kind: 'slider' },
@@ -1409,21 +1410,30 @@ function buildTropicalPavilionBim(state: DesignState): BimModel {
   };
 
   const f2FamilyDen: BimBuiltInNook = {
-    x: Number((xChim1 + 0.6).toFixed(2)),
-    y: Number((yA + 6.4).toFixed(2)),
-    w: Number(Math.max(3.6, xE - xChim1 - 1.5).toFixed(2)),
-    h: 2.5,
+    x: Number((xBed3E + 0.35).toFixed(2)),
+    y: Number((yA + 2.6).toFixed(2)),
+    w: isPour ? 2.2 : 2.0,
+    h: isPour ? 5.2 : 4.8,
     label: 'FAMILY DEN SOFA',
   };
 
   const f2Robes: BimRobe[] = [
-    { id: 'v2-f2-bir-3', x: Number((xChim0 - 2.25).toFixed(2)), y: yA + 0.5, w: 2.0, h: 8.5, label: 'BIR-3' },
+    { id: 'v2-f2-bir-3', x: Number((xBed3E - 2.25).toFixed(2)), y: yA + 0.5, w: 2.0, h: 8.5, label: 'BIR-3' },
     { id: 'v2-f2-bir-4', x: xW + 0.5, y: Number((yD - 2.25).toFixed(2)), w: Number((xSp - xW - 1.2).toFixed(2)), h: 2.0, label: 'BIR-4' },
     { id: 'v2-f2-bir-5', x: Number((xSp - 2.25).toFixed(2)), y: Number((yBathN + 0.35).toFixed(2)), w: 2.0, h: Number((yE - yBathN - 0.85).toFixed(2)), label: 'BIR-5' },
   ];
 
   const f2Beds: BimBed[] = [
-    { id: 'v2-bed-3', room: 'BED 3', cx: Number((xW + (xChim0 - xW - 2.25) * 0.5).toFixed(2)), cy: Number((yA + 4.8).toFixed(2)), w: 5.8, l: 6.6, headWall: 'N', sizeLabel: 'QUEEN' },
+    {
+      id: 'v2-bed-3',
+      room: 'BED 3',
+      cx: Number((xW + 0.42 + (xBed3E - 2.25 - xW - 0.42) * 0.5).toFixed(2)),
+      cy: Number((yA + 4.8).toFixed(2)),
+      w: isPour ? 6.0 : 5.8,
+      l: 6.6,
+      headWall: 'N',
+      sizeLabel: isPour ? 'KING' : 'QUEEN',
+    },
     { id: 'v2-bed-4', room: 'BED 4', cx: Number((xW + 4.7).toFixed(2)), cy: Number((yBath3End + 4.3).toFixed(2)), w: 6.0, l: 6.6, headWall: 'N', sizeLabel: 'KING' },
     { id: 'v2-bed-5', room: 'BED 5', cx: Number((xW + 4.5).toFixed(2)), cy: Number((yD + 4.1).toFixed(2)), w: 6.0, l: 6.6, headWall: 'N', sizeLabel: 'KING' },
   ];
@@ -1447,8 +1457,8 @@ function buildTropicalPavilionBim(state: DesignState): BimModel {
   ];
 
   const f2Rooms: BimRoomLabel[] = [
-    { id: 'r-f2-b3', name: 'BEDROOM 3 (NW MASTER)', sub: 'WITH EN-SUITE & BIR-3', x: xW, y: yA, w: Number((xChim0 - xW).toFixed(2)), h: Number((yBed3End - yA).toFixed(2)), kind: 'bedroom' },
-    { id: 'r-f2-den', name: '2F FAMILY LOUNGE DEN', sub: "OVERLOOKING 35' CHIMNEY", x: xChim1, y: yA, w: Number((xE - xChim1).toFixed(2)), h: Number((18.2 - yA).toFixed(2)), kind: 'living' },
+    { id: 'r-f2-b3', name: 'BEDROOM 3 (NW MASTER)', sub: 'WITH EN-SUITE & BIR-3', x: xW, y: yA, w: Number((xBed3E - xW).toFixed(2)), h: Number((yBed3End - yA).toFixed(2)), kind: 'bedroom' },
+    { id: 'r-f2-den', name: '2F FAMILY LOUNGE DEN', sub: "OVERLOOKING 35' CHIMNEY", x: xBed3E, y: yChimEnd, w: Number((xE - xBed3E).toFixed(2)), h: Number((18.2 - yChimEnd).toFixed(2)), kind: 'living' },
     { id: 'r-f2-bt3', name: 'BATH 3 (MASTER)', sub: '3-ZONE EN-SUITE', x: xW, y: yBed3End, w: bath3W, h: Number((yBath3End - yBed3End).toFixed(2)), kind: 'bath' },
     { id: 'r-f2-b4', name: 'BEDROOM 4 (SUNSET)', sub: 'WEST BALCONY & BIR-4', x: xW, y: yBath3End, w: Number((xSp - xW).toFixed(2)), h: Number((yD - yBath3End).toFixed(2)), kind: 'bedroom' },
     { id: 'r-f2-b5', name: 'BEDROOM 5 (GARDEN)', sub: 'SOUTH BALCONY & BIR-5', x: xW, y: yD, w: Number((xSp - xW).toFixed(2)), h: Number((yE - yD).toFixed(2)), kind: 'bedroom' },

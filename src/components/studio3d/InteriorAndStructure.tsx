@@ -1509,16 +1509,16 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
               </mesh>
               {isPavilion && (
                 <group>
-                  <mesh position={[wx(atrium.x1), e2F + 0.9 + 1.75, wz((atrium.y0 + atrium.y1) * 0.5)]} material={mats.railingGlass}>
+                  <mesh position={[wx(atrium.x0), e2F + 0.9 + 1.75, wz((atrium.y0 + atrium.y1) * 0.5)]} material={mats.railingGlass}>
                     <boxGeometry args={[0.1, 3.5, atrium.y1 - atrium.y0]} />
                   </mesh>
-                  <mesh position={[wx(atrium.x1), e2F + 0.9 + 3.52, wz((atrium.y0 + atrium.y1) * 0.5)]} material={mats.bronzeMetal}>
+                  <mesh position={[wx(atrium.x0), e2F + 0.9 + 3.52, wz((atrium.y0 + atrium.y1) * 0.5)]} material={mats.bronzeMetal}>
                     <boxGeometry args={[0.2, 0.1, atrium.y1 - atrium.y0 + 0.1]} />
                   </mesh>
                 </group>
               )}
 
-              {/* V2 Pavilion Dedicated 2F Sunlit Family Lounge / Den Sofa & Coffee Table */}
+              {/* V2 Pavilion Dedicated 2F Sunlit Family Lounge / Den Sofa & Coffee Table (facing East into 35' Chimney!) */}
               {floors.f2.familyDen && (() => {
                 const fd = floors.f2.familyDen;
                 return (
@@ -1526,11 +1526,11 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                     <mesh position={[0, 1.15, 0]} material={mats.sofa} castShadow>
                       <boxGeometry args={[fd.w, 2.25, fd.h]} />
                     </mesh>
-                    <mesh position={[0, 1.85, 0.85]} material={mats.terracottaCloth}>
-                      <boxGeometry args={[fd.w - 0.35, 1.0, 0.55]} />
+                    <mesh position={[-fd.w * 0.32, 1.85, 0]} material={mats.terracottaCloth}>
+                      <boxGeometry args={[0.55, 1.0, fd.h - 0.35]} />
                     </mesh>
-                    <mesh position={[0, 0.55, -2.0]} material={mats.teakRich} castShadow>
-                      <boxGeometry args={[fd.w * 0.72, 1.0, 1.3]} />
+                    <mesh position={[fd.w * 0.5 + 0.72, 0.55, 0]} material={mats.teakRich} castShadow>
+                      <boxGeometry args={[0.9, 1.0, fd.h * 0.68]} />
                     </mesh>
                   </group>
                 );
