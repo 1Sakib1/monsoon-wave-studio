@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { CameraPreset, DesignModelId, DesignState, StudioView, UnitSystem } from '@/lib/types';
 import { MODEL_META } from '@/lib/modelProfiles';
+import { assetPath } from '@/lib/assetPath';
 import { fmtArea, fmtLen } from '@/lib/units';
 
 interface OverviewViewProps {
@@ -81,15 +82,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
         {
           title: 'V2 Faridpur Pavilion Street Hero',
           tag: 'Presello / Tokyo Inspired',
-          img: '/renders/v2-hero-street.jpg',
-          desc: '100% orthogonal matte-charcoal slab bands, soaring 35-ft triple-height central glazed solar chimney, vertical Burma-teak louver tower, flat cantilevered 2-car carport canopy, and wide-eave insulated hip shade roof.',
+          img: assetPath('/renders/v2-hero-street.jpg'),
+          desc: '100% orthogonal matte-charcoal slab bands, soaring 35-ft triple-height left-corner glazed solar chimney, vertical Burma-teak louver tower, flat cantilevered 2-car carport canopy, and wide-eave insulated hip shade roof.',
           action: () => onNavigate('3d', 'hero'),
           cta: 'Inspect V2 in Live 3D',
         },
         {
           title: 'West Main-Road Corner Landmark',
           tag: '-67.4% West Glare Cut',
-          img: '/renders/v2-west-mainroad.jpg',
+          img: assetPath('/renders/v2-west-mainroad.jpg'),
           desc: 'Wrap-around rectangular matte-charcoal glass corner balconies, warm terracotta smooth plaster accents, vertical Burma-teak sun-louver screens, and acrylic-edge rooftop plunge pool.',
           action: () => onNavigate('3d', 'west'),
           cta: 'Orbit West Elevation',
@@ -97,7 +98,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
         {
           title: '35-ft Glazed Light-Well & Open Kitchen',
           tag: '+296 sf Max-Space Plan',
-          img: '/renders/v2-interior-chimney.jpg',
+          img: assetPath('/renders/v2-interior-chimney.jpg'),
           desc: 'Compact 28 sf vertical light-well chimney floods the 1F lounge and 2F Family Den with natural daylight while reclaiming +64 sf of enclosed floor space, paired with the 3-panel sliding glass kitchen divider.',
           action: () => onNavigate('3d', 'lounge'),
           cta: 'Cutaway Lounge in 3D',
@@ -105,7 +106,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
         {
           title: 'Compare V1 Wave vs V2 Pavilion',
           tag: 'Save ৳23.6 Lakhs',
-          img: '/renders/p1-front-hero.jpg',
+          img: assetPath('/renders/p1-front-hero.jpg'),
           desc: 'Both architectural models are live on this site with zero-clash BIM, White CAD (A-101–A-106), and real Dag 3727 soil math. Compare curved sculpture (V1) vs max-space eco-luxury (V2) side-by-side.',
           action: () => onNavigate('compare'),
           cta: 'Open V1 vs V2 Matrix',
@@ -115,7 +116,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
         {
           title: 'P1 Sculptural Front Hero',
           tag: 'Saved V1 Exterior',
-          img: '/renders/p1-front-hero.jpg',
+          img: assetPath('/renders/p1-front-hero.jpg'),
           desc: 'Board-formed concrete twin-legged carport U-arch crowned by an unbroken S-curve perforated terracotta brick wave, concave arched portals, and a floating teak roof canopy.',
           action: () => onNavigate('3d', 'hero'),
           cta: 'Inspect V1 in Live 3D',
@@ -123,7 +124,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
         {
           title: 'West Main-Road Landmark',
           tag: 'Main Road Exposure',
-          img: '/renders/p2-west-mainroad.jpg',
+          img: assetPath('/renders/p2-west-mainroad.jpg'),
           desc: 'Three stacked cantilevered curved sunset balconies and full-height terracotta jali screens turn the brutal 296° WNW summer glare into Faridpur’s signature landmark.',
           action: () => onNavigate('3d', 'west'),
           cta: 'Orbit West Elevation',
@@ -131,7 +132,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
         {
           title: "23'-6\" Double-Height Lounge",
           tag: 'Spatial Heart',
-          img: '/renders/p3-double-height-lounge.jpg',
+          img: assetPath('/renders/p3-double-height-lounge.jpg'),
           desc: 'Grand 12-foot first-floor living room & 11-foot waterfall quartz kitchen soaring into a 94 sf open atrium with a 2F frameless glass sky-gallery bridge.',
           action: () => onNavigate('3d', 'lounge'),
           cta: 'Cutaway Lounge in 3D',
@@ -139,7 +140,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
         {
           title: 'Explore V2 · The Faridpur Pavilion',
           tag: 'New Max-Space Model',
-          img: '/renders/v2-hero-street.jpg',
+          img: assetPath('/renders/v2-hero-street.jpg'),
           desc: 'Switch instantly to Model V2 for +296 sf extra usable room area, a 35-ft triple-height front glazed solar chimney, wide-eave insulated hip shade roof, and ৳23.6 Lakhs lower turnkey cost.',
           action: () => onSelectModel('tropical_pavilion'),
           cta: 'Switch to V2 Pavilion',

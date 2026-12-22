@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Box, Maximize2, X } from 'lucide-react';
 import { CameraPreset, DesignModelId } from '@/lib/types';
+import { assetPath } from '@/lib/assetPath';
 
 interface GalleryItem {
   id: string;
@@ -21,7 +22,7 @@ const RENDERS: GalleryItem[] = [
     code: 'P1',
     category: 'North Street Hero',
     title: 'Golden-Hour Sweeping Terracotta Wave & Twin-Legged Carport Arch',
-    image: '/renders/p1-front-hero.jpg',
+    image: assetPath('/renders/p1-front-hero.jpg'),
     preset: 'hero',
     caption:
       'Approved architectural centerpiece: board-formed concrete curved carport U-arch, continuous S-curve perforated terracotta brick ribbon, concave arched East portals, flush granite stepping-stone walkway (zero blocking wooden slats), and floating backlit Burma-teak roof canopy.',
@@ -32,7 +33,7 @@ const RENDERS: GalleryItem[] = [
     code: 'P2',
     category: 'West Main-Road Landmark',
     title: 'Sculptural West Sunset Elevation Facing 16\'-0" Connecting Road',
-    image: '/renders/p2-west-mainroad.jpg',
+    image: assetPath('/renders/p2-west-mainroad.jpg'),
     preset: 'west',
     caption:
       'Viewed by passersby from the connecting West Main Road: three stacked cantilevered curved concrete sunset terraces paired with full-height perforated brick jali sun-screens cutting brutal 296° WNW April heat by 61.1%.',
@@ -43,7 +44,7 @@ const RENDERS: GalleryItem[] = [
     code: 'P3',
     category: 'Interior Living Heart',
     title: '23\'-6" Double-Height Open-Ceiling Lounge & 11\'-0" Open Kitchen',
-    image: '/renders/p3-double-height-lounge.jpg',
+    image: assetPath('/renders/p3-double-height-lounge.jpg'),
     preset: 'lounge',
     caption:
       'Grand 12\'-0" first-floor TV lounge soaring cleanly into a 102 sf × 23\'-6" double-height atrium crowned by a 2F frameless glass sky-gallery bridge and adjacent 11\'-0" waterfall quartz open-concept kitchen.',
@@ -54,7 +55,7 @@ const RENDERS: GalleryItem[] = [
     code: 'P4',
     category: 'Arrival & RHD Carport',
     title: 'Unobstructed 2-Car RHD Carport, Flush Granite Promenade & MEP',
-    image: '/renders/p4-carport-arrival.jpg',
+    image: assetPath('/renders/p4-carport-arrival.jpg'),
     preset: 'street',
     caption:
       'Engineered specifically for Right-Hand-Drive Bangladesh cars: Corolla Cross + Family Sedan park side-by-side with 28" West, 32" Center, and 64" open East door clearance over the flush stepping-stone promenade and concealed Septic/UGR chambers.',
@@ -65,7 +66,7 @@ const RENDERS: GalleryItem[] = [
     code: 'P5',
     category: 'Master Suite & Spa',
     title: 'Sun-Filtered Master Suite, 3-Zone Spa Bath & Curved West Veranda',
-    image: '/renders/p5-master-suite.jpg',
+    image: assetPath('/renders/p5-master-suite.jpg'),
     preset: 'dollhouse',
     caption:
       'Airy 11\'-6" second-floor bedrooms opening onto deep curved shaded balconies filtered through terracotta brick jali, paired with accurate 3-zone walk-in shower, WC, and floating vanity bathrooms.',
@@ -76,7 +77,7 @@ const RENDERS: GalleryItem[] = [
     code: 'P6',
     category: 'Rooftop Sky Resort',
     title: 'Glass-Edge Infinity Pool, Sky Lounge & 20° True-South Solar Crown',
-    image: '/renders/p6-rooftop-pool.jpg',
+    image: assetPath('/renders/p6-rooftop-pool.jpg'),
     preset: 'roof',
     caption:
       '14\'-6" × 8\'-0" structural acrylic-edge lap pool over a 6-column seismic transfer grid (L/672 deflection) adjacent to the Sky Pool Lounge and shaded by the 6.38 kW 20° True-South bifacial solar array.',
@@ -90,7 +91,7 @@ const V2_RENDERS: GalleryItem[] = [
     code: 'V2-1',
     category: 'North Street Hero',
     title: 'The Faridpur Pavilion — 35\' Front Glass Chimney & Wide-Eave Hip Roof',
-    image: '/renders/v2-hero-street.jpg',
+    image: assetPath('/renders/v2-hero-street.jpg'),
     preset: 'hero',
     caption:
       'Presello / Tokyo Mansion inspired orthogonal tropical residence tailored to the 24\'-4" Dag 3727 Faridpur plot: flat cantilevered matte-charcoal carport canopy (zero curved formwork), granite stepping-stone walkway to burnt-teak pivot door, soaring 35-ft charcoal-framed glazed solar chimney, vertical teak louver tower, terracotta plaster piers, and wide-eave 75mm PUF insulated hip roof.',
@@ -101,7 +102,7 @@ const V2_RENDERS: GalleryItem[] = [
     code: 'V2-2',
     category: 'West Main-Road Landmark',
     title: 'Wrap-Around Corner Glass Balconies & Vertical Teak Afternoon Sun Louvers',
-    image: '/renders/v2-west-mainroad.jpg',
+    image: assetPath('/renders/v2-west-mainroad.jpg'),
     preset: 'west',
     caption:
       'Viewed from the 16\'-0" West connecting main road: strictly orthogonal matte-charcoal slab bands, warm terracotta smooth plaster, vertical Burma-teak batten sun-screens slashing 296° WNW April afternoon heat by -67.4%, acrylic-edge rooftop plunge pool, and flush ridge-mounted solar panels.',
@@ -112,7 +113,7 @@ const V2_RENDERS: GalleryItem[] = [
     code: 'V2-3',
     category: 'Interior Light-Well Heart',
     title: '35-ft Glazed Light-Well, Sliding Glass Kitchen Divider & Waterfall Island',
-    image: '/renders/v2-interior-chimney.jpg',
+    image: assetPath('/renders/v2-interior-chimney.jpg'),
     preset: 'lounge',
     caption:
       'Compact 28 sf vertical glazed chimney pours tropical daylight deep into the 1F living lounge and 2F Family Den while reclaiming +64 sf of enclosed floor area — paired with the 3-panel matte-black acoustic sliding glass divider anchored to column C-C2, solid fluted teak TV wall, and cantilevered timber stair.',

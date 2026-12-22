@@ -1,4 +1,5 @@
 import { DesignModelId, DesignState } from './types';
+import { assetPath } from './assetPath';
 
 export interface ModelMeta {
   id: DesignModelId;
@@ -27,7 +28,7 @@ export const MODEL_META: Record<DesignModelId, ModelMeta> = {
     name: 'The Monsoon Wave Residence',
     tagline: 'Sculptural Concrete Arches · Continuous S-Curve Brick Wave · 23\'-6" Open Atrium',
     referenceLabel: 'Saved v7.1 (Git tag v7.1-monsoon-wave)',
-    heroImage: '/renders/p1-front-hero.jpg',
+    heroImage: assetPath('/renders/p1-front-hero.jpg'),
     roofLabel: '75mm PUF Standing-Seam Shed Shade Roof',
     roofWeightSavedTons: 38,
     roofCostSavedLakh: 10.5,
@@ -45,7 +46,7 @@ export const MODEL_META: Record<DesignModelId, ModelMeta> = {
     name: 'The Faridpur Pavilion',
     tagline: 'Max-Space Orthogonal Frame · 35\' Front Glass Solar Chimney · Wide-Eave Insulated Hip Roof',
     referenceLabel: 'Presello / Tokyo Mansion Inspired · Cost-Optimized for 3.01 Dec',
-    heroImage: '/renders/v2-hero-street.jpg',
+    heroImage: assetPath('/renders/v2-hero-street.jpg'),
     roofLabel: '75mm PUF Wide-Eave (3\'-6") 10° Hip Shade Roof',
     roofWeightSavedTons: 42,
     roofCostSavedLakh: 11.5,
