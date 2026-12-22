@@ -12,6 +12,7 @@ import { LightingRig } from './LightingRig';
 import { SiteContext } from './SiteContext';
 import { FacadeP1 } from './FacadeP1';
 import { FacadePavilion } from './FacadePavilion';
+import { FacadeVerdantCFrame } from './FacadeVerdantCFrame';
 import { VehiclesAndGates } from './VehiclesAndGates';
 import { InteriorAndStructure } from './InteriorAndStructure';
 
@@ -124,7 +125,9 @@ const SceneContent: React.FC<Studio3DCanvasProps> = ({
       <CameraRig preset={preset} instant={instantCamera} />
       <LightingRig season={season} hour={hour} nightMode={nightMode} showSunArc={showSunArc} />
       <SiteContext mats={mats} />
-      {state.morphology_id === 'tropical_pavilion' ? (
+      {state.morphology_id === 'verdant_cframe' ? (
+        <FacadeVerdantCFrame state={state} mats={mats} slice={slice} cutaway={cutaway} xray={xray} />
+      ) : state.morphology_id === 'tropical_pavilion' ? (
         <FacadePavilion state={state} mats={mats} slice={slice} cutaway={cutaway} xray={xray} />
       ) : (
         <FacadeP1 state={state} mats={mats} slice={slice} cutaway={cutaway} xray={xray} />

@@ -152,7 +152,9 @@ const AccordionHalfGate: React.FC<{
   side: 'west' | 'east';
   gateOpen: boolean;
   mats: StudioMaterialSet;
-}> = ({ pierX, gateY, leafW, side, gateOpen, mats }) => {
+  slatMat?: THREE.Material;
+  verticalSlats?: boolean;
+}> = ({ pierX, gateY, leafW, side, gateOpen, mats, slatMat, verticalSlats = false }) => {
   const l1 = useRef<THREE.Group>(null);
   const l2 = useRef<THREE.Group>(null);
   const l3 = useRef<THREE.Group>(null);
@@ -188,11 +190,17 @@ const AccordionHalfGate: React.FC<{
       <mesh position={[dir * (leafW - 0.09), h * 0.5, 0]} material={mats.charcoalMetal}>
         <boxGeometry args={[0.18, h, 0.18]} />
       </mesh>
-      {Array.from({ length: 8 }).map((_, s) => (
-        <mesh key={s} position={[dir * (leafW * 0.5), 0.8 + s * 0.72, 0]} material={mats.teakRich} castShadow>
-          <boxGeometry args={[leafW - 0.3, 0.5, 0.12]} />
-        </mesh>
-      ))}
+      {verticalSlats
+        ? Array.from({ length: 6 }).map((_, s) => (
+            <mesh key={s} position={[dir * (0.3 + s * ((leafW - 0.6) / 5)), h * 0.5, 0]} material={slatMat ?? mats.teakRich} castShadow>
+              <boxGeometry args={[0.18, h - 0.45, 0.12]} />
+            </mesh>
+          ))
+        : Array.from({ length: 8 }).map((_, s) => (
+            <mesh key={s} position={[dir * (leafW * 0.5), 0.8 + s * 0.72, 0]} material={slatMat ?? mats.teakRich} castShadow>
+              <boxGeometry args={[leafW - 0.3, 0.5, 0.12]} />
+            </mesh>
+          ))}
     </group>
   );
 
@@ -224,6 +232,9 @@ export const VehiclesAndGates: React.FC<VehiclesAndGatesProps> = ({ state, gateO
   const bim = useMemo(() => buildBimModel(state), [state]);
   const { corollaCross: suv, familySedan: sedan } = bim.parking;
   const gateY = 0.55;
+  const isV3 = state.morphology_id === 'verdant_cframe';
+  const pierMat = isV3 ? mats.concreteWarm : mats.concrete;
+  const slatMat = isV3 ? mats.walnutSlat : mats.teakRich;
 
   // RIGHT-SIDE (West, x = 0.5..4.4) Pedestrian Wicket Gate + LEFT/CENTER (East, x = 4.6..23.7) Carport Drive Gate!
   return (
@@ -233,7 +244,7 @@ export const VehiclesAndGates: React.FC<VehiclesAndGatesProps> = ({ state, gateO
         widthFt={suv.w}
         lengthFt={suv.l}
         isSuv
-        bodyColor="#cbd2d9"
+        bodyColor={isV3 ? '#e8ecf0' : '#cbd2d9'}
         position={[wx(suv.x + suv.w * 0.5), PLINTH_Y, wz(suv.y + suv.l * 0.5)]}
         mats={mats}
       />
@@ -243,15 +254,15 @@ export const VehiclesAndGates: React.FC<VehiclesAndGatesProps> = ({ state, gateO
         widthFt={sedan.w}
         lengthFt={sedan.l}
         isSuv={false}
-        bodyColor="#343d48"
+        bodyColor={isV3 ? '#9ca6b2' : '#343d48'}
         position={[wx(sedan.x + sedan.w * 0.5), PLINTH_Y, wz(sedan.y + sedan.l * 0.5)]}
         mats={mats}
       />
 
-      {/* Board-Formed Concrete Gate Piers (Right-side Wicket Pier @ 0.45, Divider Pier @ 4.05, East Pier @ 23.95) */}
+      {/* Gate Piers (V3 Cream Travertine / V1 & V2 Board-Formed Concrete) */}
       {[0.45, 4.05, 23.95].map((px) => (
         <group key={px} position={[wx(px), 3.6, wz(gateY)]}>
-          <mesh material={mats.concrete} castShadow receiveShadow>
+          <mesh material={pierMat} castShadow receiveShadow>
             <boxGeometry args={[0.92, 7.2, 1.15]} />
           </mesh>
           <mesh position={[0, 3.66, 0]} material={mats.charcoalMetal}>
@@ -268,26 +279,32 @@ export const VehiclesAndGates: React.FC<VehiclesAndGatesProps> = ({ state, gateO
       ))}
 
       {/* 8-Leaf Narrow Accordion Drive Gate (x = 4.55..23.45 -> 2.36' leaf depth < 2.55' clear to arch at y=3.10' -> ZERO COLLISION!) */}
-      <AccordionHalfGate pierX={4.55} gateY={gateY + 0.08} leafW={2.36} side="west" gateOpen={gateOpen} mats={mats} />
-      <AccordionHalfGate pierX={23.45} gateY={gateY + 0.08} leafW={2.36} side="east" gateOpen={gateOpen} mats={mats} />
+      <AccordionHalfGate pierX={4.55} gateY={gateY + 0.08} leafW={2.36} side="west" gateOpen={gateOpen} mats={mats} slatMat={slatMat} verticalSlats={isV3} />
+      <AccordionHalfGate pierX={23.45} gateY={gateY + 0.08} leafW={2.36} side="east" gateOpen={gateOpen} mats={mats} slatMat={slatMat} verticalSlats={isV3} />
 
-      {/* RIGHT-SIDE (West, x = 0.95..3.55) Pedestrian Wicket Gate opening gently inward onto West Granite Walkway */}
+      {/* RIGHT-SIDE (West, x = 0.95..3.55) Pedestrian Wicket Gate (V3 Vertical Timber-Bronze Slats matching House 143!) */}
       <group position={[wx(0.95), 0.32, wz(gateY + 0.08)]} rotation={[0, -0.22, 0]}>
         <mesh position={[1.3, 3.3, 0]} material={mats.charcoalMetal} castShadow>
           <boxGeometry args={[2.6, 6.6, 0.18]} />
         </mesh>
-        {Array.from({ length: 8 }).map((_, s) => (
-          <mesh key={s} position={[1.3, 0.75 + s * 0.72, 0]} material={mats.teakRich}>
-            <boxGeometry args={[2.25, 0.5, 0.22]} />
-          </mesh>
-        ))}
+        {isV3
+          ? Array.from({ length: 7 }).map((_, s) => (
+              <mesh key={s} position={[0.38 + s * 0.31, 3.3, 0]} material={mats.walnutSlat} castShadow>
+                <boxGeometry args={[0.18, 6.15, 0.22]} />
+              </mesh>
+            ))
+          : Array.from({ length: 8 }).map((_, s) => (
+              <mesh key={s} position={[1.3, 0.75 + s * 0.72, 0]} material={mats.teakRich}>
+                <boxGeometry args={[2.25, 0.5, 0.22]} />
+              </mesh>
+            ))}
       </group>
 
       {/* Plot Side Compound Boundary Walls */}
-      <mesh position={[wx(0.28), 3.1, wz(26.1)]} material={mats.concrete} castShadow receiveShadow>
+      <mesh position={[wx(0.28), 3.1, wz(26.1)]} material={pierMat} castShadow receiveShadow>
         <boxGeometry args={[0.56, 6.2, 51.0]} />
       </mesh>
-      <mesh position={[wx(24.05), 2.8, wz(27.8)]} material={mats.concrete} castShadow receiveShadow>
+      <mesh position={[wx(24.05), 2.8, wz(27.8)]} material={pierMat} castShadow receiveShadow>
         <boxGeometry args={[0.56, 5.6, 54.4]} />
       </mesh>
     </group>

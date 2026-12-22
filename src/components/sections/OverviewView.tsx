@@ -31,12 +31,15 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
   const { solar, thermal, boq } = state.physics;
   const meta = MODEL_META[modelId];
   const isV2 = modelId === 'tropical_pavilion';
+  const isV3 = modelId === 'verdant_cframe';
 
   const kpis = [
     {
-      label: isV2 ? 'Aligned Grid-2 King Suites' : 'Zero-Clash Grid & Bespoke Stairs',
-      value: isV2 ? '182–243 sf (All 6 King)' : '149–224 sf Beds · 0 Clashes',
-      sub: isV2
+      label: isV3 ? 'Aligned Biophilic King Suites' : isV2 ? 'Aligned Grid-2 King Suites' : 'Zero-Clash Grid & Bespoke Stairs',
+      value: isV3 ? '178–238 sf (All 6 King)' : isV2 ? '182–243 sf (All 6 King)' : '149–224 sf Beds · 0 Clashes',
+      sub: isV3
+        ? `+273 sf usable space · Bed 3 = 202 sf · Plumeria terrace & 0 BIM clashes`
+        : isV2
         ? `+321 sf usable space · Bed 3 = 207 sf · 63 sf baths + 55 sf vestibule`
         : `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Study Nook & +55 sf Vestibule`,
       icon: Ruler,
@@ -44,21 +47,25 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
     {
       label: 'Open-Side RHD Carport',
       value: `65" / 35" / 38" Driver`,
-      sub: isV2
+      sub: isV3
+        ? 'Slim bronze-wood canopy (2\'-8" piers) · vertical timber-slat bi-fold gates'
+        : isV2
         ? 'Flat cantilevered charcoal slab canopy · zero curved shuttering · 8-leaf gate'
         : 'Front 3\'-1" arch portal ONLY · zero continuous East wall blocking driver!',
       icon: Car,
     },
     {
-      label: isV2 ? '22\'-6" Open Ceiling & Airflow' : 'Raised Ceilings & Lounge',
-      value: isV2 ? '8.6 ACH · 10.5\'/11.5\'/11\'/10.5\'' : `11' · 12' · 11.5' · 11'`,
-      sub: isV2
+      label: isV3 ? '23\'-0" Atrium & Outdoor Planters' : isV2 ? '22\'-6" Open Ceiling & Airflow' : 'Raised Ceilings & Lounge',
+      value: isV3 ? '8.9 ACH · 10.75\'/11.75\'/11.25\'' : isV2 ? '8.6 ACH · 10.5\'/11.5\'/11\'/10.5\'' : `11' · 12' · 11.5' · 11'`,
+      sub: isV3
+        ? '60 sf 23\'-0" atrium + EPDM-waterproofed outdoor planters & South Zen cascade'
+        : isV2
         ? '60 sf double-height open-ceiling lounge + 4\'-1" glass sky-bridge'
         : `23'-6" double-height open lounge (102 sf) + sky-bridge`,
       icon: Compass,
     },
     {
-      label: isV2 ? 'Wide-Eave PUF Hip Roof & Solar' : '75mm PUF Shade Roof & Solar',
+      label: isV3 ? 'Oculus Canopy Roof & Solar' : isV2 ? 'Wide-Eave PUF Hip Roof & Solar' : '75mm PUF Shade Roof & Solar',
       value: `-${meta.roofWeightSavedTons}T · -৳${meta.roofCostSavedLakh}L · ${solar.pv_capacity_kwp} kW`,
       sub: `-${solar.west_heat_reduction_pct}% West heat · ${thermal.ac_tonnage_tr} TR AC · ${solar.annual_pv_kwh.toLocaleString()} kWh/yr PV`,
       icon: Sun,
@@ -77,7 +84,42 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
     },
   ];
 
-  const highlights = isV2
+  const highlights = isV3
+    ? [
+        {
+          title: 'V3 Verdant C-Frame Villa Street Hero',
+          tag: 'House 143 Biophilic Inspired',
+          img: assetPath('/renders/v3-hero-street.jpg'),
+          desc: 'Rounded-corner cream-travertine 1F C-frame funnel box with folding wood shutters & cascading tropical planter, 2F vertical-fluted charcoal fin box + Plumeria sky-garden terrace, and 3F flying wood-soffit canopy roof with organic curved tree oculus.',
+          action: () => onNavigate('3d', 'hero'),
+          cta: 'Inspect V3 in Live 3D',
+        },
+        {
+          title: 'West Main-Road Biophilic Planters & Louvers',
+          tag: '5.36 TR Lowest Peak AC',
+          img: assetPath('/renders/v3-west-mainroad.jpg'),
+          desc: 'Cascading outdoor tropical planters (EPDM-waterproofed w/ 50mm drain risers for Faridpur monsoon), frameless glass sky-garden balconies, vertical-fluted charcoal & walnut louvers (-66.8% West heat), and flying oculus canopy + 6.38 kW solar.',
+          action: () => onNavigate('3d', 'west'),
+          cta: 'Orbit West Elevation',
+        },
+        {
+          title: '23\'-0" Biophilic Atrium, Black Portal & Zen Cascade',
+          tag: '8.9 ACH Peak Airflow',
+          img: assetPath('/renders/v3-interior-atrium.jpg'),
+          desc: 'Soaring 23\'-0" honed travertine & fluted-charcoal double-height living lounge crowned by 3 interlocking brass LED ribbon arc loops, framing a bold matte-black living-to-kitchen portal, rounded fluted-oak island, and rear South Zen cascade reflecting pool.',
+          action: () => onNavigate('3d', 'lounge'),
+          cta: 'Cutaway Atrium in 3D',
+        },
+        {
+          title: 'Compare All 3 Models Side-by-Side',
+          tag: 'V1 vs V2 vs V3 Matrix',
+          img: assetPath('/renders/v2-hero-street.jpg'),
+          desc: 'All three completely distinct architectural models (V1 Curved Wave, V2 Hip Pavilion, V3 Verdant C-Frame) are live with 6-way zero-clash BIM, White CAD (A-101–A-106), and real Dag 3727 soil math.',
+          action: () => onNavigate('compare'),
+          cta: 'Open 3-Way Matrix',
+        },
+      ]
+    : isV2
     ? [
         {
           title: 'V2 Faridpur Pavilion Street Hero',
@@ -173,7 +215,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
                 {meta.name}
               </h1>
               <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-                {isV2
+                {isV3
+                  ? `Sculptural biophilic 6-bedroom villa inspired by Kts Sang / S1.Design's "The House 143" for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) Faridpur plot — uniting a rounded-corner cream-travertine 1F C-frame funnel, a 2F fluted-charcoal fin box & Plumeria sky-garden terrace, a flying wood-soffit canopy roof with an organic curved tree oculus, and our lowest peak AC load (5.36 TR).`
+                  : isV2
                   ? `Max-space eco-luxury 6-bedroom orthogonal residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) Faridpur plot — delivering +321 sf extra living space, dead-straight Grid-2 walls (207 sf King Bed 3), a 60 sf × 22'-6" open-ceiling lounge, wide-eave 75mm PUF hip shade roof, and ৳23.6L lower turnkey cost.`
                   : `Saved Version 1 climate-engineered 6-bedroom duplex residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) North-facing Faridpur plot — unifying sculpted board-formed concrete arches, a continuous terracotta brick wave, unobstructed 2-car RHD arrival, and a glass-edge rooftop pool.`}
               </p>
@@ -197,7 +241,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
                 onClick={() => onNavigate('compare')}
                 className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/35 bg-emerald-500/10 px-4 py-3 text-sm font-semibold text-emerald-300 transition hover:bg-emerald-500/20"
               >
-                <ImageIcon className="h-4 w-4 text-emerald-300" /> Compare V1 vs V2
+                <ImageIcon className="h-4 w-4 text-emerald-300" /> Compare V1 · V2 · V3
               </button>
             </div>
 
@@ -256,7 +300,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
             onClick={() => onNavigate('gallery')}
             className="text-xs font-semibold text-amber-400 hover:text-amber-300"
           >
-            View all 6 photoreal plates →
+            View all photoreal plates →
           </button>
         </div>
 

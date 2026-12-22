@@ -798,7 +798,8 @@ const BimFloorArchitecture: React.FC<{
   cutaway: boolean;
   mats: StudioMaterialSet;
   envBounds: { xW: number; xE: number; yA: number; yC: number; yE: number };
-}> = ({ floor, elevBottom, wallH, cutaway, mats, envBounds }) => {
+  exteriorMat?: THREE.Material;
+}> = ({ floor, elevBottom, wallH, cutaway, mats, envBounds, exteriorMat }) => {
   const segments = useMemo(() => {
     const boxes: {
       key: string;
@@ -907,7 +908,7 @@ const BimFloorArchitecture: React.FC<{
         <mesh
           key={b.key}
           position={[b.cx, b.cy, b.cz]}
-          material={b.exterior ? mats.concrete : mats.interiorWall}
+          material={b.exterior ? (exteriorMat ?? mats.concrete) : mats.interiorWall}
           castShadow
           receiveShadow
         >
@@ -1065,7 +1066,8 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
   const { xW, xE, xStW, yA, yC, yD, yE, coreW, heights } = env;
   const midX = (xW + xE) * 0.5;
   const atrium = (floors.f2.atriumVoid ?? floors.f2.chimneyVoid)!;
-  const isPavilion = bim.modelId === 'tropical_pavilion';
+  const isVerdantCFrame = bim.modelId === 'verdant_cframe';
+  const extWallMat = isVerdantCFrame ? mats.concreteWarm : mats.concrete;
 
   const eGF = PLINTH_Y;
   const e1F = eGF + heights.gf;
@@ -1153,6 +1155,35 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
   const pCz = wz(yD + 1.6 + pSpec.l * 0.5);
   const pDepth = 4.0;
 
+  // V3 Verdant C-Frame: 3 Interlocking Catenary Curved Gold/Warm-LED Ribbon Arc Loops suspended in 23'-0" Biophilic Atrium!
+  const ribbonArcGeos = useMemo(() => {
+    if (!isVerdantCFrame) return [];
+    const specs = [
+      { yDrop: 9.2, spanX: 2.3, spanZ: 1.5, rotY: 0.25 },
+      { yDrop: 10.9, spanX: 2.0, spanZ: 1.8, rotY: -0.65 },
+      { yDrop: 12.2, spanX: 1.7, spanZ: 1.2, rotY: 1.15 },
+    ];
+    return specs.map((sp) => {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
+        const u = (t - 0.5) * 2; // -1..1
+        const sag = (1 - u * u) * 2.1;
+        const lx = u * sp.spanX;
+        const lz = Math.sin(u * 1.4) * sp.spanZ * 0.45;
+        const rx = lx * Math.cos(sp.rotY) - lz * Math.sin(sp.rotY);
+        const rz = lx * Math.sin(sp.rotY) + lz * Math.cos(sp.rotY);
+        pts.push(new THREE.Vector3(rx, -sp.yDrop - sag, rz));
+      }
+      const crv = new THREE.CatmullRomCurve3(pts);
+      return {
+        tube: new THREE.TubeGeometry(crv, 24, 0.085, 8, false),
+        pStart: pts[0],
+        pEnd: pts[pts.length - 1],
+      };
+    });
+  }, [isVerdantCFrame]);
+
   return (
     <group>
       {/* ===================== 1:1 BIM-LOCKED ARCHITECTURAL SHELL & INTERIORS ===================== */}
@@ -1230,6 +1261,7 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
               cutaway={cutaway}
               mats={mats}
               envBounds={envBounds}
+              exteriorMat={extWallMat}
             />
             <pointLight position={[wx(xW + 3.5), eGF + 8.5, wz(yC + 3.5)]} color="#ffcf8c" intensity={45} distance={26} decay={1.5} />
 
@@ -1281,6 +1313,7 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 cutaway={cutaway}
                 mats={mats}
                 envBounds={envBounds}
+                exteriorMat={extWallMat}
               />
 
               {/* 1F Grand 12' Living Lounge (SOLID West TV Wall — ZERO stupid balcony behind TV!) + Glass-Divided Chef's Kitchen */}
@@ -1317,9 +1350,21 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 </mesh>
 
                 {/* Architectural Structural End-Post C-C2 receiving 1F Sliding Glass Divider cleanly */}
-                <mesh position={[wx(env.xC2), wallHF1 * 0.5, wz(yC)]} material={mats.concrete} castShadow receiveShadow>
+                <mesh position={[wx(env.xC2), wallHF1 * 0.5, wz(yC)]} material={isVerdantCFrame ? mats.charcoalMetal : mats.concrete} castShadow receiveShadow>
                   <boxGeometry args={[0.83, wallHF1, 0.83]} />
                 </mesh>
+
+                {/* V3 Verdant C-Frame: Bold Matte-Black Architectural Portal Frame along Grid C separating Living & Fluted-Oak Kitchen! */}
+                {isVerdantCFrame && (
+                  <group>
+                    <mesh position={[wx((xW + xStW) * 0.5), wallHF1 - 0.55, wz(yC)]} material={mats.charcoalMetal} castShadow>
+                      <boxGeometry args={[xStW - xW - 0.5, 1.1, 0.92]} />
+                    </mesh>
+                    <mesh position={[wx(xStW - 0.45), wallHF1 * 0.5, wz(yC)]} material={mats.charcoalMetal} castShadow>
+                      <boxGeometry args={[0.72, wallHF1, 0.92]} />
+                    </mesh>
+                  </group>
+                )}
 
                 {/* 1:1 BIM-Synced FULL ARCHITECTURAL OPEN CHEF'S KITCHEN + 9' WATERFALL ISLAND + 6-SEAT DINING */}
                 {floors.f1.kitchen && (() => {
@@ -1385,8 +1430,8 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                         <cylinderGeometry args={[0.06, 0.06, 1.0, 8]} />
                       </mesh>
 
-                      {/* 9'-0" Quartz Waterfall Breakfast Island + 4 Sleek Barstools */}
-                      <mesh position={[wx(ix + iw * 0.5), 1.45, wz(iy + ih * 0.5)]} material={mats.quartz} castShadow receiveShadow>
+                      {/* 9'-0" Quartz Waterfall Breakfast Island (V3 Vertically Fluted Oak Base!) + 4 Sleek Barstools */}
+                      <mesh position={[wx(ix + iw * 0.5), 1.45, wz(iy + ih * 0.5)]} material={isVerdantCFrame ? mats.walnutSlat : mats.quartz} castShadow receiveShadow>
                         <boxGeometry args={[iw, 2.9, ih]} />
                       </mesh>
                       <mesh position={[wx(ix + iw * 0.5), 2.94, wz(iy + ih * 0.5)]} material={mats.linen}>
@@ -1442,26 +1487,42 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 })()}
               </group>
 
-              {/* Soaring 23'-6" Sculptural Multi-Globe Brass Chandelier */}
-              <group>
-                {[
-                  [0, 0, 11.2, 0.72],
-                  [2.1, -1.5, 9.4, 0.52],
-                  [-1.9, 1.7, 12.2, 0.56],
-                  [1.5, 1.4, 10.3, 0.45],
-                  [-1.7, -1.3, 11.6, 0.48],
-                ].map(([dx, dz, dropH, rG], i) => (
-                  <group key={i}>
-                    <mesh position={[wx(atrCx + dx), eRF - dropH * 0.5, wz(atrCz + dz)]} material={mats.bronzeMetal}>
-                      <cylinderGeometry args={[0.03, 0.03, dropH, 6]} />
-                    </mesh>
-                    <mesh position={[wx(atrCx + dx), eRF - dropH, wz(atrCz + dz)]} material={mats.ledWarm}>
-                      <sphereGeometry args={[rG, 14, 14]} />
-                    </mesh>
-                  </group>
-                ))}
-                <pointLight position={[wx(atrCx), e2F + 1.0, wz(atrCz)]} color="#ffdfa8" intensity={50} distance={36} decay={1.4} />
-              </group>
+              {/* Soaring Double-Height Atrium Chandelier (V3 3 Interlocking Catenary LED Ribbon Arcs vs V1/V2 Multi-Globe Brass!) */}
+              {isVerdantCFrame ? (
+                <group position={[wx(atrCx), eRF - 0.2, wz(atrCz)]}>
+                  {ribbonArcGeos.map((arc, idx) => (
+                    <group key={`v3-arc-${idx}`}>
+                      <mesh geometry={arc.tube} material={mats.ledWarm} />
+                      {[arc.pStart, arc.pEnd].map((pt, pi) => (
+                        <mesh key={pi} position={[pt.x, pt.y * 0.5, pt.z]} material={mats.charcoalMetal}>
+                          <cylinderGeometry args={[0.025, 0.025, Math.abs(pt.y), 6]} />
+                        </mesh>
+                      ))}
+                    </group>
+                  ))}
+                  <pointLight position={[0, -9.5, 0]} color="#ffe2b0" intensity={54} distance={38} decay={1.4} />
+                </group>
+              ) : (
+                <group>
+                  {[
+                    [0, 0, 11.2, 0.72],
+                    [2.1, -1.5, 9.4, 0.52],
+                    [-1.9, 1.7, 12.2, 0.56],
+                    [1.5, 1.4, 10.3, 0.45],
+                    [-1.7, -1.3, 11.6, 0.48],
+                  ].map(([dx, dz, dropH, rG], i) => (
+                    <group key={i}>
+                      <mesh position={[wx(atrCx + dx), eRF - dropH * 0.5, wz(atrCz + dz)]} material={mats.bronzeMetal}>
+                        <cylinderGeometry args={[0.03, 0.03, dropH, 6]} />
+                      </mesh>
+                      <mesh position={[wx(atrCx + dx), eRF - dropH, wz(atrCz + dz)]} material={mats.ledWarm}>
+                        <sphereGeometry args={[rG, 14, 14]} />
+                      </mesh>
+                    </group>
+                  ))}
+                  <pointLight position={[wx(atrCx), e2F + 1.0, wz(atrCz)]} color="#ffdfa8" intensity={50} distance={36} decay={1.4} />
+                </group>
+              )}
 
               {/* Exact BIM 1F Built-In Robe (BIR-2), Qibla Bed 2 (Feet SOUTH) & N/S Baths */}
               {floors.f1.robes.map((r) => (
@@ -1516,6 +1577,7 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 cutaway={cutaway}
                 mats={mats}
                 envBounds={envBounds}
+                exteriorMat={extWallMat}
               />
 
               {/* Reclaimed 2F Built-In Architectural Study Nook & Floating Teak Bookshelves beside Bath 3 */}
@@ -1606,6 +1668,7 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 cutaway={cutaway}
                 mats={mats}
                 envBounds={envBounds}
+                exteriorMat={extWallMat}
               />
               {/* 3F Frameless Glass & Bronze Stairwell Arrival Balustrade (Guards y = 21.5..33.8 drop cleanly!) */}
               <group>

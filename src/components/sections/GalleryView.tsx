@@ -121,6 +121,42 @@ const V2_RENDERS: GalleryItem[] = [
   },
 ];
 
+const V3_RENDERS: GalleryItem[] = [
+  {
+    id: 'v3-1',
+    code: 'V3-1',
+    category: 'North Street Hero',
+    title: 'The Verdant C-Frame Villa — Curved Travertine C-Frame, Fluted Box & Tree Oculus',
+    image: assetPath('/renders/v3-hero-street.jpg'),
+    preset: 'hero',
+    caption:
+      'Directly inspired by Kts Sang / S1.Design’s "The House 143" and mathematically locked to Dag 3727 Faridpur: slim GF wood-soffit entry canopy with vertical-slat bi-fold gates and open 2-car RHD carport, rounded-corner cream-travertine 1F C-frame funnel with folding wood shutters & cascading planter, 2F vertical-fluted charcoal fin box + carved grey-stone Plumeria sky-garden terrace, and 3F flying wood-soffit canopy roof with organic curved tree-oculus cutout.',
+    specs: ['Curved Travertine C-Frame', 'Fluted Charcoal Box', 'Plumeria Sky-Garden', 'Organic Tree Oculus'],
+  },
+  {
+    id: 'v3-2',
+    code: 'V3-2',
+    category: 'West Main-Road Landmark',
+    title: 'Biophilic Planter Ribbons, Fluted Charcoal & Walnut Afternoon Louvers',
+    image: assetPath('/renders/v3-west-mainroad.jpg'),
+    preset: 'west',
+    caption:
+      'Viewed from the 16\'-0" West connecting main road: outdoor waterproofed EPDM tropical planters (native Faridpur ferns & Dwarf Kamini with 50mm concealed drain risers), frameless glass sky-garden balconies, vertical-fluted charcoal & warm walnut acoustic louvers cutting 296° WNW glare by -66.8%, and the flying 75mm PUF wood-soffit canopy roof + 6.38 kW solar.',
+    specs: ['-66.8% West Heat', '5.36 TR Lowest AC', 'EPDM Outdoor Planters', '0.22 TSF Net Mat'],
+  },
+  {
+    id: 'v3-3',
+    code: 'V3-3',
+    category: 'Interior Atrium & Zen Pool',
+    title: '23\'-0" Biophilic Atrium, Brass Ribbon Loops, Black Portal & Zen Waterfall',
+    image: assetPath('/renders/v3-interior-atrium.jpg'),
+    preset: 'lounge',
+    caption:
+      'Soaring 23\'-0" cream-travertine & fluted-charcoal double-height living atrium lit by slot window SL1 and crowned by 3 interlocking catenary warm-LED brass ribbon arc loops — framing a bold matte-black architectural portal into the rounded fluted-oak island kitchen and rear South Zen stacked-stone cascade reflecting pool that drives 8.9 ACH natural monsoon cooling.',
+    specs: ['23\'-0" Open Atrium', '8.9 ACH Peak Flow', 'Black Kitchen Portal', 'South Zen Waterfall'],
+  },
+];
+
 interface GalleryViewProps {
   modelId: DesignModelId;
   onSelectModel: (m: DesignModelId) => void;
@@ -129,17 +165,24 @@ interface GalleryViewProps {
 
 export const GalleryView: React.FC<GalleryViewProps> = ({ modelId, onSelectModel, onOpenIn3D }) => {
   const [active, setActive] = useState<GalleryItem | null>(null);
-  const items = modelId === 'tropical_pavilion' ? V2_RENDERS : RENDERS;
+  const items = modelId === 'verdant_cframe' ? V3_RENDERS : modelId === 'tropical_pavilion' ? V2_RENDERS : RENDERS;
 
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-xs uppercase tracking-widest text-amber-400">
-            Hyper-Realistic Architectural Vision · {modelId === 'tropical_pavilion' ? 'V2 Tropical Pavilion' : 'V1 Monsoon Wave'}
+            Hyper-Realistic Architectural Vision ·{' '}
+            {modelId === 'verdant_cframe'
+              ? 'V3 Verdant C-Frame'
+              : modelId === 'tropical_pavilion'
+              ? 'V2 Tropical Pavilion'
+              : 'V1 Monsoon Wave'}
           </p>
           <h2 className="mt-1 font-display text-2xl font-bold text-white sm:text-3xl">
-            {modelId === 'tropical_pavilion'
+            {modelId === 'verdant_cframe'
+              ? 'V3 · The Verdant C-Frame Villa Gallery (V3-1 – V3-3)'
+              : modelId === 'tropical_pavilion'
               ? 'V2 · The Faridpur Pavilion Reference Gallery (V2-1 – V2-3)'
               : 'V1 · Monsoon Wave Reference Gallery (P1–P6)'}
           </h2>
@@ -147,7 +190,7 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ modelId, onSelectModel
             Switch models anytime to compare photorealistic vision plates side-by-side, or jump directly into the live 3D studio.
           </p>
         </div>
-        <div className="inline-flex rounded-xl border border-white/10 bg-[#11151f] p-1 font-mono text-xs">
+        <div className="inline-flex flex-wrap rounded-xl border border-white/10 bg-[#11151f] p-1 font-mono text-xs">
           <button
             onClick={() => onSelectModel('monsoon_wave')}
             className={`rounded-lg px-3 py-1.5 font-bold ${modelId === 'monsoon_wave' ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
@@ -159,6 +202,12 @@ export const GalleryView: React.FC<GalleryViewProps> = ({ modelId, onSelectModel
             className={`rounded-lg px-3 py-1.5 font-bold ${modelId === 'tropical_pavilion' ? 'bg-emerald-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}
           >
             V2 Pavilion (3)
+          </button>
+          <button
+            onClick={() => onSelectModel('verdant_cframe')}
+            className={`rounded-lg px-3 py-1.5 font-bold ${modelId === 'verdant_cframe' ? 'bg-sky-400 text-slate-950' : 'text-slate-400 hover:text-white'}`}
+          >
+            V3 C-Frame (3)
           </button>
         </div>
       </div>

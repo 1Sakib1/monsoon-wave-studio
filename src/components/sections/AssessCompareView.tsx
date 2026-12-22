@@ -73,20 +73,20 @@ export const AssessCompareView: React.FC<AssessCompareViewProps> = ({
       {/* Header */}
       <div className="rounded-2xl border border-white/10 bg-[#11151f] p-5">
         <p className="font-mono text-xs uppercase tracking-widest text-amber-400">
-          Dual-Model Architectural Comparison &amp; Decision Hub
+          Tri-Model Architectural Comparison &amp; Decision Hub
         </p>
         <h2 className="mt-1 font-display text-2xl font-bold text-white">
-          Compare V1 (Monsoon Wave) vs. V2 (Faridpur Pavilion) · Backed by Math &amp; Science
+          Compare V1 (Monsoon Wave) vs. V2 (Faridpur Pavilion) vs. V3 (Verdant C-Frame) · Backed by Math &amp; Science
         </h2>
       </div>
 
-      {/* Head-to-Head V1 vs V2 Architectural & Scientific Comparison Matrix */}
+      {/* Head-to-Head 3-Way Architectural & Scientific Comparison Matrix */}
       <div className="overflow-hidden rounded-2xl border border-emerald-500/30 bg-[#11151f] shadow-xl">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-emerald-500/5 px-5 py-3.5">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
-            <Scale className="h-4 w-4 text-emerald-400" /> Head-to-Head Model Comparison ({setback === 'pourashava' ? 'Pourashava' : 'Strict BNBC 2020'})
+            <Scale className="h-4 w-4 text-emerald-400" /> 3-Way Head-to-Head Model Comparison ({setback === 'pourashava' ? 'Pourashava' : 'Strict BNBC 2020'})
           </div>
-          <div className="flex items-center gap-2 font-mono text-xs">
+          <div className="flex flex-wrap items-center gap-2 font-mono text-xs">
             <button
               onClick={() => onSelectModel('monsoon_wave')}
               className={`rounded-lg px-3 py-1.5 font-bold transition ${
@@ -107,15 +107,26 @@ export const AssessCompareView: React.FC<AssessCompareViewProps> = ({
             >
               {modelId === 'tropical_pavilion' ? '✓ Active: V2 Pavilion' : 'Inspect V2 Pavilion'}
             </button>
+            <button
+              onClick={() => onSelectModel('verdant_cframe')}
+              className={`rounded-lg px-3 py-1.5 font-bold transition ${
+                modelId === 'verdant_cframe'
+                  ? 'bg-sky-400 text-slate-950'
+                  : 'border border-sky-400/35 bg-sky-400/10 text-sky-300 hover:bg-sky-400/20'
+              }`}
+            >
+              {modelId === 'verdant_cframe' ? '✓ Active: V3 C-Frame' : 'Inspect V3 C-Frame'}
+            </button>
           </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left font-mono text-xs">
+          <table className="w-full min-w-[920px] text-left font-mono text-xs">
             <thead className="bg-white/5 text-[10px] uppercase text-slate-400">
               <tr>
                 <th className="px-4 py-2.5">Engineering Metric</th>
-                <th className="px-4 py-2.5 text-amber-300">{MODEL_META.monsoon_wave.shortName} (Saved v7.1)</th>
-                <th className="px-4 py-2.5 text-emerald-300">{MODEL_META.tropical_pavilion.shortName} (New)</th>
+                <th className="px-4 py-2.5 text-amber-300">{MODEL_META.monsoon_wave.shortName} (Saved)</th>
+                <th className="px-4 py-2.5 text-emerald-300">{MODEL_META.tropical_pavilion.shortName}</th>
+                <th className="px-4 py-2.5 text-sky-300">{MODEL_META.verdant_cframe.shortName} (New)</th>
                 <th className="px-4 py-2.5">Engineering Basis</th>
               </tr>
             </thead>
@@ -125,6 +136,7 @@ export const AssessCompareView: React.FC<AssessCompareViewProps> = ({
                   <td className="px-4 py-3 font-bold text-white">{row.metric}</td>
                   <td className={`px-4 py-3 ${row.winner === 'v1' ? 'font-bold text-amber-300' : 'text-slate-300'}`}>{row.v1}</td>
                   <td className={`px-4 py-3 ${row.winner === 'v2' ? 'font-bold text-emerald-400' : 'text-slate-200'}`}>{row.v2}</td>
+                  <td className={`px-4 py-3 ${row.winner === 'v3' ? 'font-bold text-sky-300' : 'text-slate-200'}`}>{row.v3}</td>
                   <td className="px-4 py-3 font-sans text-[11px] text-slate-400">{row.note}</td>
                 </tr>
               ))}

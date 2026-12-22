@@ -4,7 +4,7 @@ import { buildBimModel } from '../src/lib/bimModel';
 import type { DesignModelId, SetbackId, StudioPayload } from '../src/lib/types';
 
 const data = rawData as unknown as StudioPayload;
-const models: DesignModelId[] = ['monsoon_wave', 'tropical_pavilion'];
+const models: DesignModelId[] = ['monsoon_wave', 'tropical_pavilion', 'verdant_cframe'];
 const setbacks: SetbackId[] = ['pourashava', 'bnbc'];
 
 let failed = false;
@@ -45,4 +45,4 @@ if (failed) {
   process.exit(1);
 }
 
-console.log('ALL 4 MODEL x SETBACK BIM ZERO-CLASH AUDITS PASSED!');
+console.log('ALL 6 MODEL x SETBACK BIM ZERO-CLASH AUDITS PASSED!');

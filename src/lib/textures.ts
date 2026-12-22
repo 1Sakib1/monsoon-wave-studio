@@ -69,6 +69,11 @@ export interface StudioMaterialSet {
   neighborWall: THREE.MeshStandardMaterial;
   terracottaPlaster: THREE.MeshStandardMaterial;
   breezeBlock: THREE.MeshStandardMaterial;
+  travertineStone: THREE.MeshStandardMaterial;
+  flutedStone: THREE.MeshStandardMaterial;
+  basaltMatte: THREE.MeshStandardMaterial;
+  walnutSlat: THREE.MeshStandardMaterial;
+  flutedCharcoal: THREE.MeshStandardMaterial;
   dispose: () => void;
 }
 
@@ -363,6 +368,117 @@ export function createStudioMaterials(): StudioMaterialSet {
   }
   const breezeMap = track(wrapTex(bbAlb, 4, 3, true));
 
+  // 11. HONED WARM CREAM TRAVERTINE LIMESTONE (V3 Palm Monolith Blade Walls & Cantilevered Box!)
+  const [trAlb, ctxTRA] = makeCanvas(512, 512);
+  const [trBmp, ctxTRB] = makeCanvas(512, 512);
+  ctxTRA.fillStyle = '#e5dbc9';
+  ctxTRA.fillRect(0, 0, 512, 512);
+  ctxTRB.fillStyle = '#848484';
+  ctxTRB.fillRect(0, 0, 512, 512);
+  // Subtle natural sedimentary travertine veining + large ashlar stone blocks
+  for (let y = 0; y < 512; y += 64) {
+    const tone = Math.floor((rand() - 0.5) * 10);
+    ctxTRA.fillStyle = `rgb(${230 + tone}, ${220 + tone}, ${202 + tone})`;
+    ctxTRA.fillRect(0, y, 512, 62);
+    for (let v = 0; v < 18; v++) {
+      const vy = y + rand() * 62;
+      ctxTRA.fillStyle = rand() > 0.45 ? 'rgba(176,158,134,0.16)' : 'rgba(255,250,242,0.18)';
+      ctxTRA.fillRect(0, vy, 512, 1.5 + rand() * 2.5);
+    }
+    ctxTRA.fillStyle = 'rgba(130,118,100,0.28)';
+    ctxTRA.fillRect(0, y, 512, 2);
+    ctxTRB.fillStyle = '#383838';
+    ctxTRB.fillRect(0, y, 512, 2);
+    const vOff = (Math.floor(y / 64) % 2) * 128;
+    for (let vx = vOff; vx < 512; vx += 256) {
+      ctxTRA.fillStyle = 'rgba(130,118,100,0.22)';
+      ctxTRA.fillRect(vx, y, 2, 64);
+      ctxTRB.fillStyle = '#404040';
+      ctxTRB.fillRect(vx, y, 2, 64);
+    }
+  }
+  const travertineMap = track(wrapTex(trAlb, 0.2, 0.2, true));
+  const travertineBmp = track(wrapTex(trBmp, 0.2, 0.2, false));
+
+  // 12. HORIZONTALLY FLUTED LIGHT-GREY STONE CLADDING (V3 1F Spandrel & West Fascia Ribbons!)
+  const [flAlb, ctxFLA] = makeCanvas(512, 512);
+  const [flBmp, ctxFLB] = makeCanvas(512, 512);
+  ctxFLA.fillStyle = '#c9ccd0';
+  ctxFLA.fillRect(0, 0, 512, 512);
+  ctxFLB.fillStyle = '#d4d4d4';
+  ctxFLB.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 16) {
+    ctxFLA.fillStyle = '#d8dade';
+    ctxFLA.fillRect(0, y + 3, 512, 10);
+    ctxFLA.fillStyle = '#7c8189';
+    ctxFLA.fillRect(0, y, 512, 4);
+    ctxFLB.fillStyle = '#1e1e1e';
+    ctxFLB.fillRect(0, y, 512, 4);
+  }
+  const flutedMap = track(wrapTex(flAlb, 1.5, 1.5, true));
+  const flutedBmp = track(wrapTex(flBmp, 1.5, 1.5, false));
+
+  // 13. MATTE-BASALT ARCHITECTURAL CHARCOAL STONE (V3 1F Shadow Recess & Intercom Pier!)
+  const [bsAlb, ctxBSA] = makeCanvas(512, 512);
+  const [bsBmp, ctxBSB] = makeCanvas(512, 512);
+  ctxBSA.fillStyle = '#272b32';
+  ctxBSA.fillRect(0, 0, 512, 512);
+  ctxBSB.fillStyle = '#808080';
+  ctxBSB.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 85) {
+    const tone = Math.floor((rand() - 0.5) * 10);
+    ctxBSA.fillStyle = `rgb(${40 + tone}, ${44 + tone}, ${51 + tone})`;
+    ctxBSA.fillRect(0, y + 2, 512, 83);
+    ctxBSA.fillStyle = '#14171c';
+    ctxBSA.fillRect(0, y, 512, 2);
+    ctxBSB.fillStyle = '#202020';
+    ctxBSB.fillRect(0, y, 512, 2);
+    const vOff = (Math.floor(y / 85) % 2) * 128;
+    for (let vx = vOff; vx < 512; vx += 256) {
+      ctxBSA.fillStyle = '#161a20';
+      ctxBSA.fillRect(vx, y, 2, 85);
+    }
+  }
+  const basaltMap = track(wrapTex(bsAlb, 1.8, 1.8, true));
+  const basaltBmp = track(wrapTex(bsBmp, 1.8, 1.8, false));
+
+  // 14. HORIZONTAL WARM DARK-WALNUT TIMBER SLATS (V3 Gates, Soffits & West Sun Louvers!)
+  const [wlAlb, ctxWLA] = makeCanvas(512, 512);
+  const [wlBmp, ctxWLB] = makeCanvas(512, 512);
+  ctxWLA.fillStyle = '#4e2d19';
+  ctxWLA.fillRect(0, 0, 512, 512);
+  ctxWLB.fillStyle = '#b4b4b4';
+  ctxWLB.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 26) {
+    const d = Math.floor((rand() - 0.5) * 18);
+    ctxWLA.fillStyle = `rgb(${102 + d}, ${60 + Math.floor(d * 0.6)}, ${34 + Math.floor(d * 0.4)})`;
+    ctxWLA.fillRect(0, y + 4, 512, 22);
+    ctxWLA.fillStyle = '#1d1008';
+    ctxWLA.fillRect(0, y, 512, 4);
+    ctxWLB.fillStyle = '#181818';
+    ctxWLB.fillRect(0, y, 512, 4);
+  }
+  const walnutMap = track(wrapTex(wlAlb, 1.8, 1.8, true));
+  const walnutBmp = track(wrapTex(wlBmp, 1.8, 1.8, false));
+
+  // 15. VERTICAL-FLUTED MATTE-CHARCOAL FIN CLADDING (V3 House 143 2F Left Cantilevered Box!)
+  const [fcAlb, ctxFCA] = makeCanvas(512, 512);
+  const [fcBmp, ctxFCB] = makeCanvas(512, 512);
+  ctxFCA.fillStyle = '#252930';
+  ctxFCA.fillRect(0, 0, 512, 512);
+  ctxFCB.fillStyle = '#d0d0d0';
+  ctxFCB.fillRect(0, 0, 512, 512);
+  for (let x = 0; x < 512; x += 16) {
+    ctxFCA.fillStyle = '#333842';
+    ctxFCA.fillRect(x + 4, 0, 10, 512);
+    ctxFCA.fillStyle = '#14171c';
+    ctxFCA.fillRect(x, 0, 4, 512);
+    ctxFCB.fillStyle = '#181818';
+    ctxFCB.fillRect(x, 0, 4, 512);
+  }
+  const flutedCharcoalMap = track(wrapTex(fcAlb, 2.0, 1.5, true));
+  const flutedCharcoalBmp = track(wrapTex(fcBmp, 2.0, 1.5, false));
+
   const set: StudioMaterialSet = {
     concrete: new THREE.MeshStandardMaterial({
       map: concMap,
@@ -531,6 +647,46 @@ export function createStudioMaterials(): StudioMaterialSet {
     neighborWall: new THREE.MeshStandardMaterial({ map: concBoxMap, color: 0xb4ab9e, roughness: 0.92 }),
     terracottaPlaster: new THREE.MeshStandardMaterial({ color: 0xb06242, roughness: 0.86, metalness: 0.02 }),
     breezeBlock: new THREE.MeshStandardMaterial({ map: breezeMap, roughness: 0.84, metalness: 0.05 }),
+    travertineStone: new THREE.MeshStandardMaterial({
+      map: travertineMap,
+      bumpMap: travertineBmp,
+      bumpScale: 0.05,
+      roughness: 0.72,
+      metalness: 0.02,
+      color: 0xeee6d8,
+    }),
+    flutedStone: new THREE.MeshStandardMaterial({
+      map: flutedMap,
+      bumpMap: flutedBmp,
+      bumpScale: 0.14,
+      roughness: 0.78,
+      metalness: 0.03,
+      color: 0xd4d7db,
+    }),
+    basaltMatte: new THREE.MeshStandardMaterial({
+      map: basaltMap,
+      bumpMap: basaltBmp,
+      bumpScale: 0.06,
+      roughness: 0.84,
+      metalness: 0.06,
+      color: 0x353942,
+    }),
+    walnutSlat: new THREE.MeshStandardMaterial({
+      map: walnutMap,
+      bumpMap: walnutBmp,
+      bumpScale: 0.08,
+      roughness: 0.46,
+      metalness: 0.08,
+      color: 0x9b633c,
+    }),
+    flutedCharcoal: new THREE.MeshStandardMaterial({
+      map: flutedCharcoalMap,
+      bumpMap: flutedCharcoalBmp,
+      bumpScale: 0.16,
+      roughness: 0.62,
+      metalness: 0.24,
+      color: 0x303640,
+    }),
     dispose: () => {
       createdTex.forEach((t) => t.dispose());
     },

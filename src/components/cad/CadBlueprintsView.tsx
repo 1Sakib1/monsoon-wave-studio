@@ -65,9 +65,10 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
   const bim = useMemo(() => buildBimModel(state, modelId), [state, modelId]);
   const { env, parking, gfStair, upperStair } = bim;
   const isV2 = modelId === 'tropical_pavilion';
+  const isV3 = modelId === 'verdant_cframe';
   const meta = MODEL_META[modelId];
   const mep = state.geometry.mep;
-  const dblH = state.geometry.envelope.double_height_lounge_ft ?? (isV2 ? 35.0 : 23.5);
+  const dblH = state.geometry.envelope.double_height_lounge_ft ?? (isV3 ? 23.0 : isV2 ? 22.5 : 23.5);
 
   // High-precision architectural drawing coordinate grid (ARCH-D proportions: 760 x 1060)
   const S = 13.6;
@@ -652,7 +653,9 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                   <line x1={px(parking.archX0)} y1={py(parking.archFrontY)} x2={px(parking.archX1)} y2={py(parking.archFrontY)} stroke={pal.wallCut} strokeWidth="1.6" strokeDasharray="6 3" />
                   <line x1={px(parking.archX1)} y1={py(parking.archFrontY + parking.archPortalDepth)} x2={px(parking.archX1)} y2={py(env.yC)} stroke={pal.gridLine} strokeWidth="1.1" strokeDasharray="5 3" />
                   <text x={px((parking.archX0 + parking.archX1) * 0.5)} y={py(parking.archFrontY - 0.5)} textAnchor="middle" fill={pal.doorInk} fontSize="6.4" fontWeight="800" fontFamily="JetBrains Mono">
-                    {isV2
+                    {isV3
+                      ? "SLIM BRONZE-WOOD CANOPY (2'-8\" PIERS · 38\" EAST DRIVER + 65\" WEST OPEN!)"
+                      : isV2
                       ? "OPEN-SIDE FLAT CANOPY (2'-6\" PIERS · 38\" EAST DRIVER + 65\" WEST OPEN!)"
                       : "OPEN-SIDE ARCH PORTAL (3'-1\" DEEP · 38\" EAST DRIVER + 65\" WEST OPEN!)"}
                   </text>
@@ -665,9 +668,9 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                   </text>
                 </g>
               )}
-              {!isV2 && sheet === 'f1' && <line x1={px(parking.archX0)} y1={py(parking.archFrontY)} x2={px(parking.archX1)} y2={py(parking.archFrontY)} stroke="#c2410c" strokeWidth="3.8" strokeDasharray="6 2" />}
-              {!isV2 && sheet === 'f2' && <line x1={px((env.xW + env.xE) * 0.35)} y1={py(parking.archFrontY)} x2={px((env.xW + env.xE) * 0.58)} y2={py(parking.archFrontY)} stroke="#c2410c" strokeWidth="3.8" strokeDasharray="6 2" />}
-              {!isV2 && sheet === 'roof' && <line x1={px(env.xW - 0.4)} y1={py(parking.archFrontY)} x2={px((env.xW + env.xE) * 0.5)} y2={py(parking.archFrontY)} stroke="#c2410c" strokeWidth="3.8" strokeDasharray="6 2" />}
+              {!isV2 && !isV3 && sheet === 'f1' && <line x1={px(parking.archX0)} y1={py(parking.archFrontY)} x2={px(parking.archX1)} y2={py(parking.archFrontY)} stroke="#c2410c" strokeWidth="3.8" strokeDasharray="6 2" />}
+              {!isV2 && !isV3 && sheet === 'f2' && <line x1={px((env.xW + env.xE) * 0.35)} y1={py(parking.archFrontY)} x2={px((env.xW + env.xE) * 0.58)} y2={py(parking.archFrontY)} stroke="#c2410c" strokeWidth="3.8" strokeDasharray="6 2" />}
+              {!isV2 && !isV3 && sheet === 'roof' && <line x1={px(env.xW - 0.4)} y1={py(parking.archFrontY)} x2={px((env.xW + env.xE) * 0.5)} y2={py(parking.archFrontY)} stroke="#c2410c" strokeWidth="3.8" strokeDasharray="6 2" />}
 
               {/* 7. CUT EXTERIOR (10" HATCHED) & INTERIOR (5") WALLS + ACOUSTIC SLIDING GLASS DIVIDERS FROM BIM SSOT */}
               {activeFloor.walls.map(renderWall)}
@@ -1098,7 +1101,109 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 <text x="632" y="58" textAnchor="middle" fill={pal.ink} fontSize="24" fontWeight="800" fontFamily="JetBrains Mono">{activeFloor.sheetCode}</text>
                 <line x1="560" y1="74" x2="704" y2="74" stroke={pal.ink} strokeWidth="0.9" />
                 <text x="632" y="90" textAnchor="middle" fill={pal.inkMid} fontSize="6.8" fontWeight="700" fontFamily="JetBrains Mono">UNITS: {unit.toUpperCase()}</text>
-                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 8.0 · BNBC 2020</text>
+                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 9.0 · BNBC 2020</text>
+              </g>
+            </svg>
+          ) : sheet === 'elevation' && isV3 ? (
+            /* SHEET A-105 (V3): VERDANT C-FRAME VILLA NORTH FRONT ELEVATION (KTS SANG / S1.DESIGN HOUSE 143 INSPIRED!) */
+            <svg ref={svgRef} viewBox="0 0 740 650" className="mx-auto w-full max-w-[740px]">
+              <defs>
+                <pattern id="flutedCharcoalHatch" width="6" height="8" patternUnits="userSpaceOnUse">
+                  <rect width="6" height="8" fill="#1e293b" fillOpacity="0.92" />
+                  <line x1="2" y1="0" x2="2" y2="8" stroke="#475569" strokeWidth="1.4" />
+                </pattern>
+              </defs>
+              <rect width="740" height="650" fill={pal.paper} />
+              <rect x="14" y="14" width="712" height="622" fill="none" stroke={pal.ink} strokeWidth="2.2" />
+              <rect x="20" y="20" width="700" height="610" fill="none" stroke={pal.ink} strokeWidth="0.8" />
+              {[
+                { y: 540, lbl: `±${fmtLen(0, unit)} LANE`, ty: 536 },
+                { y: 516, lbl: `+${fmtLen(3.0, unit)} PLINTH`, ty: 519 },
+                { y: 430, lbl: `+${fmtLen(13.75, unit)} 1F (${fmtLen(env.heights.gf, unit)})`, ty: 433 },
+                { y: 336, lbl: `+${fmtLen(25.5, unit)} 2F (${fmtLen(env.heights.f1, unit)})`, ty: 339 },
+                { y: 246, lbl: `+${fmtLen(36.75, unit)} 3F (${fmtLen(env.heights.f2, unit)})`, ty: 249 },
+                { y: 154, lbl: `+${fmtLen(47.5, unit)} CANOPY (${fmtLen(env.heights.roof, unit)})`, ty: 157 },
+              ].map((d) => (
+                <g key={d.lbl}>
+                  <line x1="78" y1={d.y} x2="565" y2={d.y} stroke={pal.gridLine} strokeWidth="0.75" strokeDasharray="6 3" />
+                  <text x="572" y={d.ty} fill={pal.ink} fontSize="8" fontWeight="700" fontFamily="JetBrains Mono">{d.lbl}</text>
+                </g>
+              ))}
+              <line x1="56" y1="540" x2="670" y2="540" stroke={pal.ink} strokeWidth="2.4" />
+              <text x="160" y="48" textAnchor="middle" fill={pal.inkMute} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">◀ EAST EDGE (NEIGHBOR LAND)</text>
+              <text x="488" y="48" textAnchor="middle" fill={pal.ink} fontSize="8.5" fontWeight="800" fontFamily="JetBrains Mono">WEST EDGE (MAIN ROAD SIDE) ▶</text>
+
+              {/* FLYING THIN-EDGE WOOD-SOFFIT 75mm PUF CANOPY ROOF w/ ORGANIC CURVED TREE OCULUS + SOLAR BEHIND */}
+              <polygon points="210,104 388,104 396,118 202,118" fill="#0f2c59" fillOpacity="0.88" stroke={pal.ink} strokeWidth="1.2" />
+              <text x="340" y="88" textAnchor="middle" fill={pal.winInk} fontSize="7.3" fontWeight="800" fontFamily="JetBrains Mono">
+                FLYING 75mm PUF WOOD-SOFFIT CANOPY (-40T · -৳10.8L) w/ ORGANIC TREE OCULUS + 6.38 kW SOLAR
+              </text>
+              <polygon points="126,144 552,126 552,138 126,154" fill="#1e293b" stroke={pal.ink} strokeWidth="1.6" />
+              <polygon points="132,154 544,138 544,148 132,162" fill="#92400e" fillOpacity="0.82" stroke={pal.ink} strokeWidth="1" />
+              {/* Organic Cloud Tree-Oculus Cutout + Sculptural 3F Rooftop Tree Crown on Right (West)! */}
+              <ellipse cx="458" cy="144" rx="44" ry="11" fill={pal.paper} stroke={pal.ink} strokeWidth="1.5" />
+              <circle cx="452" cy="154" r="22" fill="#15803d" fillOpacity="0.28" stroke="#15803d" strokeWidth="1.3" strokeDasharray="3 2" />
+              <circle cx="478" cy="146" r="18" fill="#15803d" fillOpacity="0.28" stroke="#15803d" strokeWidth="1.3" strokeDasharray="3 2" />
+              <line x1="460" y1="168" x2="460" y2="218" stroke="#78350f" strokeWidth="3.2" />
+
+              {/* 3F FULL-WIDTH CASCADING GREEN PLANTER TERRACE + FRAMELESS GLASS RAIL + SLIM BLACK-MULLION PENTHOUSE */}
+              <rect x="150" y="160" width="232" height="62" fill={pal.poolBg} fillOpacity="0.48" stroke={pal.ink} strokeWidth="1.4" />
+              {[186, 222, 258, 294, 330, 362].map((mx) => (
+                <line key={`m3-${mx}`} x1={mx} y1="160" x2={mx} y2="222" stroke="#1e293b" strokeWidth="1.2" />
+              ))}
+              <rect x="142" y="204" width="398" height="26" fill={pal.poolBg} fillOpacity="0.35" stroke={pal.winInk} strokeWidth="1.3" />
+              <rect x="142" y="230" width="398" height="16" fill="#cbd5e1" stroke={pal.ink} strokeWidth="1.6" />
+              {/* Cascading Greenery Band across 3F */}
+              <path d="M 148,232 Q 190,220 232,232 Q 280,222 330,232 Q 390,218 450,232 Q 495,220 534,232" fill="#15803d" fillOpacity="0.32" stroke="#15803d" strokeWidth="1.5" />
+
+              {/* 2F LEFT: VERTICAL-FLUTED MATTE-CHARCOAL FIN BOX w/ SINGLE TALL SLOT WINDOW (SL1) */}
+              <rect x="142" y="246" width="144" height="98" fill="url(#flutedCharcoalHatch)" stroke={pal.ink} strokeWidth="2" />
+              <rect x="166" y="264" width="26" height="64" fill={pal.poolBg} fillOpacity="0.72" stroke="#e2e8f0" strokeWidth="1.6" />
+              <text x="179" y="338" textAnchor="middle" fill="#f8fafc" fontSize="6" fontWeight="800" fontFamily="JetBrains Mono">SL1</text>
+
+              {/* 2F RIGHT: DEEPLY CARVED GREY-STONE PLUMERIA SKY-GARDEN TERRACE w/ SPLAYED INNER WALL */}
+              <rect x="286" y="246" width="254" height="90" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.8" />
+              <polygon points="286,246 318,260 318,336 286,336" fill="#cbd5e1" stroke={pal.ink} strokeWidth="1.3" />
+              <rect x="318" y="256" width="208" height="74" fill={pal.poolBg} fillOpacity="0.35" stroke={pal.ink} strokeWidth="1.2" />
+              {/* Living 2F Frangipani / Plumeria Tree Silhouette */}
+              <line x1="454" y1="330" x2="454" y2="288" stroke="#78350f" strokeWidth="3.2" />
+              <circle cx="442" cy="278" r="20" fill="#15803d" fillOpacity="0.32" stroke="#15803d" strokeWidth="1.4" />
+              <circle cx="470" cy="276" r="18" fill="#15803d" fillOpacity="0.32" stroke="#15803d" strokeWidth="1.4" />
+              <rect x="292" y="308" width="240" height="24" fill={pal.poolBg} fillOpacity="0.38" stroke={pal.winInk} strokeWidth="1.2" />
+
+              {/* 1F LEFT RECESSED CONCRETE REVEAL + RIGHT ICONIC ROUNDED-CORNER CREAM-TRAVERTINE C-FRAME FUNNEL BOX! */}
+              <rect x="148" y="344" width="54" height="84" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.4" />
+              <rect x="164" y="356" width="22" height="60" fill={pal.poolBg} fillOpacity="0.65" stroke={pal.ink} strokeWidth="1.2" />
+              {/* Rounded-Corner Cream-Travertine C-Frame Outer Box */}
+              <rect x="196" y="336" width="344" height="92" rx="18" fill="#efe8da" stroke={pal.ink} strokeWidth="2.2" />
+              {/* Splayed Inner Funnel Wall + Folding Wood-Louver Jamb Shutters + Black-Framed Sliders */}
+              <polygon points="222,352 252,360 252,406 222,414" fill="#d6cbb8" stroke={pal.ink} strokeWidth="1.2" />
+              <rect x="252" y="354" width="24" height="54" fill="#92400e" fillOpacity="0.72" stroke={pal.ink} strokeWidth="1.1" />
+              <rect x="276" y="354" width="194" height="54" fill={pal.poolBg} fillOpacity="0.58" stroke={pal.ink} strokeWidth="1.4" />
+              <rect x="470" y="354" width="24" height="54" fill="#92400e" fillOpacity="0.72" stroke={pal.ink} strokeWidth="1.1" />
+              {/* Overflowing 1F C-Frame Tropical Green Planter Trough */}
+              <path d="M 218,412 Q 274,398 330,412 Q 390,396 450,412 Q 492,400 524,412" fill="#15803d" fillOpacity="0.35" stroke="#15803d" strokeWidth="1.5" />
+
+              {/* GF SLIM BRONZE-CHARCOAL WOOD-SOFFIT CANOPY + VERTICAL-SLAT BI-FOLD GATES + BOTH RHD VEHICLES */}
+              <rect x="134" y="428" width="414" height="8" fill="#1e293b" stroke={pal.ink} strokeWidth="1.5" />
+              <rect x="140" y="436" width="402" height="5" fill="#92400e" fillOpacity="0.82" />
+              <rect x="148" y="441" width="14" height="99" fill="#cbd5e1" stroke={pal.ink} strokeWidth="1.4" />
+              <rect x="424" y="441" width="14" height="99" fill="#cbd5e1" stroke={pal.ink} strokeWidth="1.4" />
+              <rect x="180" y="476" width="84" height="38" rx="8" fill={pal.poolBg} stroke={pal.winInk} strokeWidth="1.5" />
+              <text x="222" y="499" textAnchor="middle" fill={pal.ink} fontSize="7.2" fontWeight="800" fontFamily="JetBrains Mono">SEDAN (RHD)</text>
+              <rect x="292" y="468" width="88" height="46" rx="9" fill={pal.roadFill} stroke={pal.inkMid} strokeWidth="1.5" />
+              <text x="336" y="495" textAnchor="middle" fill={pal.ink} fontSize="7.2" fontWeight="800" fontFamily="JetBrains Mono">COROLLA CROSS</text>
+              {/* Vertical Timber-Slat Bi-Fold Pedestrian Gate */}
+              <rect x="444" y="450" width="84" height="90" fill="#7c4724" fillOpacity="0.22" stroke="#7c4724" strokeWidth="1.4" />
+              {Array.from({ length: 8 }).map((_, gi) => (
+                <line key={`vg-${gi}`} x1={454 + gi * 10} y1="450" x2={454 + gi * 10} y2="540" stroke="#7c4724" strokeWidth="2.2" />
+              ))}
+              <text x="486" y="498" textAnchor="middle" fill={pal.ink} fontSize="6.4" fontWeight="800" fontFamily="JetBrains Mono">VERT-SLAT GATE</text>
+
+              <g transform="translate(36, 566)">
+                <rect x="0" y="0" width="668" height="52" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.3" />
+                <text x="16" y="21" fill={pal.ink} fontSize="9.1" fontWeight="800" fontFamily="JetBrains Mono">SHEET A-105 · V3 VERDANT C-FRAME VILLA NORTH ELEVATION (HOUSE 143 BIOPHILIC INSPIRED)</text>
+                <text x="16" y="39" fill={pal.inkMute} fontSize="7.3" fontFamily="JetBrains Mono">CURVED TRAVERTINE C-FRAME · FLUTED CHARCOAL FIN BOX · PLUMERIA TERRACE · ORGANIC OCULUS WOOD CANOPY</text>
               </g>
             </svg>
           ) : sheet === 'elevation' && isV2 ? (
@@ -1324,17 +1429,28 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               <text x="385" y="359" textAnchor="middle" fill={pal.inkMid} fontSize="6.8" fontWeight="800" fontFamily="JetBrains Mono">+3&apos;-0&quot; FLOOD PLINTH · WATERPROOFED ANTI-FLOTATION SEPTIC (NW) &amp; POTABLE UGR (EAST)</text>
 
               <rect x="326" y="139" width="66" height="141" fill={pal.poolBg} fillOpacity="0.65" stroke={pal.winInk} strokeDasharray="5 3" strokeWidth="1.8" />
-              <text x="359" y="210" textAnchor="middle" fill={pal.winInk} fontSize="7.8" fontWeight="800" fontFamily="JetBrains Mono" transform="rotate(-90 359 210)">{isV2 ? "22'-6\" OPEN CEILING" : `${dblH}' OPEN LOUNGE`}</text>
+              <text x="359" y="210" textAnchor="middle" fill={pal.winInk} fontSize="7.6" fontWeight="800" fontFamily="JetBrains Mono" transform="rotate(-90 359 210)">{isV3 ? "23'-0\" BIOPHILIC ATRIUM" : isV2 ? "22'-6\" OPEN CEILING" : `${dblH}' OPEN LOUNGE`}</text>
               <rect x="466" y="97" width="146" height="42" fill={pal.poolBg} stroke={pal.winInk} strokeWidth="2" />
               <text x="539" y="122" textAnchor="middle" fill={pal.winInk} fontSize="8.8" fontWeight="800" fontFamily="JetBrains Mono">POOL ({state.physics.structural.pool_deflection_ratio})</text>
-              {/* Lightweight 75mm PUF Insulated Standing-Seam Steel Shade Roof (NO HEAVY RCC SLAB!) */}
-              {isV2 ? (
+              {isV3 && (
+                <g>
+                  <rect x="620" y="328" width="44" height="18" fill={pal.poolBg} stroke={pal.winInk} strokeWidth="1.5" />
+                  <text x="642" y="322" textAnchor="middle" fill={pal.winInk} fontSize="6.0" fontWeight="800" fontFamily="JetBrains Mono">ZEN POOL</text>
+                </g>
+              )}
+              {/* Lightweight 75mm PUF Insulated Shade Roof (V1 Shed / V2 Wide-Eave Hip / V3 Flying Oculus Wood Canopy!) */}
+              {isV3 ? (
+                <g>
+                  <polygon points="126,52 468,68 468,75 126,60" fill="#1e293b" stroke={pal.ink} strokeWidth="1.6" />
+                  <ellipse cx="182" cy="59" rx="16" ry="5" fill={pal.paper} stroke="#15803d" strokeWidth="1.2" />
+                </g>
+              ) : isV2 ? (
                 <polygon points="124,72 220,44 388,44 478,72" fill="#1e293b" stroke={pal.ink} strokeWidth="1.6" />
               ) : (
                 <polygon points="134,54 468,68 468,74 134,61" fill="#1e293b" stroke={pal.ink} strokeWidth="1.5" />
               )}
-              <line x1="134" y1={isV2 ? 73 : 62} x2="468" y2={isV2 ? 73 : 75} stroke="#b45309" strokeWidth="2.5" />
-              <line x1="180" y1={isV2 ? 42 : 44} x2="372" y2={isV2 ? 42 : 54} stroke={pal.doorInk} strokeWidth="4" strokeLinecap="round" />
+              <line x1="134" y1={isV3 ? 73 : isV2 ? 73 : 62} x2="468" y2={isV3 ? 73 : isV2 ? 73 : 75} stroke="#b45309" strokeWidth="2.5" />
+              <line x1="180" y1={isV3 ? 48 : isV2 ? 42 : 44} x2="372" y2={isV3 ? 48 : isV2 ? 42 : 54} stroke={pal.doorInk} strokeWidth="4" strokeLinecap="round" />
               <text x="306" y="34" textAnchor="middle" fill={pal.doorInk} fontSize="7.6" fontWeight="800" fontFamily="JetBrains Mono">
                 {meta.roofLabel.toUpperCase()} (-{meta.roofWeightSavedTons}T · -৳{meta.roofCostSavedLakh}L) · 6.38 kW SOLAR
               </text>

@@ -43,6 +43,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
   const { research_atlas: atlas } = data;
   const meta = MODEL_META[modelId];
   const isV2 = modelId === 'tropical_pavilion';
+  const isV3 = modelId === 'verdant_cframe';
   const maxRain = Math.max(...atlas.monthly_bioclimate.map((m) => m.rain_mm), 1);
   const maxPv = Math.max(...solar.monthly_pv_kwh, 1);
 
@@ -409,7 +410,12 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             <div className="font-mono text-xs font-bold text-amber-400">PHASE 1 · SOIL-PROOF MOVE-IN CORE</div>
             <div className="mt-1 font-display text-2xl font-bold text-white">৳{p1Cost} Lakhs</div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              {usePiling ? '95\' deep end-bearing RCC piles (post confirmatory bore)' : '491 × 8"Ø × 30\' sand compaction piles + 16" compensated RCC mat @ 5\'-6"'}, +3&apos; flood plinth, Septic/Soak/UGR, 11-column frame for GF+1F, curved carport arch, GF Laundry/Bed 1/Bath 1 &amp; 1F Grand 12&apos; Great Room + Open Chef&apos;s Kitchen + Bed 2 + Bath 2.
+              {usePiling ? '95\' deep end-bearing RCC piles (post confirmatory bore)' : '491 × 8"Ø × 30\' sand compaction piles + 16" compensated RCC mat @ 5\'-6"'}, +3&apos; flood plinth, Septic/Soak/UGR, 11-column frame for GF+1F,{' '}
+              {isV3
+                ? 'slim bronze-wood entry canopy + vertical-slat bi-fold gates, South Zen reflecting cascade veranda, GF Bed 1/Laundry & 1F rounded-corner cream-travertine C-frame funnel w/ folding wood shutters, EPDM outdoor planter & Black-Portal Fluted-Oak Kitchen + Bed 2.'
+                : isV2
+                ? 'flat cantilevered charcoal carport canopy, GF Laundry/Bed 1/Bath 1 & 1F 22\'-6" Open-Ceiling Lounge + Glass-Divided Kitchen + Bed 2 + Bath 2.'
+                : 'curved carport arch, GF Laundry/Bed 1/Bath 1 & 1F Grand 12\' Great Room + Open Chef\'s Kitchen + Bed 2 + Bath 2.'}
             </p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">
@@ -420,13 +426,17 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             </p>
           </div>
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
-            <div className="font-mono text-xs font-bold text-emerald-400">PHASE 3 · {isV2 ? 'PENTHOUSE, PLUNGE POOL & HIP ROOF' : 'SKY PENTHOUSE & PUF SHADE ROOF'}</div>
+            <div className="font-mono text-xs font-bold text-emerald-400">
+              PHASE 3 · {isV3 ? 'PENTHOUSE, PLUNGE POOL & OCULUS CANOPY ROOF' : isV2 ? 'PENTHOUSE, PLUNGE POOL & HIP ROOF' : 'SKY PENTHOUSE & PUF SHADE ROOF'}
+            </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="font-display text-2xl font-bold text-white">৳{p3Cost} Lakhs</span>
               <span className="font-mono text-[11px] font-bold text-emerald-400">(-৳{meta.roofCostSavedLakh}L vs RCC!)</span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              {isV2
+              {isV3
+                ? `Third-floor 238 sf Bed 6 penthouse suite, Spa Bath 5, Sky Pool Lounge, 13'-0"×7'-6" smart plunge pool (10.4T, L/862), flying thin-edge 75mm PUF wood-soffit shade canopy (-40T, U=0.24) with organic curved tree-oculus cutout, EPDM waterproofed outdoor planters w/ 50mm drain risers, concealed rear 4,500L polymer OHT & 6.38 kW 20°S solar.`
+                : isV2
                 ? `Third-floor 243 sf Bed 6 penthouse suite, Spa Bath 5, Sky Pool Lounge, smart 12'-6"×7'-6" acrylic plunge pool (-3.1T), wide-eave (3'-6") 75mm PUF 10° hip shade roof (-42T, U=0.25), concealed 4,500L polymer OHT & flush 6.38 kW 20°S solar.`
                 : `Third-floor 224 sf Bed 6 penthouse suite, 118 sf Spa Bath 5, 278 sf Sky Pool Lounge, 14'-6"×8'-0" acrylic glass-edge rooftop pool, lightweight 75mm PUF insulated standing-seam steel shade roof w/ teak soffit (-38T dead load, U=0.28), concealed 4,500L polymer OHT & seam-clamped 6.38 kW 20°S solar.`}
             </p>

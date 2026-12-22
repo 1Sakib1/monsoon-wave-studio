@@ -62,7 +62,11 @@ export const StudioApp: React.FC = () => {
     tabParam && validTabs.includes(tabParam) ? tabParam : 'overview'
   );
   const [modelId, setModelId] = useState<DesignModelId>(
-    modelParam === 'tropical_pavilion' ? 'tropical_pavilion' : 'monsoon_wave'
+    modelParam === 'tropical_pavilion'
+      ? 'tropical_pavilion'
+      : modelParam === 'verdant_cframe'
+      ? 'verdant_cframe'
+      : 'monsoon_wave'
   );
   const [preset, setPreset] = useState<CameraPreset>(camParam);
   const [setback, setSetback] = useState<SetbackId>('pourashava');
@@ -122,9 +126,9 @@ export const StudioApp: React.FC = () => {
             </div>
           </button>
 
-          {/* Prominent Dual-Model Architectural Version Switcher (V1 Saved vs V2 Max-Space Pavilion) */}
-          <div className="inline-flex items-center rounded-xl border border-amber-500/35 bg-[#11151f] p-1 font-mono text-[11px] shadow-md shadow-amber-500/10">
-            {(['monsoon_wave', 'tropical_pavilion'] as DesignModelId[]).map((id) => {
+          {/* Prominent Tri-Model Architectural Version Switcher (V1 Saved vs V2 Max-Space Pavilion vs V3 Verdant C-Frame) */}
+          <div className="inline-flex flex-wrap items-center rounded-xl border border-amber-500/35 bg-[#11151f] p-1 font-mono text-[11px] shadow-md shadow-amber-500/10">
+            {(['monsoon_wave', 'tropical_pavilion', 'verdant_cframe'] as DesignModelId[]).map((id) => {
               const active = modelId === id;
               return (
                 <button
@@ -134,6 +138,8 @@ export const StudioApp: React.FC = () => {
                     active
                       ? id === 'tropical_pavilion'
                         ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                        : id === 'verdant_cframe'
+                        ? 'bg-sky-400 text-slate-950 shadow-sm'
                         : 'bg-amber-500 text-slate-950 shadow-sm'
                       : 'text-slate-300 hover:bg-white/5 hover:text-white'
                   }`}
@@ -271,9 +277,9 @@ export const StudioApp: React.FC = () => {
       <footer className="mt-12 border-t border-white/10 bg-[#07090e] py-6">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6">
           <span className="font-mono">
-            {activeMeta.name} ({activeMeta.badge}) · Guhalakshmipur (Dag 3727), Faridpur · Dual-Model Studio v8.0
+            {activeMeta.name} ({activeMeta.badge}) · Guhalakshmipur (Dag 3727), Faridpur · Tri-Model Studio v9.0
           </span>
-          <span>Official Dag 3727 Soil Report (File 47) integrated — V1 (Monsoon Wave v7.1) &amp; V2 (Faridpur Pavilion) live side-by-side.</span>
+          <span>Official Dag 3727 Soil Report (File 47) integrated — V1 (Monsoon Wave), V2 (Faridpur Pavilion) &amp; V3 (Verdant C-Frame) live side-by-side.</span>
         </div>
       </footer>
     </div>
