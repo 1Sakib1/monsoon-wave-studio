@@ -1,6 +1,6 @@
-# Faridpur Dual-Model Architectural Studio (`v8.1`)
+# Faridpur Dual-Model Architectural Studio (`v8.2`)
 
-**V1 · The Monsoon Wave Residence (Saved `v7.1`)** & **V2 · The Faridpur Pavilion (`v8.1` Max-Space Eco-Luxury)** — built with **Next.js 15 (App Router)**, **React 19**, **React Three Fiber v9 + Drei v10**, and **Tailwind CSS** for a **3.01-decimal (`24'-4" × 52'-0"/55'-8"`) North-facing plot** at **B.S. Dag 3727, Guhalakshmipur, Faridpur Sadar, Bangladesh (`23.618° N, 89.842° E`)**.
+**V1 · The Monsoon Wave Residence (Saved `v7.1`)** & **V2 · The Faridpur Pavilion (`v8.2` Max-Space Eco-Luxury)** — built with **Next.js 15 (App Router)**, **React 19**, **React Three Fiber v9 + Drei v10**, and **Tailwind CSS** for a **3.01-decimal (`24'-4" × 52'-0"/55'-8"`) North-facing plot** at **B.S. Dag 3727, Guhalakshmipur, Faridpur Sadar, Bangladesh (`23.618° N, 89.842° E`)**.
 
 [![CI, BIM Zero-Clash Audit & GitHub Pages](https://github.com/1Sakib1/monsoon-wave-studio/actions/workflows/ci-and-pages.yml/badge.svg)](https://github.com/1Sakib1/monsoon-wave-studio/actions/workflows/ci-and-pages.yml)
 
@@ -24,15 +24,15 @@
 
 ## V1 vs. V2 Engineering Comparison (Pourashava · Official Dag 3727 Soil Report)
 
-| Engineering Metric | V1 · Monsoon Wave (Saved `v7.1`) | V2 · The Faridpur Pavilion (`v8.1`) | Engineering Basis |
+| Engineering Metric | V1 · Monsoon Wave (Saved `v7.1`) | V2 · The Faridpur Pavilion (`v8.2`) | Engineering Basis |
 | :--- | :--- | :--- | :--- |
-| **Usable Enclosed Area** | `2,872 sf` | **`3,168 sf` (`+296 sf`)** | Compact 35' front solar chimney reclaims `+64 sf` on 2F for King Bed 3 + Family Den |
-| **6 Bedrooms + Bonus Space** | `149–224 sf` (6 Beds) | **`182–243 sf` (All 6 King Beds + 2F Den + Study)** | `v8.1` shifted 35' chimney to left (East) corner → Bed 3 expanded to `13'-0" × 14'-2"` (`185 sf` King) |
+| **Usable Enclosed Area** | `2,872 sf` | **`3,193 sf` (`+321 sf`)** | Exact floor sum (`620 + 983 + 923 + 667 = 3,193 sf`) w/ `60 sf` open-ceiling cutout |
+| **6 Bedrooms + Bonus Space** | `149–224 sf` (6 Beds) | **`182–243 sf` (All 6 Full-Width `14'-7"` King Suites)** | `v8.2` aligned Bed 3 dead-straight on Grid-2 (`207 sf` King) & removed 2F Family Den |
 | **Phase 1 Move-In (w/ 30' Sand Piles)** | `৳73.9 Lakhs` | **`৳59.7 Lakhs` (`-৳14.2L`)** | 100% orthogonal RCC eliminates curved carport arch shuttering & curved jali |
 | **Total Turnkey BOQ (w/ Sand Piles + PUF Roof)** | `৳129.4 Lakhs` | **`৳105.8 Lakhs` (`-৳23.6L`)** | Orthogonal frame, terracotta smooth plaster, rectangular glass balconies & smart plunge pool |
 | **West Afternoon Heat Cut (`296° WNW`)** | `-61.1%` | **`-67.4%`** | `3'-6"` wide roof eaves, horizontal charcoal slab eyebrows & vertical Burma-teak louvers |
 | **Peak AC Load & Monthly Bill** | `6.23 TR` (`৳3,385/mo`) | **`5.48 TR` (`৳2,940/mo`)** | Tighter thermal envelope + `75 mm` PUF insulated `10°` hip shade roof |
-| **Monsoon Natural Airflow (`SSE 170°`)** | `7.4 ACH` (`23.5'` atrium) | **`8.6 ACH` (`35'` solar chimney)** | Tall vertical left-corner glazed shaft drives stronger stack draft in 85% RH monsoon |
+| **Monsoon Natural Airflow (`SSE 170°`)** | `7.4 ACH` (`23.5'` atrium) | **`8.6 ACH` (`22'-6"` Open Lounge)** | Full-bay `60 sf` (`6'-6" × 9'-3"`) double-height open ceiling + `4'-1"` glass sky-bridge |
 | **Dag 3727 Soft-Clay Net Mat Stress** | `0.23 TSF` (vs `1.10 TSF`) | **`0.21 TSF` (vs `1.10 TSF` · 5.2× SF)** | `-42T` wide-eave PUF hip shade roof + `-3.1T` plunge pool (`L/898`) lighten soft-clay load |
 | **Automated BIM Clash Audit** | **0 Clashes (`PASS`)** | **0 Clashes (`PASS`)** | Verified across Pourashava & Strict BNBC 2020 in CI (`npm run verify:bim`) |
 

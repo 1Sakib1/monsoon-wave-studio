@@ -621,10 +621,9 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 );
               })}
 
-              {/* 2F Open-Ceiling Void Cross-Hatch (V1 23'-6" Atrium OR V2 35' Front Glazed Solar Chimney!) */}
+              {/* 2F Open-Ceiling Void Cross-Hatch (V1 23'-6" Atrium OR V2 22'-6" Full-Bay Open Ceiling!) */}
               {(activeFloor.atriumVoid ?? activeFloor.chimneyVoid) && (() => {
                 const v = (activeFloor.atriumVoid ?? activeFloor.chimneyVoid)!;
-                const isChim = Boolean(activeFloor.chimneyVoid);
                 return (
                   <g>
                     <rect
@@ -640,14 +639,6 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     <line x1={px(v.x0)} y1={py(v.y0)} x2={px(v.x1)} y2={py(v.y1)} stroke={pal.winInk} strokeWidth="0.7" strokeDasharray="5 4" opacity="0.65" />
                     <line x1={px(v.x1)} y1={py(v.y0)} x2={px(v.x0)} y2={py(v.y1)} stroke={pal.winInk} strokeWidth="0.7" strokeDasharray="5 4" opacity="0.65" />
                     <line x1={px(v.x0)} y1={py(v.y1)} x2={px(v.x1)} y2={py(v.y1)} stroke={pal.winInk} strokeWidth="3.2" />
-                    {isChim && (
-                      <>
-                        <line x1={px(v.x0)} y1={py(v.y0)} x2={px(v.x0)} y2={py(v.y1)} stroke={pal.winInk} strokeWidth="3.0" />
-                        <text x={px((v.x0 + v.x1) * 0.5)} y={py((v.y0 + v.y1) * 0.5) + 2} textAnchor="middle" fill={pal.winInk} fontSize="5.4" fontWeight="800" fontFamily="JetBrains Mono">
-                          35&apos; CHIMNEY
-                        </text>
-                      </>
-                    )}
                   </g>
                 );
               })()}
@@ -936,18 +927,6 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     );
                   })()}
 
-                  {/* V2 Pavilion Dedicated 2F Family Lounge Den Sofa (backrest West against Bed 3 wall) & Coffee Table facing East into 35' Chimney */}
-                  {sheet === 'f2' && activeFloor.familyDen && (() => {
-                    const fd = activeFloor.familyDen;
-                    return (
-                      <g>
-                        <rect x={px(fd.x)} y={py(fd.y)} width={fd.w * S} height={fd.h * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.1" />
-                        <line x1={px(fd.x + 0.45)} y1={py(fd.y + 0.25)} x2={px(fd.x + 0.45)} y2={py(fd.y + fd.h - 0.25)} stroke={pal.furnStroke} strokeWidth="1.4" />
-                        <rect x={px(fd.x + fd.w + 0.35)} y={py(fd.y + fd.h * 0.15)} width={0.85 * S} height={fd.h * 0.7 * S} rx="2" fill={pal.paper} stroke={pal.furnStroke} strokeWidth="0.9" />
-                      </g>
-                    );
-                  })()}
-
                   {/* 3F Sky Pool Lounge Bar + Sofa + Rooftop Infinity Pool Water Lines & Sun Loungers */}
                   {sheet === 'roof' && (
                     <g>
@@ -1001,7 +980,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               {activeFloor.rooms.map((r) => {
                 const cx =
                   r.id === 'r-f2-b3'
-                    ? px(r.x + (r.w - 2.2) * 0.5)
+                    ? px(r.x + (r.w - 2.25) * 0.5)
                     : r.id === 'r-f2-bt3'
                     ? px(r.x + r.w * 0.56)
                     : r.id === 'r-gf-foy'
@@ -1029,7 +1008,16 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     : py(r.y + r.h / 2);
                 const areaSf = Math.round(r.w * r.h);
                 const tight = r.w < 7.5 || (r.id === 'r-f2-b3' && r.w < 11.5);
-                const boxW = r.id === 'r-f2-b3' ? (r.w >= 11.5 ? 142 : 116) : tight ? Math.min(r.w * S - 6, 86) : Math.min(r.w * S - 8, 162);
+                const boxW =
+                  r.id === 'r-f2-b3'
+                    ? r.w >= 11.5
+                      ? 148
+                      : 116
+                    : r.id === 'r-f2-void'
+                    ? Math.min(r.w * S - 4, 98)
+                    : tight
+                    ? Math.min(r.w * S - 6, 86)
+                    : Math.min(r.w * S - 8, 162);
                 return (
                   <g key={`lbl-${r.id}`} className="pointer-events-none">
                     <rect x={cx - boxW / 2} y={cy - 11} width={boxW} height={22} rx="2" fill={pal.paper} fillOpacity="0.9" stroke={pal.gridLine} strokeWidth="0.6" />
@@ -1147,34 +1135,33 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
 
               {/* Main Orthogonal Elevation Shell */}
               <rect x="156" y="170" width="368" height="262" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.8" />
-              {/* FAR LEFT (East Edge): 35-FT TRIPLE-HEIGHT MATTE-CHARCOAL FRAMED VERTICAL GLAZED SOLAR CHIMNEY! */}
-              <rect x="156" y="170" width="68" height="262" fill="#1e293b" stroke={pal.ink} strokeWidth="2" />
-              <rect x="166" y="180" width="48" height="244" fill={pal.poolBg} fillOpacity="0.65" stroke={pal.ink} strokeWidth="1.4" />
-              <line x1="166" y1="254" x2="214" y2="254" stroke="#b45309" strokeWidth="2.4" />
-              <line x1="166" y1="342" x2="214" y2="342" stroke="#b45309" strokeWidth="2.4" />
-
-              {/* CENTER-LEFT: Vertical Burma-Teak Batten Screen (1F & 3F) + 2F Charcoal-Box Gallery Balcony! */}
+              {/* FAR LEFT (East Corner): Vertical Burma-Teak Batten Screen (1F & 3F) + 2F Matte-Charcoal Fascia Band */}
               {[172, 344].map((by, bi) => (
                 <g key={bi}>
-                  <rect x="230" y={by} width="84" height="82" fill="#9a3412" fillOpacity="0.22" stroke="#9a3412" strokeWidth="1.2" />
-                  {Array.from({ length: 8 }).map((_, si) => (
-                    <line key={si} x1={237 + si * 10} y1={by} x2={237 + si * 10} y2={by + 82} stroke="#9a3412" strokeWidth="2" />
+                  <rect x="158" y={by} width="46" height="82" fill="#9a3412" fillOpacity="0.22" stroke="#9a3412" strokeWidth="1.2" />
+                  {Array.from({ length: 5 }).map((_, si) => (
+                    <line key={si} x1={164 + si * 9} y1={by} x2={164 + si * 9} y2={by + 82} stroke="#9a3412" strokeWidth="2" />
                   ))}
                 </g>
               ))}
-              <rect x="228" y="330" width="88" height="12" fill="#1e293b" stroke={pal.ink} strokeWidth="1.4" />
-              <rect x="232" y="294" width="80" height="36" fill={pal.poolBg} fillOpacity="0.5" stroke={pal.winInk} strokeWidth="1.2" />
+              <rect x="156" y="336" width="50" height="10" fill="#1e293b" stroke={pal.ink} strokeWidth="1.2" />
 
-              {/* RIGHT (West — Expanded 184 sf Bed 3 Wing): Warm Terracotta Band + Twin Charcoal Piers + Wider Corner Balconies */}
-              <rect x="320" y="172" width="52" height="258" fill="#b06242" fillOpacity="0.28" stroke={pal.ink} strokeWidth="1.2" />
-              <rect x="372" y="172" width="146" height="258" fill={pal.poolBg} fillOpacity="0.32" stroke={pal.ink} strokeWidth="1.2" />
-              {[320, 368, 508].map((px0) => (
-                <rect key={px0} x={px0} y="170" width="12" height="262" fill="#1e293b" />
+              {/* CENTER-LEFT (East of Grid-2): 3-Story Matte-Charcoal Framed Vertical Glazed Open-Ceiling Portal! */}
+              <rect x="206" y="170" width="74" height="262" fill="#1e293b" stroke={pal.ink} strokeWidth="2" />
+              <rect x="216" y="180" width="54" height="244" fill={pal.poolBg} fillOpacity="0.65" stroke={pal.ink} strokeWidth="1.4" />
+              <line x1="216" y1="254" x2="270" y2="254" stroke="#b45309" strokeWidth="2.4" />
+              <line x1="216" y1="342" x2="270" y2="342" stroke="#b45309" strokeWidth="2.4" />
+
+              {/* RIGHT OF GRID-2 (Aligned 14'-7" / 207 sf Bed 3 & 243 sf Bed 6 Wing): Terracotta Band over BIR-3 + Wide Glazing + NW Balconies */}
+              <rect x="282" y="172" width="46" height="258" fill="#b06242" fillOpacity="0.28" stroke={pal.ink} strokeWidth="1.2" />
+              <rect x="330" y="172" width="194" height="258" fill={pal.poolBg} fillOpacity="0.32" stroke={pal.ink} strokeWidth="1.2" />
+              {[280, 326, 512].map((px0) => (
+                <rect key={px0} x={px0} y="170" width="11" height="262" fill="#1e293b" />
               ))}
               {[244, 332, 420].map((by) => (
                 <g key={by}>
-                  <rect x="420" y={by} width="118" height="10" fill="#1e293b" stroke={pal.ink} strokeWidth="1.2" />
-                  <rect x="424" y={by - 32} width="112" height="32" fill={pal.poolBg} fillOpacity="0.45" stroke={pal.winInk} strokeWidth="1.1" />
+                  <rect x="338" y={by} width="200" height="10" fill="#1e293b" stroke={pal.ink} strokeWidth="1.2" />
+                  <rect x="342" y={by - 32} width="192" height="32" fill={pal.poolBg} fillOpacity="0.45" stroke={pal.winInk} strokeWidth="1.1" />
                 </g>
               ))}
 
@@ -1193,7 +1180,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               <g transform="translate(36, 566)">
                 <rect x="0" y="0" width="668" height="52" fill={pal.titleBg} stroke={pal.ink} strokeWidth="1.3" />
                 <text x="16" y="21" fill={pal.ink} fontSize="9.3" fontWeight="800" fontFamily="JetBrains Mono">SHEET A-105 · V2 FARIDPUR PAVILION NORTH ELEVATION (ORTHOGONAL · ZERO CURVED FORMWORK)</text>
-                <text x="16" y="39" fill={pal.inkMute} fontSize="7.4" fontFamily="JetBrains Mono">WIDE-EAVE 75mm PUF 10° HIP ROOF · 35&apos; GLAZED SOLAR CHIMNEY · TEAK LOUVERS · TERRACOTTA PLASTER · -৳23.6L SAVINGS</text>
+                <text x="16" y="39" fill={pal.inkMute} fontSize="7.4" fontFamily="JetBrains Mono">WIDE-EAVE 75mm PUF 10° HIP ROOF · 22&apos;-6&quot; OPEN-CEILING LOUNGE · ALIGNED GRID-2 · TEAK LOUVERS · -৳23.6L SAVINGS</text>
               </g>
             </svg>
           ) : sheet === 'elevation' ? (
@@ -1337,7 +1324,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
               <text x="385" y="359" textAnchor="middle" fill={pal.inkMid} fontSize="6.8" fontWeight="800" fontFamily="JetBrains Mono">+3&apos;-0&quot; FLOOD PLINTH · WATERPROOFED ANTI-FLOTATION SEPTIC (NW) &amp; POTABLE UGR (EAST)</text>
 
               <rect x="326" y="139" width="66" height="141" fill={pal.poolBg} fillOpacity="0.65" stroke={pal.winInk} strokeDasharray="5 3" strokeWidth="1.8" />
-              <text x="359" y="210" textAnchor="middle" fill={pal.winInk} fontSize="7.8" fontWeight="800" fontFamily="JetBrains Mono" transform="rotate(-90 359 210)">{isV2 ? "35' SOLAR CHIMNEY" : `${dblH}' OPEN LOUNGE`}</text>
+              <text x="359" y="210" textAnchor="middle" fill={pal.winInk} fontSize="7.8" fontWeight="800" fontFamily="JetBrains Mono" transform="rotate(-90 359 210)">{isV2 ? "22'-6\" OPEN CEILING" : `${dblH}' OPEN LOUNGE`}</text>
               <rect x="466" y="97" width="146" height="42" fill={pal.poolBg} stroke={pal.winInk} strokeWidth="2" />
               <text x="539" y="122" textAnchor="middle" fill={pal.winInk} fontSize="8.8" fontWeight="800" fontFamily="JetBrains Mono">POOL ({state.physics.structural.pool_deflection_ratio})</text>
               {/* Lightweight 75mm PUF Insulated Standing-Seam Steel Shade Roof (NO HEAVY RCC SLAB!) */}

@@ -7,7 +7,7 @@ const space = Space_Grotesk({ subsets: ['latin'], variable: '--font-space' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
-  title: 'Faridpur Dual-Model Architectural Studio (v8.1) · V1 Monsoon Wave & V2 Faridpur Pavilion',
+  title: 'Faridpur Dual-Model Architectural Studio (v8.2) · V1 Monsoon Wave & V2 Faridpur Pavilion',
   description:
     'Interactive PBR 3D studio, White CAD blueprints (A-101–A-106, ft / m), photorealistic renders, Dag 3727 soil-calibrated foundation & BNBC Zone 2 engineering comparing V1 (Monsoon Wave) and V2 (The Faridpur Pavilion).',
 };

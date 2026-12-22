@@ -34,10 +34,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
 
   const kpis = [
     {
-      label: isV2 ? 'Max-Space Orthogonal Rooms' : 'Zero-Clash Grid & Bespoke Stairs',
-      value: isV2 ? '182–243 sf King Beds + 2F Den' : '149–224 sf Beds · 0 Clashes',
+      label: isV2 ? 'Aligned Grid-2 King Suites' : 'Zero-Clash Grid & Bespoke Stairs',
+      value: isV2 ? '182–243 sf (All 6 King)' : '149–224 sf Beds · 0 Clashes',
       sub: isV2
-        ? `+296 sf usable space · 35' front solar chimney · 63 sf baths + 55 sf vestibule`
+        ? `+321 sf usable space · Bed 3 = 207 sf · 63 sf baths + 55 sf vestibule`
         : `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Study Nook & +55 sf Vestibule`,
       icon: Ruler,
     },
@@ -50,10 +50,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
       icon: Car,
     },
     {
-      label: isV2 ? '35\' Solar Chimney & Airflow' : 'Raised Ceilings & Lounge',
+      label: isV2 ? '22\'-6" Open Ceiling & Airflow' : 'Raised Ceilings & Lounge',
       value: isV2 ? '8.6 ACH · 10.5\'/11.5\'/11\'/10.5\'' : `11' · 12' · 11.5' · 11'`,
       sub: isV2
-        ? 'Triple-height front glazed light-well + 2F Family Lounge Den'
+        ? '60 sf double-height open-ceiling lounge + 4\'-1" glass sky-bridge'
         : `23'-6" double-height open lounge (102 sf) + sky-bridge`,
       icon: Compass,
     },
@@ -83,7 +83,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
           title: 'V2 Faridpur Pavilion Street Hero',
           tag: 'Presello / Tokyo Inspired',
           img: assetPath('/renders/v2-hero-street.jpg'),
-          desc: '100% orthogonal matte-charcoal slab bands, soaring 35-ft triple-height left-corner glazed solar chimney, vertical Burma-teak louver tower, flat cantilevered 2-car carport canopy, and wide-eave insulated hip shade roof.',
+          desc: '100% orthogonal matte-charcoal slab bands, Grid-2 aligned 22\'-6" open-ceiling glazed portal, vertical Burma-teak louver tower, flat cantilevered 2-car carport canopy, and wide-eave insulated hip shade roof.',
           action: () => onNavigate('3d', 'hero'),
           cta: 'Inspect V2 in Live 3D',
         },
@@ -96,10 +96,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
           cta: 'Orbit West Elevation',
         },
         {
-          title: '35-ft Glazed Light-Well & Open Kitchen',
-          tag: '+296 sf Max-Space Plan',
+          title: '22\'-6" Open-Ceiling Lounge & Kitchen',
+          tag: '+321 sf Max-Space Plan',
           img: assetPath('/renders/v2-interior-chimney.jpg'),
-          desc: 'Compact 28 sf vertical light-well chimney floods the 1F lounge and 2F Family Den with natural daylight while reclaiming +64 sf of enclosed floor space, paired with the 3-panel sliding glass kitchen divider.',
+          desc: 'Full-bay 60 sf (6\'-6" × 9\'-3") double-height open ceiling floods the 1F lounge and 4\'-1" glass sky-bridge with daylight while aligning Bed 3 to Grid-2 (207 sf King), paired with the 3-panel sliding glass kitchen divider.',
           action: () => onNavigate('3d', 'lounge'),
           cta: 'Cutaway Lounge in 3D',
         },
@@ -141,7 +141,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
           title: 'Explore V2 · The Faridpur Pavilion',
           tag: 'New Max-Space Model',
           img: assetPath('/renders/v2-hero-street.jpg'),
-          desc: 'Switch instantly to Model V2 for +296 sf extra usable room area, a 35-ft triple-height front glazed solar chimney, wide-eave insulated hip shade roof, and ৳23.6 Lakhs lower turnkey cost.',
+          desc: 'Switch instantly to Model V2 for +321 sf extra usable room area, aligned Grid-2 walls (207 sf King Bed 3), a 60 sf × 22\'-6" open-ceiling lounge, wide-eave insulated hip shade roof, and ৳23.6 Lakhs lower turnkey cost.',
           action: () => onSelectModel('tropical_pavilion'),
           cta: 'Switch to V2 Pavilion',
         },
@@ -174,7 +174,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
               </h1>
               <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
                 {isV2
-                  ? `Max-space eco-luxury 6-bedroom orthogonal residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) Faridpur plot — delivering +296 sf extra living space, a 35-ft triple-height front glazed solar chimney, wide-eave 75mm PUF insulated hip shade roof, and ৳23.6L lower turnkey cost.`
+                  ? `Max-space eco-luxury 6-bedroom orthogonal residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) Faridpur plot — delivering +321 sf extra living space, dead-straight Grid-2 walls (207 sf King Bed 3), a 60 sf × 22'-6" open-ceiling lounge, wide-eave 75mm PUF hip shade roof, and ৳23.6L lower turnkey cost.`
                   : `Saved Version 1 climate-engineered 6-bedroom duplex residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) North-facing Faridpur plot — unifying sculpted board-formed concrete arches, a continuous terracotta brick wave, unobstructed 2-car RHD arrival, and a glass-edge rooftop pool.`}
               </p>
             </div>

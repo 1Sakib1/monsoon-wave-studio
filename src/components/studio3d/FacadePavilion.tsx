@@ -149,9 +149,11 @@ export const FacadePavilion: React.FC<FacadePavilionProps> = ({ state, mats, sli
   const bim = useMemo(() => buildBimModel(state, 'tropical_pavilion'), [state]);
   const { env, parking } = bim;
   const { xW, xE, xSp, yA, yC, yD, yE, coreW, heights } = env;
-  const chim = bim.floors.f2.chimneyVoid!;
-  const b3Room = bim.floors.f2.rooms.find((r) => r.id === 'r-f2-b3')!;
-  const xBed3E = b3Room.x + b3Room.w;
+  const isPour = state.setback_id === 'pourashava';
+  const portalX0 = xSp + 0.35;
+  const portalX1 = xSp + (isPour ? 4.25 : 3.75);
+  const teakX0 = xSp + (isPour ? 4.65 : 4.1);
+  const teakX1 = xE - 0.3;
 
   const eGF = PLINTH_Y;
   const e1F = eGF + heights.gf;
@@ -224,46 +226,44 @@ export const FacadePavilion: React.FC<FacadePavilionProps> = ({ state, mats, sli
         <pointLight position={[wx((parking.archX0 + parking.archX1) * 0.5), e1F - 1.8, wz(canopyY0 + canopyD * 0.45)]} color="#ffdca8" intensity={34} distance={26} decay={1.5} />
       </group>
 
-      {/* 2. SIGNATURE NORTH STREET FACADE (35' TRIPLE-HEIGHT CHARCOAL GLAZED CHIMNEY + TEAK BATTENS + TERRACOTTA PIERS!) */}
+      {/* 2. SIGNATURE NORTH STREET FACADE (ALIGNED GRID-2 · 22'-6" OPEN-CEILING GLAZED PORTAL + TEAK TOWER + 14'-7" BED 3 WING!) */}
       {!cutaway && slice === 'all' && (
         <group>
-          {/* A. SOARING 35-FT TRIPLE-HEIGHT MATTE-CHARCOAL PORTAL FRAMING THE LEFT (EAST) GLAZED SOLAR CHIMNEY! */}
+          {/* A. CENTER-LEFT 3-STORY MATTE-CHARCOAL FRAMED VERTICAL GLAZED OPEN-CEILING PORTAL (EAST OF GRID-2!) */}
           <group>
-            {/* Left & Right Thick Projecting Matte-Charcoal Vertical Frame Piers (1F -> 3F Crown!) */}
-            {[chim.x0 - 0.25, Math.min(xE - 0.12, chim.x1 + 0.25)].map((px, idx) => (
+            {/* Left & Right Proud Matte-Charcoal Vertical Frame Piers (1F -> 3F Eave!) */}
+            {[portalX0, portalX1].map((px, idx) => (
               <mesh key={`chim-pier-${idx}`} position={[wx(px), (e1F + roofEaveY) * 0.5, wz(yA - 0.58)]} material={mats.charcoalMetal} castShadow receiveShadow>
-                <boxGeometry args={[0.72, roofEaveY - e1F, 1.55]} />
+                <boxGeometry args={[0.68, roofEaveY - e1F, 1.55]} />
               </mesh>
             ))}
-            {/* Top Proud Charcoal Frame Cap sealing the Vertical Chimney Portal */}
-            <mesh position={[wx((chim.x0 + Math.min(xE - 0.12, chim.x1 + 0.25)) * 0.5), roofEaveY - 0.35, wz(yA - 0.58)]} material={mats.charcoalMetal} castShadow>
-              <boxGeometry args={[Math.min(xE - 0.12, chim.x1 + 0.25) - (chim.x0 - 0.25) + 0.76, 0.72, 1.6]} />
+            {/* Top Proud Charcoal Frame Cap sealing the Vertical Glazed Portal */}
+            <mesh position={[wx((portalX0 + portalX1) * 0.5), roofEaveY - 0.35, wz(yA - 0.58)]} material={mats.charcoalMetal} castShadow>
+              <boxGeometry args={[portalX1 - portalX0 + 0.72, 0.72, 1.6]} />
             </mesh>
-            {/* Deeply Recessed Full-Height Dark Architectural Curtain Glazing inside Chimney (proud of 10" wall face!) */}
-            <mesh position={[wx((chim.x0 + chim.x1) * 0.5), (e1F + roofEaveY) * 0.5, wz(yA - 0.48)]} material={mats.archGlass}>
-              <boxGeometry args={[chim.x1 - chim.x0 - 0.15, roofEaveY - e1F - 0.9, 0.1]} />
+            {/* Recessed Dark Architectural Curtain Glazing (1F & 2F Open Ceiling + 3F Spandrel Glass) */}
+            <mesh position={[wx((portalX0 + portalX1) * 0.5), (e1F + roofEaveY) * 0.5, wz(yA - 0.48)]} material={mats.archGlass}>
+              <boxGeometry args={[portalX1 - portalX0 - 0.18, roofEaveY - e1F - 0.9, 0.1]} />
             </mesh>
-            {/* Crisp Floor-Line Horizontal Brushed-Bronze Transoms inside Chimney Slot */}
+            {/* Crisp Floor-Line Horizontal Brushed-Bronze Transoms inside Glazed Portal */}
             {[e2F + 0.45, eRF + 0.45].map((ty, idx) => (
-              <mesh key={`chim-tr-${idx}`} position={[wx((chim.x0 + chim.x1) * 0.5), ty, wz(yA - 0.52)]} material={mats.bronzeMetal}>
-                <boxGeometry args={[chim.x1 - chim.x0 - 0.1, 0.22, 0.22]} />
+              <mesh key={`chim-tr-${idx}`} position={[wx((portalX0 + portalX1) * 0.5), ty, wz(yA - 0.52)]} material={mats.bronzeMetal}>
+                <boxGeometry args={[portalX1 - portalX0 - 0.12, 0.22, 0.22]} />
               </mesh>
             ))}
           </group>
 
-          {/* B. CENTER-LEFT VERTICAL BURMA-TEAK BATTEN SCREEN (1F & 3F) + 2F GALLERY GLASS BALCONY (BETWEEN BED 3 & LEFT CHIMNEY!) */}
+          {/* B. FAR-LEFT (EAST CORNER) VERTICAL BURMA-TEAK BATTEN SCREEN TOWER (1F & 3F) + 2F CHARCOAL FASCIA BAND (ZERO FAKE 2F BALCONY!) */}
           {[
             { yBot: e1F + 0.95, yTop: e2F - 0.05 },
             { yBot: eRF + 0.95, yTop: roofEaveY - 0.45 },
           ].map((band, bi) => {
             const bH = band.yTop - band.yBot;
-            const slatCount = 8;
-            const xStart = xBed3E + 0.35;
-            const xEnd = chim.x0 - 0.75;
+            const slatCount = 7;
             return (
-              <group key={`center-slats-${bi}`}>
+              <group key={`east-slats-${bi}`}>
                 {Array.from({ length: slatCount }).map((_, si) => {
-                  const sx = xStart + (si / (slatCount - 1)) * (xEnd - xStart);
+                  const sx = teakX0 + (si / (slatCount - 1)) * (teakX1 - teakX0);
                   return (
                     <mesh key={si} position={[wx(sx), (band.yBot + band.yTop) * 0.5, wz(yA - 0.62)]} material={mats.teakRich} castShadow>
                       <boxGeometry args={[0.16, bH, 0.34]} />
@@ -273,27 +273,26 @@ export const FacadePavilion: React.FC<FacadePavilionProps> = ({ state, mats, sli
               </group>
             );
           })}
-          {/* 2F Center-Left Crisp Rectangular Charcoal-Box Gallery Balcony */}
-          <OrthogonalBalcony x0={xBed3E + 0.15} x1={chim.x0 - 0.65} y0={yA - 2.4} y1={yA + 0.1} elev={e2F} railSides={['N', 'W']} mats={mats} />
-          <mesh position={[wx((xBed3E + 0.15 + chim.x0 - 0.65) * 0.5), eRF + 0.36, wz(yA - 1.15)]} material={mats.charcoalMetal} castShadow>
-            <boxGeometry args={[chim.x0 - 0.65 - (xBed3E + 0.15), 0.72, 2.5]} />
+          {/* Crisp 2F Matte-Charcoal Horizontal Slab Fascia across Far-Left Open-Ceiling Corner */}
+          <mesh position={[wx((teakX0 + xE) * 0.5), e2F + 0.42, wz(yA - 0.42)]} material={mats.charcoalMetal} castShadow>
+            <boxGeometry args={[xE - teakX0 + 0.4, 0.84, 0.95]} />
           </mesh>
 
-          {/* C. RIGHT (WEST — EXPANDED 184 SF BED 3 WING) TWIN CHARCOAL PIERS + WARM TERRACOTTA PLASTER + STACKED BALCONIES! */}
-          {/* Warm Terracotta/Cinnamon Smooth Plaster Accent Band over solid BIR-3 back wall (cleanly proud of 10" wall!) */}
-          <mesh position={[wx(xBed3E - 1.38), (e1F + roofEaveY) * 0.5, wz(yA - 0.36)]} material={mats.terracottaPlaster} receiveShadow>
-            <boxGeometry args={[2.45, roofEaveY - e1F - 0.4, 0.32]} />
+          {/* C. RIGHT OF GRID-2 (ALIGNED 14'-7" / 207 SF MASTER BED 3 & 243 SF BED 6 WING): TERRACOTTA BAND + CHARCOAL PIERS + NW CORNER BALCONIES! */}
+          {/* Warm Terracotta/Cinnamon Smooth Plaster Accent Band over solid BIR-3 back wall (0.00" window overlap!) */}
+          <mesh position={[wx(xSp - 1.32), (e1F + roofEaveY) * 0.5, wz(yA - 0.36)]} material={mats.terracottaPlaster} receiveShadow>
+            <boxGeometry args={[2.35, roofEaveY - e1F - 0.4, 0.32]} />
           </mesh>
-          {/* Twin Bold Vertical Matte-Charcoal Structural Piers */}
-          {[xW + 0.45, xBed3E - 2.75, xBed3E - 0.15].map((px, idx) => (
+          {/* Bold Vertical Matte-Charcoal Structural Piers (Grid-1, Terracotta Edge & Grid-2 Spine!) */}
+          {[xW + 0.45, xSp - 2.55, xSp - 0.05].map((px, idx) => (
             <mesh key={`w-pier-${idx}`} position={[wx(px), (e1F + roofEaveY) * 0.5, wz(yA - 0.32)]} material={mats.charcoalMetal} castShadow>
               <boxGeometry args={[0.55, roofEaveY - e1F - 0.2, 0.78]} />
             </mesh>
           ))}
-          {/* Stacked Rectangular NW Wrap-Around Corner Glass Balconies (1F, 2F, 3F — Widened for Expanded Bed 3!) */}
-          <OrthogonalBalcony x0={westOutX} x1={xW + 6.6} y0={yA - 2.4} y1={yA + 0.15} elev={e1F} railSides={['N', 'W']} mats={mats} withPlants />
-          <OrthogonalBalcony x0={westOutX} x1={xW + 6.6} y0={yA - 2.4} y1={yA + 0.15} elev={e2F} railSides={['N', 'W']} mats={mats} />
-          <OrthogonalBalcony x0={westOutX} x1={xW + 6.6} y0={yA - 2.4} y1={yA + 0.15} elev={eRF} railSides={['N', 'W']} mats={mats} />
+          {/* 3 Stacked Rectangular NW Wrap-Around Corner Glass Balconies (1F, 2F, 3F — Locked 1:1 to CAD northRectBalc!) */}
+          <OrthogonalBalcony x0={westOutX} x1={xSp - 2.55} y0={yA - 2.4} y1={yA + 0.15} elev={e1F} railSides={['N', 'W']} mats={mats} withPlants />
+          <OrthogonalBalcony x0={westOutX} x1={xSp - 2.55} y0={yA - 2.4} y1={yA + 0.15} elev={e2F} railSides={['N', 'W']} mats={mats} />
+          <OrthogonalBalcony x0={westOutX} x1={xSp - 2.55} y0={yA - 2.4} y1={yA + 0.15} elev={eRF} railSides={['N', 'W']} mats={mats} />
         </group>
       )}
 

@@ -90,12 +90,12 @@ const V2_RENDERS: GalleryItem[] = [
     id: 'v2-1',
     code: 'V2-1',
     category: 'North Street Hero',
-    title: 'The Faridpur Pavilion — 35\' Front Glass Chimney & Wide-Eave Hip Roof',
+    title: 'The Faridpur Pavilion — Aligned Grid-2 Glazed Portal & Wide-Eave Hip Roof',
     image: assetPath('/renders/v2-hero-street.jpg'),
     preset: 'hero',
     caption:
-      'Presello / Tokyo Mansion inspired orthogonal tropical residence tailored to the 24\'-4" Dag 3727 Faridpur plot: flat cantilevered matte-charcoal carport canopy (zero curved formwork), granite stepping-stone walkway to burnt-teak pivot door, soaring 35-ft charcoal-framed glazed solar chimney, vertical teak louver tower, terracotta plaster piers, and wide-eave 75mm PUF insulated hip roof.',
-    specs: ['Zero Curved Shuttering', "35' Solar Chimney", "3'-6\" Monsoon Eaves", '-৳23.6L Turnkey'],
+      'Presello / Tokyo Mansion inspired orthogonal tropical residence tailored to the 24\'-4" Dag 3727 Faridpur plot: flat cantilevered matte-charcoal carport canopy (zero curved formwork), granite stepping-stone walkway to burnt-teak pivot door, Grid-2 aligned 22\'-6" open-ceiling glazed portal, vertical teak louver tower, terracotta plaster pier, and wide-eave 75mm PUF insulated hip roof.',
+    specs: ['Zero Curved Shuttering', '22\'-6" Open Ceiling', "3'-6\" Monsoon Eaves", '-৳23.6L Turnkey'],
   },
   {
     id: 'v2-2',
@@ -112,12 +112,12 @@ const V2_RENDERS: GalleryItem[] = [
     id: 'v2-3',
     code: 'V2-3',
     category: 'Interior Light-Well Heart',
-    title: '35-ft Glazed Light-Well, Sliding Glass Kitchen Divider & Waterfall Island',
+    title: '22\'-6" Open-Ceiling Lounge, Sliding Glass Kitchen Divider & Waterfall Island',
     image: assetPath('/renders/v2-interior-chimney.jpg'),
     preset: 'lounge',
     caption:
-      'Compact 28 sf vertical glazed chimney pours tropical daylight deep into the 1F living lounge and 2F Family Den while reclaiming +64 sf of enclosed floor area — paired with the 3-panel matte-black acoustic sliding glass divider anchored to column C-C2, solid fluted teak TV wall, and cantilevered timber stair.',
-    specs: ['+296 sf Enclosed Gain', '8.6 ACH Stack Flow', 'Concealed C-C2 Post', '0 BIM Clashes'],
+      'Full-bay 60 sf (6\'-6" × 9\'-3") double-height open ceiling floods the 1F living lounge and 4\'-1" 2F frameless-glass sky-bridge with tropical daylight while aligning Bed 3 cleanly on Grid-2 (207 sf King) — paired with the 3-panel matte-black acoustic sliding glass divider anchored to column C-C2, solid fluted teak TV wall, and cantilevered timber stair.',
+    specs: ['+321 sf Enclosed Gain', '8.6 ACH Stack Flow', '207 sf King Bed 3', '0 BIM Clashes'],
   },
 ];
 
