@@ -45,4 +45,26 @@ if (failed) {
   process.exit(1);
 }
 
-console.log('ALL 6 MODEL x SETBACK BIM ZERO-CLASH AUDITS PASSED!');
+// Explicit V3 Architectural Uniqueness Assertions (Zero Photocopying from V1/V2!)
+for (const setback of setbacks) {
+  const baseState = data.states[`monsoon_wave__${setback}`];
+  const v2 = buildBimModel(resolveModelState(baseState, 'tropical_pavilion'), 'tropical_pavilion');
+  const v3 = buildBimModel(resolveModelState(baseState, 'verdant_cframe'), 'verdant_cframe');
+  const checks: [string, boolean][] = [
+    ['V3 uses West Switchback U-Stair (uStair)', Boolean(v3.uStair && v3.uStair.kind === 'west_u_lantern')],
+    ['V3 uses East-Wall TV Living Salon', v3.livingLayout === 'east_tv'],
+    ['V3 uses unique Center-Split Grid (xSp != V2)', v3.env.xSp !== v2.env.xSp],
+    ['V3 places 2F Master Bath 3 on NE East wet-wall', v3.floors.f2.baths[0].x > v3.env.xSp],
+    ['V3 places rooftop pool on West-Edge N-S', Boolean(v3.poolPos && v3.poolPos.x < v3.env.xSp)],
+    ['V3 places GF Bath 1 on SW thermal buffer', v3.floors.gf.baths[0].x < v3.env.xSp],
+  ];
+  for (const [label, pass] of checks) {
+    if (!pass) {
+      console.error(`[FAIL] Uniqueness check (${setback}): ${label}`);
+      process.exit(1);
+    }
+  }
+  console.log(`[PASS] V3 Uniqueness (${setback}): Split-Core xSp=${v3.env.xSp}', West U-Stair, East TV/Kitchen, NE Bath 3, West-Edge Lap Pool`);
+}
+
+console.log('ALL 6 MODEL x SETBACK BIM ZERO-CLASH + V3 UNIQUENESS AUDITS PASSED!');

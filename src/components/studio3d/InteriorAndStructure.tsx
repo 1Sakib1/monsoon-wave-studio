@@ -13,6 +13,7 @@ import {
   BimGfLStairSpec,
   BimRobe,
   BimUpperRibbonStairSpec,
+  BimUStairSpec,
   buildBimModel,
 } from '@/lib/bimModel';
 
@@ -611,6 +612,146 @@ const HarpCableSkyStaircase: React.FC<{
   );
 };
 
+/**
+ * BESPOKE V3 WEST MAIN-ROAD 20-STEP SWITCHBACK U-TURN STAIRCASE LANTERN (GF->1F, 1F->2F, 2F->3F)
+ * - Flight 1 (East inner half midX..x1): climbs North (y0) -> South (landY0)
+ * - Panoramic West Half-Landing (x0..x1, landY0..y1): floating timber deck overlooking West Lantern window
+ * - Flight 2 (West outer half x0..midX): climbs South (landY0) -> North (y0) arriving onto North landing
+ */
+const SwitchbackUStaircase: React.FC<{
+  stair: BimUStairSpec;
+  elevBottom: number;
+  storyH: number;
+  mats: StudioMaterialSet;
+}> = ({ stair, elevBottom, storyH, mats }) => {
+  const { x0, x1, y0, y1, landY0, midX, stepsPerFlight } = stair;
+  const halfRise = storyH * 0.5;
+  const riserH = storyH / (stepsPerFlight * 2);
+  const runLen = landY0 - y0;
+  const treadD = runLen / stepsPerFlight;
+  const f1W = x1 - midX - 0.14;
+  const f1Cx = (midX + x1) * 0.5;
+  const f2W = midX - x0 - 0.14;
+  const f2Cx = (x0 + midX) * 0.5;
+  const landY = elevBottom + halfRise;
+  const landW = x1 - x0 - 0.08;
+  const landD = y1 - landY0 - 0.06;
+  const landCx = (x0 + x1) * 0.5;
+  const landCz = (landY0 + y1) * 0.5;
+  const pitch = Math.atan2(halfRise, runLen);
+  const diag = Math.hypot(runLen, halfRise);
+
+  return (
+    <group>
+      {/* FLIGHT 1 (EAST INNER HALF: Climbs North y0 -> South landY0) */}
+      {[f1Cx - f1W * 0.44, f1Cx + f1W * 0.44].map((sx, idx) => (
+        <mesh
+          key={`u-f1-str-${idx}`}
+          position={[wx(sx), elevBottom + halfRise * 0.5 - 0.16, wz((y0 + landY0) * 0.5)]}
+          rotation={[-pitch, 0, 0]}
+          material={mats.charcoalMetal}
+          castShadow
+        >
+          <boxGeometry args={[0.11, 0.42, diag - 0.2]} />
+        </mesh>
+      ))}
+      {Array.from({ length: stepsPerFlight }).map((_, s) => {
+        const ty = elevBottom + (s + 0.85) * riserH;
+        const tz = y0 + (s + 0.5) * treadD;
+        return (
+          <group key={`u-f1-${s}`}>
+            <mesh position={[wx(f1Cx), ty, wz(tz)]} material={mats.charcoalMetal} castShadow receiveShadow>
+              <boxGeometry args={[f1W, 0.12, treadD + 0.06]} />
+            </mesh>
+            <mesh position={[wx(f1Cx), ty + 0.09, wz(tz)]} material={mats.teakRich} receiveShadow>
+              <boxGeometry args={[f1W - 0.1, 0.08, treadD - 0.02]} />
+            </mesh>
+            <mesh position={[wx(f1Cx), ty - 0.08, wz(tz - treadD * 0.34)]} material={mats.ledWarm}>
+              <boxGeometry args={[f1W - 0.32, 0.04, 0.06]} />
+            </mesh>
+          </group>
+        );
+      })}
+      {/* Continuous Brushed-Bronze Handrail & Frameless Glass Balustrade on East Edge (x1) of Flight 1 */}
+      <mesh
+        position={[wx(x1 - 0.05), elevBottom + halfRise * 0.5 + 1.55, wz((y0 + landY0) * 0.5)]}
+        rotation={[-pitch, 0, 0]}
+        material={mats.railingGlass}
+      >
+        <boxGeometry args={[0.06, 2.95, diag - 0.25]} />
+      </mesh>
+      <mesh
+        position={[wx(x1 - 0.05), elevBottom + halfRise * 0.5 + 3.02, wz((y0 + landY0) * 0.5)]}
+        rotation={[-pitch, 0, 0]}
+        material={mats.bronzeMetal}
+      >
+        <boxGeometry args={[0.1, 0.1, diag - 0.15]} />
+      </mesh>
+
+      {/* PANORAMIC WEST HALF-LANDING (180-deg Switchback Deck overlooking West Main-Road Lantern!) */}
+      <group position={[wx(landCx), landY, wz(landCz)]}>
+        <mesh position={[0, -0.16, 0]} material={mats.charcoalMetal} castShadow receiveShadow>
+          <boxGeometry args={[landW, 0.32, landD]} />
+        </mesh>
+        <mesh position={[0, 0.05, 0]} material={mats.teakRich} receiveShadow>
+          <boxGeometry args={[landW - 0.14, 0.1, landD - 0.12]} />
+        </mesh>
+        <mesh position={[landW * 0.5 - 0.04, 1.55, 0]} material={mats.railingGlass}>
+          <boxGeometry args={[0.06, 3.0, landD]} />
+        </mesh>
+        <mesh position={[landW * 0.5 - 0.04, 3.06, 0]} material={mats.bronzeMetal}>
+          <boxGeometry args={[0.1, 0.1, landD + 0.06]} />
+        </mesh>
+      </group>
+
+      {/* FLIGHT 2 (WEST OUTER HALF: Climbs South landY0 -> North y0 to Upper Landing!) */}
+      {[f2Cx - f2W * 0.44, f2Cx + f2W * 0.44].map((sx, idx) => (
+        <mesh
+          key={`u-f2-str-${idx}`}
+          position={[wx(sx), landY + halfRise * 0.5 - 0.16, wz((y0 + landY0) * 0.5)]}
+          rotation={[pitch, 0, 0]}
+          material={mats.charcoalMetal}
+          castShadow
+        >
+          <boxGeometry args={[0.11, 0.42, diag - 0.2]} />
+        </mesh>
+      ))}
+      {Array.from({ length: stepsPerFlight }).map((_, s) => {
+        const ty = landY + (s + 0.85) * riserH;
+        const tz = landY0 - (s + 0.5) * treadD;
+        return (
+          <group key={`u-f2-${s}`}>
+            <mesh position={[wx(f2Cx), ty, wz(tz)]} material={mats.charcoalMetal} castShadow receiveShadow>
+              <boxGeometry args={[f2W, 0.12, treadD + 0.06]} />
+            </mesh>
+            <mesh position={[wx(f2Cx), ty + 0.09, wz(tz)]} material={mats.teakRich} receiveShadow>
+              <boxGeometry args={[f2W - 0.1, 0.08, treadD - 0.02]} />
+            </mesh>
+            <mesh position={[wx(f2Cx), ty - 0.08, wz(tz + treadD * 0.34)]} material={mats.ledWarm}>
+              <boxGeometry args={[f2W - 0.32, 0.04, 0.06]} />
+            </mesh>
+          </group>
+        );
+      })}
+      {/* Center Spine Glass Guardrail & Bronze Handrail along midX on Flight 2 */}
+      <mesh
+        position={[wx(midX), landY + halfRise * 0.5 + 1.45, wz((y0 + landY0) * 0.5)]}
+        rotation={[pitch, 0, 0]}
+        material={mats.railingGlass}
+      >
+        <boxGeometry args={[0.06, 2.75, diag - 0.35]} />
+      </mesh>
+      <mesh
+        position={[wx(midX), landY + halfRise * 0.5 + 2.84, wz((y0 + landY0) * 0.5)]}
+        rotation={[pitch, 0, 0]}
+        material={mats.bronzeMetal}
+      >
+        <boxGeometry args={[0.1, 0.1, diag - 0.25]} />
+      </mesh>
+    </group>
+  );
+};
+
 /** 1:1 BIM-Synced Qibla-Compliant 3D Bed (Headboard STRICTLY NORTH -> Feet SOUTH, ZERO feet West!) */
 const BimBed3D: React.FC<{
   bed: BimBed;
@@ -1060,13 +1201,14 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
 
   // SINGLE SOURCE OF TRUTH — 100% locked to 2D AutoCAD sheets A-101..A-104!
   const bim = useMemo(() => buildBimModel(state), [state]);
-  const { env, floors, parking, gfStair, upperStair } = bim;
+  const { env, floors, parking, gfStair, upperStair, uStair, poolPos, livingLayout } = bim;
   const mep = state.geometry.mep;
 
   const { xW, xE, xStW, yA, yC, yD, yE, coreW, heights } = env;
   const midX = (xW + xE) * 0.5;
   const atrium = (floors.f2.atriumVoid ?? floors.f2.chimneyVoid)!;
   const isVerdantCFrame = bim.modelId === 'verdant_cframe';
+  const isEastTv = livingLayout === 'east_tv';
   const extWallMat = isVerdantCFrame ? mats.concreteWarm : mats.concrete;
 
   const eGF = PLINTH_Y;
@@ -1094,13 +1236,17 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
 
   // Exact cutout floor slabs synced to each floor's bespoke stair opening & 2F Atrium Void!
   const { plinthGeo, f1SlabGeo, f2SlabGeo, rfSlabGeo, windGeos } = useMemo(() => {
-    // 1F slab hole clears GF L-stair East flight (y=22.0..33.8) + compact NE headroom pocket (x=16.0..19.2, y=22.0..25.4)
-    const gfEastHole = { hx0: gfStair.f2X0 - 0.04, hx1: gfStair.f2X1, hy0: gfStair.f1Y0, hy1: gfStair.f2Y1 };
-    // 2F & 3F slab holes clear Upper Ribbon stair strictly from y = 21.5..33.8 -> 8'-0"+ headroom under y = 21.5 & solid 2F Sky-Bridge + 3F Spa Bath 5!
-    const upperStairHole = { hx0: upperStair.x0 - 0.04, hx1: upperStair.x1, hy0: yC, hy1: upperStair.y1 };
+    const uHole = uStair
+      ? { hx0: uStair.x0 - 0.04, hx1: uStair.x1 + 0.04, hy0: uStair.y0 - 0.05, hy1: uStair.y1 + 0.04 }
+      : null;
+    // 1F slab hole clears GF L-stair East flight (V1/V2) OR West U-Stair shaft (V3)
+    const gfHole = uHole ?? { hx0: gfStair.f2X0 - 0.04, hx1: gfStair.f2X1, hy0: gfStair.f1Y0, hy1: gfStair.f2Y1 };
+    // 2F & 3F slab holes clear Upper Ribbon stair (V1/V2) OR West U-Stair shaft (V3)
+    const upperStairHole = uHole ?? { hx0: upperStair.x0 - 0.04, hx1: upperStair.x1, hy0: yC, hy1: upperStair.y1 };
     const atriumHole = { hx0: atrium.x0, hx1: atrium.x1, hy0: atrium.y0, hy1: atrium.y1 };
     const atrCx = (atrium.x0 + atrium.x1) * 0.5;
     const atrCz = (atrium.y0 + atrium.y1) * 0.5;
+    const stackX = uStair ? uStair.midX : xStW + 1.8;
 
     const wCurves = [
       {
@@ -1123,10 +1269,10 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
       },
       {
         pts: [
-          new THREE.Vector3(wx(16), 18, wz(18)),
+          new THREE.Vector3(wx(16), 18, wz(atrCz + 4)),
           new THREE.Vector3(wx(atrCx), 30, wz(atrCz)),
-          new THREE.Vector3(wx(xStW + 1.8), 40, wz((yC + yD) * 0.5)),
-          new THREE.Vector3(wx(xStW + 1.8), 55, wz((yC + yD) * 0.5)),
+          new THREE.Vector3(wx(stackX), 40, wz((yC + yD) * 0.5)),
+          new THREE.Vector3(wx(stackX), 55, wz((yC + yD) * 0.5)),
         ],
         color: '#fbbf24',
       },
@@ -1137,12 +1283,12 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
 
     return {
       plinthGeo: makeCutoutSlabGeo(xW - 0.3, xE + 0.3, yA - 0.5, yE + 3.6, PLINTH_Y),
-      f1SlabGeo: makeCutoutSlabGeo(xW - 0.3, xE + 0.3, yA, yE, 0.9, [gfEastHole]),
+      f1SlabGeo: makeCutoutSlabGeo(xW - 0.3, xE + 0.3, yA, yE, 0.9, [gfHole]),
       f2SlabGeo: makeCutoutSlabGeo(xW - 0.3, xE + 0.3, yA, yE, 0.9, [upperStairHole, atriumHole]),
       rfSlabGeo: makeCutoutSlabGeo(xW - 0.3, xE + 0.3, yA, yE + 0.6, 0.95, [upperStairHole]),
       windGeos: wCurves,
     };
-  }, [xW, xE, xStW, yA, yC, yD, yE, gfStair, upperStair, atrium]);
+  }, [xW, xE, xStW, yA, yC, yD, yE, gfStair, upperStair, uStair, atrium]);
 
   const rampLen = yA - 0.5;
   const rampX0 = parking.archX0;
@@ -1151,8 +1297,10 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
   const atrCx = (atrium.x0 + atrium.x1) * 0.5;
   const atrCz = (atrium.y0 + atrium.y1) * 0.5;
   const pSpec = state.geometry.pool_ft;
-  const pCx = wx(xW + 1.2 + pSpec.w * 0.5);
-  const pCz = wz(yD + 1.6 + pSpec.l * 0.5);
+  const pOriginX = poolPos ? poolPos.x : xW + 1.2;
+  const pOriginY = poolPos ? poolPos.y : yD + 1.6;
+  const pCx = wx(pOriginX + pSpec.w * 0.5);
+  const pCz = wz(pOriginY + pSpec.l * 0.5);
   const pDepth = 4.0;
 
   // V3 Verdant C-Frame: 3 Interlocking Catenary Curved Gold/Warm-LED Ribbon Arc Loops suspended in 23'-0" Biophilic Atrium!
@@ -1294,16 +1442,34 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
               <BimBath3D key={bt.id} bath={bt} elev={eGF + 0.12} mats={mats} />
             ))}
 
-            <GfLobbyLStaircase stair={gfStair} elevBottom={eGF + 0.1} storyH={heights.gf} mats={mats} />
+            {uStair ? (
+              <SwitchbackUStaircase stair={uStair} elevBottom={eGF + 0.1} storyH={heights.gf} mats={mats} />
+            ) : (
+              <GfLobbyLStaircase stair={gfStair} elevBottom={eGF + 0.1} storyH={heights.gf} mats={mats} />
+            )}
           </group>
 
           {/* ---------- FIRST FLOOR (+14'-0" · GRAND 12'-0" CEILING · SHEET A-102) ---------- */}
           {showF1 && (
             <group>
               <mesh geometry={f1SlabGeo} material={mats.concrete} position={[0, e1F, 0]} castShadow receiveShadow />
-              <mesh position={[wx((xW + xStW) * 0.5), e1F + 0.91, wz((yA + yE) * 0.5)]} material={mats.floorTile} receiveShadow>
-                <boxGeometry args={[xStW - xW - 0.3, 0.06, yE - yA - 0.4]} />
-              </mesh>
+              {uStair ? (
+                <group>
+                  <mesh position={[wx(midX), e1F + 0.91, wz((yA + yC) * 0.5)]} material={mats.floorTile} receiveShadow>
+                    <boxGeometry args={[coreW - 0.4, 0.06, yC - yA - 0.3]} />
+                  </mesh>
+                  <mesh position={[wx((uStair.x1 + xE) * 0.5), e1F + 0.91, wz((yC + yE) * 0.5)]} material={mats.floorTile} receiveShadow>
+                    <boxGeometry args={[xE - uStair.x1 - 0.3, 0.06, yE - yC - 0.3]} />
+                  </mesh>
+                  <mesh position={[wx((xW + uStair.x1) * 0.5), e1F + 0.91, wz((yD + yE) * 0.5)]} material={mats.floorTile} receiveShadow>
+                    <boxGeometry args={[uStair.x1 - xW - 0.3, 0.06, yE - yD - 0.3]} />
+                  </mesh>
+                </group>
+              ) : (
+                <mesh position={[wx((xW + xStW) * 0.5), e1F + 0.91, wz((yA + yE) * 0.5)]} material={mats.floorTile} receiveShadow>
+                  <boxGeometry args={[xStW - xW - 0.3, 0.06, yE - yA - 0.4]} />
+                </mesh>
+              )}
 
               {/* Exact BIM 1F Walls, Windows & Doors */}
               <BimFloorArchitecture
@@ -1316,52 +1482,92 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 exteriorMat={extWallMat}
               />
 
-              {/* 1F Grand 12' Living Lounge (SOLID West TV Wall — ZERO stupid balcony behind TV!) + Glass-Divided Chef's Kitchen */}
+              {/* 1F Grand Living Lounge: V3 East Fluted-Walnut TV Wall (Zero West Glare!) vs V1/V2 West TV Wall */}
               <group position={[0, e1F + 0.94, 0]}>
-                {/* Fluted Burma-Teak 75" TV Feature Wall mounted flush on SOLID Insulated West AAC Wall */}
-                <mesh position={[wx(xW + 0.85), 5.3, wz(yA + 8.0)]} material={mats.teakSoffit}>
-                  <boxGeometry args={[0.45, 10.4, 9.6]} />
-                </mesh>
-                <mesh position={[wx(xW + 1.12), 5.2, wz(yA + 8.0)]} material={mats.ledWarm}>
-                  <boxGeometry args={[0.08, 4.0, 7.0]} />
-                </mesh>
-                <mesh position={[wx(xW + 1.2), 5.2, wz(yA + 8.0)]} material={mats.charcoalMetal}>
-                  <boxGeometry args={[0.15, 3.7, 6.7]} />
-                </mesh>
-                <mesh position={[wx(xW + 1.75), 0.8, wz(yA + 8.0)]} material={mats.basaltStep}>
-                  <boxGeometry args={[1.55, 1.55, 9.2]} />
-                </mesh>
+                {isEastTv ? (
+                  <group>
+                    {/* Fluted-Walnut 75" TV Feature Wall mounted flush on EAST Wall (hidden during East Cutaway for clear interior view!) */}
+                    {!cutaway && (
+                      <group>
+                        <mesh position={[wx(xE - 0.85), 5.3, wz(yA + 7.6)]} material={mats.walnutSlat}>
+                          <boxGeometry args={[0.45, 10.2, 9.4]} />
+                        </mesh>
+                        <mesh position={[wx(xE - 1.12), 5.2, wz(yA + 7.6)]} material={mats.ledWarm}>
+                          <boxGeometry args={[0.08, 4.0, 7.0]} />
+                        </mesh>
+                        <mesh position={[wx(xE - 1.2), 5.2, wz(yA + 7.6)]} material={mats.charcoalMetal}>
+                          <boxGeometry args={[0.15, 3.7, 6.7]} />
+                        </mesh>
+                        <mesh position={[wx(xE - 1.75), 0.8, wz(yA + 7.6)]} material={mats.basaltStep}>
+                          <boxGeometry args={[1.55, 1.55, 9.0]} />
+                        </mesh>
+                      </group>
+                    )}
+                    {/* East-Facing Sculpted L-Sectional Sofa positioned cleanly along West Living Zone */}
+                    <mesh position={[wx(xW + 3.2), 1.2, wz(yA + 6.8)]} material={mats.sofa} castShadow>
+                      <boxGeometry args={[2.9, 2.35, 8.6]} />
+                    </mesh>
+                    <mesh position={[wx(xW + 5.8), 1.2, wz(yA + 9.8)]} material={mats.sofa} castShadow>
+                      <boxGeometry args={[8.0, 2.35, 2.8]} />
+                    </mesh>
+                    <mesh position={[wx(xW + 4.2), 1.95, wz(yA + 5.0)]} material={mats.terracottaCloth}>
+                      <boxGeometry args={[1.05, 1.1, 1.3]} />
+                    </mesh>
+                    <mesh position={[wx(xW + 4.2), 1.95, wz(yA + 8.6)]} material={mats.sageCloth}>
+                      <boxGeometry args={[1.05, 1.1, 1.3]} />
+                    </mesh>
+                    <mesh position={[wx(midX - 0.8), 0.55, wz(yA + 6.6)]} scale={[0.85, 1.0, 1.45]} material={mats.quartz}>
+                      <cylinderGeometry args={[1.95, 1.8, 1.08, 24]} />
+                    </mesh>
+                  </group>
+                ) : (
+                  <group>
+                    {/* Fluted Burma-Teak 75" TV Feature Wall mounted flush on SOLID Insulated West AAC Wall */}
+                    <mesh position={[wx(xW + 0.85), 5.3, wz(yA + 8.0)]} material={mats.teakSoffit}>
+                      <boxGeometry args={[0.45, 10.4, 9.6]} />
+                    </mesh>
+                    <mesh position={[wx(xW + 1.12), 5.2, wz(yA + 8.0)]} material={mats.ledWarm}>
+                      <boxGeometry args={[0.08, 4.0, 7.0]} />
+                    </mesh>
+                    <mesh position={[wx(xW + 1.2), 5.2, wz(yA + 8.0)]} material={mats.charcoalMetal}>
+                      <boxGeometry args={[0.15, 3.7, 6.7]} />
+                    </mesh>
+                    <mesh position={[wx(xW + 1.75), 0.8, wz(yA + 8.0)]} material={mats.basaltStep}>
+                      <boxGeometry args={[1.55, 1.55, 9.2]} />
+                    </mesh>
 
-                {/* Sculpted L-Sectional Sofa positioned cleanly West of the East Ribbon Stair gallery (5'-0" open arrival aisle!) */}
-                <mesh position={[wx(xStW - 3.4), 1.2, wz(yA + 7.0)]} material={mats.sofa} castShadow>
-                  <boxGeometry args={[2.9, 2.35, 8.8]} />
-                </mesh>
-                <mesh position={[wx(xStW - 6.1), 1.2, wz(yA + 10.0)]} material={mats.sofa} castShadow>
-                  <boxGeometry args={[8.2, 2.35, 2.8]} />
-                </mesh>
-                <mesh position={[wx(xStW - 4.4), 1.95, wz(yA + 5.0)]} material={mats.terracottaCloth}>
-                  <boxGeometry args={[1.05, 1.1, 1.3]} />
-                </mesh>
-                <mesh position={[wx(xStW - 4.4), 1.95, wz(yA + 8.8)]} material={mats.sageCloth}>
-                  <boxGeometry args={[1.05, 1.1, 1.3]} />
-                </mesh>
-                <mesh position={[wx(xW + 7.8), 0.55, wz(yA + 6.6)]} scale={[0.85, 1.0, 1.45]} material={mats.quartz}>
-                  <cylinderGeometry args={[2.0, 1.85, 1.08, 24]} />
-                </mesh>
+                    {/* Sculpted L-Sectional Sofa positioned cleanly West of the East Ribbon Stair gallery (5'-0" open arrival aisle!) */}
+                    <mesh position={[wx(xStW - 3.4), 1.2, wz(yA + 7.0)]} material={mats.sofa} castShadow>
+                      <boxGeometry args={[2.9, 2.35, 8.8]} />
+                    </mesh>
+                    <mesh position={[wx(xStW - 6.1), 1.2, wz(yA + 10.0)]} material={mats.sofa} castShadow>
+                      <boxGeometry args={[8.2, 2.35, 2.8]} />
+                    </mesh>
+                    <mesh position={[wx(xStW - 4.4), 1.95, wz(yA + 5.0)]} material={mats.terracottaCloth}>
+                      <boxGeometry args={[1.05, 1.1, 1.3]} />
+                    </mesh>
+                    <mesh position={[wx(xStW - 4.4), 1.95, wz(yA + 8.8)]} material={mats.sageCloth}>
+                      <boxGeometry args={[1.05, 1.1, 1.3]} />
+                    </mesh>
+                    <mesh position={[wx(xW + 7.8), 0.55, wz(yA + 6.6)]} scale={[0.85, 1.0, 1.45]} material={mats.quartz}>
+                      <cylinderGeometry args={[2.0, 1.85, 1.08, 24]} />
+                    </mesh>
+                  </group>
+                )}
 
                 {/* Architectural Structural End-Post C-C2 receiving 1F Sliding Glass Divider cleanly */}
                 <mesh position={[wx(env.xC2), wallHF1 * 0.5, wz(yC)]} material={isVerdantCFrame ? mats.charcoalMetal : mats.concrete} castShadow receiveShadow>
                   <boxGeometry args={[0.83, wallHF1, 0.83]} />
                 </mesh>
 
-                {/* V3 Verdant C-Frame: Bold Matte-Black Architectural Portal Frame along Grid C separating Living & Fluted-Oak Kitchen! */}
+                {/* V3 Verdant C-Frame: Bold Matte-Black Architectural Portal Frame along Grid C separating Living & Central Atrium Kitchen! */}
                 {isVerdantCFrame && (
                   <group>
-                    <mesh position={[wx((xW + xStW) * 0.5), wallHF1 - 0.55, wz(yC)]} material={mats.charcoalMetal} castShadow>
-                      <boxGeometry args={[xStW - xW - 0.5, 1.1, 0.92]} />
+                    <mesh position={[wx((env.xSp + xE) * 0.5), wallHF1 - 0.55, wz(yC)]} material={mats.charcoalMetal} castShadow>
+                      <boxGeometry args={[xE - env.xSp - 0.5, 1.05, 0.88]} />
                     </mesh>
-                    <mesh position={[wx(xStW - 0.45), wallHF1 * 0.5, wz(yC)]} material={mats.charcoalMetal} castShadow>
-                      <boxGeometry args={[0.72, wallHF1, 0.92]} />
+                    <mesh position={[wx(xE - 4.2), wallHF1 * 0.5, wz(yC)]} material={mats.charcoalMetal} castShadow>
+                      <boxGeometry args={[0.62, wallHF1, 0.88]} />
                     </mesh>
                   </group>
                 )}
@@ -1391,18 +1597,18 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                       <mesh position={[wx(retX + retW * 0.5), 2.9, wz(retY + retH * 0.5)]} material={mats.quartz}>
                         <boxGeometry args={[retW + 0.08, 0.2, retH + 0.08]} />
                       </mesh>
-                      {/* Sleek Tall Oven/Pantry Tower on South Return */}
-                      <mesh position={[wx(retX + retW - 1.3), 4.0, wz(retY + retH * 0.5)]} material={mats.teakSoffit} castShadow>
-                        <boxGeometry args={[2.3, 8.0, retH]} />
+                      {/* Sleek Tall Oven/Pantry Tower on South Return (West end for East-Wall Kitchen vs East end for West-Wall Kitchen) */}
+                      <mesh position={[wx(rx > midX ? retX + 1.15 : retX + retW - 1.3), 4.0, wz(retY + retH * 0.5)]} material={mats.teakSoffit} castShadow>
+                        <boxGeometry args={[2.1, 8.0, retH]} />
                       </mesh>
-                      <mesh position={[wx(retX + retW - 1.3), 4.3, wz(retY - 0.04)]} material={mats.charcoalMetal}>
-                        <boxGeometry args={[1.6, 1.8, 0.08]} />
+                      <mesh position={[wx(rx > midX ? retX + 1.15 : retX + retW - 1.3), 4.3, wz(retY - 0.04)]} material={mats.charcoalMetal}>
+                        <boxGeometry args={[1.5, 1.8, 0.08]} />
                       </mesh>
                       {/* Double-Door Brushed Dark Stainless Refrigerator (REF) */}
                       <mesh position={[wx(fx + fw * 0.5), 3.3, wz(fy + fh * 0.5)]} material={mats.charcoalMetal} castShadow>
                         <boxGeometry args={[fw, 6.6, fh]} />
                       </mesh>
-                      <mesh position={[wx(fx + fw + 0.04), 3.4, wz(fy + fh * 0.5)]} material={mats.bronzeMetal}>
+                      <mesh position={[wx(rx > midX ? fx - 0.04 : fx + fw + 0.04), 3.4, wz(fy + fh * 0.5)]} material={mats.bronzeMetal}>
                         <boxGeometry args={[0.06, 2.2, 0.14]} />
                       </mesh>
                       {/* 4-Burner Glass Cooktop (HOB) + Stainless Range Hood */}
@@ -1463,14 +1669,22 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                         </mesh>
                       ))}
                       {k.diningChairs.map(([chx, chy], idx) => {
-                        const isWest = idx < 3;
+                        const isHorizTable = dw > dh;
+                        const isFirstSide = idx < 3;
                         return (
                           <group key={idx} position={[wx(chx), 0, wz(chy)]}>
                             <mesh position={[0, 1.48, 0]} material={mats.sofa} castShadow>
-                              <boxGeometry args={[1.1, 0.22, 1.25]} />
+                              <boxGeometry args={[isHorizTable ? 1.25 : 1.1, 0.22, isHorizTable ? 1.1 : 1.25]} />
                             </mesh>
-                            <mesh position={[isWest ? -0.48 : 0.48, 2.18, 0]} material={mats.teakRich}>
-                              <boxGeometry args={[0.16, 1.35, 1.2]} />
+                            <mesh
+                              position={[
+                                isHorizTable ? 0 : isFirstSide ? -0.48 : 0.48,
+                                2.18,
+                                isHorizTable ? (isFirstSide ? -0.48 : 0.48) : 0,
+                              ]}
+                              material={mats.teakRich}
+                            >
+                              <boxGeometry args={[isHorizTable ? 1.2 : 0.16, 1.35, isHorizTable ? 0.16 : 1.2]} />
                             </mesh>
                             {[-0.42, 0.42].map((lx) =>
                               [-0.48, 0.48].map((lz) => (
@@ -1553,7 +1767,11 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 );
               })()}
 
-              <CantileverGlassStaircase stair={upperStair} elevBottom={e1F + 0.9} storyH={heights.f1} mats={mats} />
+              {uStair ? (
+                <SwitchbackUStaircase stair={uStair} elevBottom={e1F + 0.9} storyH={heights.f1} mats={mats} />
+              ) : (
+                <CantileverGlassStaircase stair={upperStair} elevBottom={e1F + 0.9} storyH={heights.f1} mats={mats} />
+              )}
             </group>
           )}
 
@@ -1561,13 +1779,34 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
           {showF2 && (
             <group>
               <mesh geometry={f2SlabGeo} material={mats.concrete} position={[0, e2F, 0]} castShadow receiveShadow />
-              {/* Frameless Glass Guardrail along South 4'-1" Sky-Bridge overlooking 23'-6" (V1) / 22'-6" (V2) Open-Ceiling Lounge */}
-              <mesh position={[wx((atrium.x0 + atrium.x1) * 0.5), e2F + 0.9 + 1.75, wz(atrium.y1)]} material={mats.railingGlass}>
-                <boxGeometry args={[atrium.x1 - atrium.x0, 3.5, 0.1]} />
-              </mesh>
-              <mesh position={[wx((atrium.x0 + atrium.x1) * 0.5), e2F + 0.9 + 3.52, wz(atrium.y1)]} material={mats.bronzeMetal}>
-                <boxGeometry args={[atrium.x1 - atrium.x0 + 0.1, 0.1, 0.2]} />
-              </mesh>
+              {/* Frameless Glass Sky-Bridge Guardrail overlooking 23' Open-Ceiling Atrium */}
+              {uStair ? (
+                <group>
+                  {/* West Sky-Bridge Edge overlooking 23'-0" Central Atrium Dining */}
+                  <mesh position={[wx(atrium.x0), e2F + 0.9 + 1.75, wz((atrium.y0 + atrium.y1) * 0.5)]} material={mats.railingGlass}>
+                    <boxGeometry args={[0.1, 3.5, atrium.y1 - atrium.y0]} />
+                  </mesh>
+                  <mesh position={[wx(atrium.x0), e2F + 0.9 + 3.52, wz((atrium.y0 + atrium.y1) * 0.5)]} material={mats.bronzeMetal}>
+                    <boxGeometry args={[0.2, 0.1, atrium.y1 - atrium.y0 + 0.1]} />
+                  </mesh>
+                  {/* South Atrium Edge along SE Vestibule (from atrium.x0 to Bath 4 West wall) */}
+                  <mesh position={[wx((atrium.x0 + Math.min(atrium.x1, xE - 6.8)) * 0.5), e2F + 0.9 + 1.75, wz(atrium.y1)]} material={mats.railingGlass}>
+                    <boxGeometry args={[Math.max(2.6, Math.min(atrium.x1, xE - 6.8) - atrium.x0), 3.5, 0.1]} />
+                  </mesh>
+                  <mesh position={[wx((atrium.x0 + Math.min(atrium.x1, xE - 6.8)) * 0.5), e2F + 0.9 + 3.52, wz(atrium.y1)]} material={mats.bronzeMetal}>
+                    <boxGeometry args={[Math.max(2.6, Math.min(atrium.x1, xE - 6.8) - atrium.x0) + 0.1, 0.1, 0.2]} />
+                  </mesh>
+                </group>
+              ) : (
+                <group>
+                  <mesh position={[wx((atrium.x0 + atrium.x1) * 0.5), e2F + 0.9 + 1.75, wz(atrium.y1)]} material={mats.railingGlass}>
+                    <boxGeometry args={[atrium.x1 - atrium.x0, 3.5, 0.1]} />
+                  </mesh>
+                  <mesh position={[wx((atrium.x0 + atrium.x1) * 0.5), e2F + 0.9 + 3.52, wz(atrium.y1)]} material={mats.bronzeMetal}>
+                    <boxGeometry args={[atrium.x1 - atrium.x0 + 0.1, 0.1, 0.2]} />
+                  </mesh>
+                </group>
+              )}
 
               {/* Exact BIM 2F Walls, Windows & Doors */}
               <BimFloorArchitecture
@@ -1647,7 +1886,11 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 <BimBath3D key={bt.id} bath={bt} elev={e2F + 0.94} mats={mats} />
               ))}
 
-              <HarpCableSkyStaircase stair={upperStair} elevBottom={e2F + 0.9} storyH={heights.f2} mats={mats} />
+              {uStair ? (
+                <SwitchbackUStaircase stair={uStair} elevBottom={e2F + 0.9} storyH={heights.f2} mats={mats} />
+              ) : (
+                <HarpCableSkyStaircase stair={upperStair} elevBottom={e2F + 0.9} storyH={heights.f2} mats={mats} />
+              )}
             </group>
           )}
 
@@ -1670,18 +1913,35 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 envBounds={envBounds}
                 exteriorMat={extWallMat}
               />
-              {/* 3F Frameless Glass & Bronze Stairwell Arrival Balustrade (Guards y = 21.5..33.8 drop cleanly!) */}
-              <group>
-                <mesh position={[wx(upperStair.x0), eRF + 0.95 + 1.7, wz((yC + upperStair.y1) * 0.5)]} material={mats.railingGlass}>
-                  <boxGeometry args={[0.08, 3.4, upperStair.y1 - yC]} />
-                </mesh>
-                <mesh position={[wx(upperStair.x0), eRF + 0.95 + 3.42, wz((yC + upperStair.y1) * 0.5)]} material={mats.bronzeMetal}>
-                  <boxGeometry args={[0.1, 0.1, upperStair.y1 - yC + 0.1]} />
-                </mesh>
-              </group>
+              {/* 3F Frameless Glass & Bronze Stairwell Arrival Balustrade */}
+              {uStair ? (
+                <group>
+                  <mesh position={[wx(uStair.x1), eRF + 0.95 + 1.7, wz((uStair.y0 + uStair.y1) * 0.5)]} material={mats.railingGlass}>
+                    <boxGeometry args={[0.08, 3.4, uStair.y1 - uStair.y0]} />
+                  </mesh>
+                  <mesh position={[wx(uStair.x1), eRF + 0.95 + 3.42, wz((uStair.y0 + uStair.y1) * 0.5)]} material={mats.bronzeMetal}>
+                    <boxGeometry args={[0.1, 0.1, uStair.y1 - uStair.y0 + 0.1]} />
+                  </mesh>
+                  <mesh position={[wx((uStair.midX + uStair.x1) * 0.5), eRF + 0.95 + 1.7, wz(uStair.y0)]} material={mats.railingGlass}>
+                    <boxGeometry args={[uStair.x1 - uStair.midX, 3.4, 0.08]} />
+                  </mesh>
+                  <mesh position={[wx((uStair.midX + uStair.x1) * 0.5), eRF + 0.95 + 3.42, wz(uStair.y0)]} material={mats.bronzeMetal}>
+                    <boxGeometry args={[uStair.x1 - uStair.midX + 0.1, 0.1, 0.1]} />
+                  </mesh>
+                </group>
+              ) : (
+                <group>
+                  <mesh position={[wx(upperStair.x0), eRF + 0.95 + 1.7, wz((yC + upperStair.y1) * 0.5)]} material={mats.railingGlass}>
+                    <boxGeometry args={[0.08, 3.4, upperStair.y1 - yC]} />
+                  </mesh>
+                  <mesh position={[wx(upperStair.x0), eRF + 0.95 + 3.42, wz((yC + upperStair.y1) * 0.5)]} material={mats.bronzeMetal}>
+                    <boxGeometry args={[0.1, 0.1, upperStair.y1 - yC + 0.1]} />
+                  </mesh>
+                </group>
+              )}
               <pointLight position={[wx(midX), eRF + 7.5, wz(yA + 6.0)]} color="#ffdfa8" intensity={42} distance={34} decay={1.4} />
 
-              {/* Exact BIM 3F Penthouse Bed 6 (225 sf, Feet SOUTH!), LUXURY BIR-6, Spa Bath 6 & Pool Powder */}
+              {/* Exact BIM 3F Penthouse Bed 6, LUXURY BIR-6 & Spa Bath 5 */}
               {floors.roof.robes.map((r) => (
                 <BimRobe3D key={r.id} robe={r} elev={eRF + 0.98} heightFt={wallHRF} mats={mats} />
               ))}
@@ -1692,15 +1952,31 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
                 <BimBath3D key={bt.id} bath={bt} elev={eRF + 0.98} mats={mats} />
               ))}
 
-              {/* 3F Sky Pool Lounge Bar & Sofa (Synced 1:1 to A-104!) */}
-              <mesh position={[wx(xW + 1.9), eRF + 2.5, wz(yC + 5.4)]} material={mats.teakRich} castShadow>
-                <boxGeometry args={[2.2, 3.0, 7.2]} />
-              </mesh>
-              <mesh position={[wx(xW + 9.2), eRF + 2.1, wz(yC + 3.8)]} material={mats.sofa} castShadow>
-                <boxGeometry args={[6.8, 2.2, 2.8]} />
-              </mesh>
+              {/* 3F Sky Pool Lounge Bar & Sofa (V3 East Sky Bar vs V1/V2 West Sky Bar) */}
+              {uStair ? (
+                <group>
+                  <mesh position={[wx(xE - 1.9), eRF + 2.5, wz(yC + 6.4)]} material={mats.teakRich} castShadow>
+                    <boxGeometry args={[2.1, 3.0, 6.8]} />
+                  </mesh>
+                  <mesh position={[wx(xE - 1.9), eRF + 4.05, wz(yC + 6.4)]} material={mats.quartz}>
+                    <boxGeometry args={[2.25, 0.16, 6.95]} />
+                  </mesh>
+                  <mesh position={[wx(env.xSp + 2.5), eRF + 2.1, wz(yC + 3.4)]} material={mats.sofa} castShadow>
+                    <boxGeometry args={[5.8, 2.2, 2.7]} />
+                  </mesh>
+                </group>
+              ) : (
+                <group>
+                  <mesh position={[wx(xW + 1.9), eRF + 2.5, wz(yC + 5.4)]} material={mats.teakRich} castShadow>
+                    <boxGeometry args={[2.2, 3.0, 7.2]} />
+                  </mesh>
+                  <mesh position={[wx(xW + 9.2), eRF + 2.1, wz(yC + 3.8)]} material={mats.sofa} castShadow>
+                    <boxGeometry args={[6.8, 2.2, 2.8]} />
+                  </mesh>
+                </group>
+              )}
 
-              {/* 6-Column Glass-Edge Rooftop Infinity Lap Pool + Teak Sun Deck (Synced 1:1 to A-104!) */}
+              {/* Rooftop Glass-Edge Infinity Pool + Teak Sun Deck (V3 West-Edge N-S Lap Pool + 194 sf East Sun-Lounger Deck!) */}
               <mesh position={[wx(midX), eRF + 1.15, wz((yD + yE) * 0.5)]} material={mats.teakSoffit} receiveShadow>
                 <boxGeometry args={[coreW + 1.0, 0.42, yE - yD + 1.6]} />
               </mesh>
@@ -1722,6 +1998,36 @@ export const InteriorAndStructure: React.FC<InteriorAndStructureProps> = ({
               <mesh ref={poolWaterRef} position={[pCx, eRF + 1.1 + pDepth - 0.22, pCz]} material={mats.poolWater}>
                 <boxGeometry args={[pSpec.w - 0.1, 0.26, pSpec.l - 0.1]} />
               </mesh>
+
+              {/* V3 Resort East-South 194 sf Teak Sun-Lounger & BBQ Deck beside West-Edge Lap Pool */}
+              {poolPos && (
+                <group position={[0, eRF + 1.38, 0]}>
+                  {[0, 1].map((li) => {
+                    const lx = env.xSp + 2.4 + li * 4.2;
+                    const ly = yD + 7.2;
+                    return (
+                      <group key={`v3-lounger-${li}`} position={[wx(lx), 0, wz(ly)]}>
+                        <mesh position={[0, 0.45, 0]} material={mats.teakRich} castShadow>
+                          <boxGeometry args={[2.3, 0.45, 6.2]} />
+                        </mesh>
+                        <mesh position={[0, 0.82, 0.4]} material={mats.linen} receiveShadow>
+                          <boxGeometry args={[2.1, 0.32, 4.6]} />
+                        </mesh>
+                        <mesh position={[0, 1.38, -2.1]} rotation={[0.45, 0, 0]} material={mats.linen} castShadow>
+                          <boxGeometry args={[2.1, 0.3, 1.8]} />
+                        </mesh>
+                      </group>
+                    );
+                  })}
+                  {/* Resort Outdoor BBQ & Stone Drink Counter along East Deck Edge */}
+                  <mesh position={[wx(xE - 1.2), 1.45, wz(yD + 12.6)]} material={mats.basaltMatte} castShadow>
+                    <boxGeometry args={[1.9, 2.9, 5.2]} />
+                  </mesh>
+                  <mesh position={[wx(xE - 1.2), 2.96, wz(yD + 12.6)]} material={mats.quartz}>
+                    <boxGeometry args={[2.0, 0.14, 5.3]} />
+                  </mesh>
+                </group>
+              )}
             </group>
           )}
         </group>

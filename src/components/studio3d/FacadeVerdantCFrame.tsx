@@ -323,20 +323,23 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
   const showF2 = slice === 'all' || slice === 'roof' || slice === 'f2';
   const showRoof = slice === 'all' || slice === 'roof';
 
+  // Aligned East Wet-Wall boundary (2F NE Master Spa Bath 3 & 3F Spa Bath 5!)
+  const xBath3W = isPour ? 16.0 : 15.2;
+
   // 1F Curved-Corner Cream-Travertine C-Frame geometry bounds
   const cBoxEastX = xE - (isPour ? 3.3 : 2.7);
   const cBoxWestX = xW - 0.3;
   const cBoxFrontY = yA - 3.0;
   const cBoxR = 1.85;
 
-  // 2F Left Vertical-Fluted Matte-Charcoal Box bounds (over 23'-0" Biophilic Atrium)
-  const f2BoxX0 = xSp - 0.35;
+  // 2F Left Vertical-Fluted Matte-Charcoal Box bounds (wraps NE Master Spa Bath 3 xBath3W..xE!)
+  const f2BoxX0 = xBath3W - 0.35;
   const f2BoxX1 = xE + 0.12;
   const f2BoxW = f2BoxX1 - f2BoxX0;
   const f2BoxH = heights.f2 + 0.65;
   const f2BoxYBot = e2F - 0.45;
   const f2BoxFrontY = yA - 3.15;
-  const sl1X = xE - (isPour ? 3.1 : 2.7);
+  const sl1X = xE - (isPour ? 3.2 : 2.8);
   const sl1RelX = sl1X - f2BoxX0;
 
   // 3F Oculus & Flying Canopy Roof parameters
@@ -357,7 +360,7 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
     const cBot = makeRoundedLeftSlabGeo(cBoxWestX, cBoxEastX, cBoxFrontY, yA + 0.15, cBoxR, 2.15);
     const cTop = makeRoundedLeftSlabGeo(cBoxWestX, cBoxEastX, cBoxFrontY, yA + 0.15, cBoxR, 1.45);
     const cChk = makeSplayedCurvedCheekGeo(cBoxEastX, cBoxFrontY, yA + 0.15, cBoxR, 2.15, 3.9, heights.f1 + 0.15);
-    const sp2 = makeSplayedStoneCheekGeo(f2BoxX0, xSp - 2.55, yA - 2.65, yA + 0.15, heights.f2 + 0.1);
+    const sp2 = makeSplayedStoneCheekGeo(f2BoxX0, xBath3W - 2.55, yA - 2.65, yA + 0.15, heights.f2 + 0.1);
     const flP = makeFlutedWindowPanelGeo(f2BoxW, f2BoxH, sl1RelX, 1.5, 1.75, 9.65, 3.25);
     const oc = makeOculusCanopyGeos(xW - 1.25, xE + 1.1, yA - 4.15, yD + 1.1, roofPivotY, ocX, ocY);
     return {
@@ -368,17 +371,17 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
       flutedPanelGeo: flP,
       ...oc,
     };
-  }, [cBoxWestX, cBoxEastX, cBoxFrontY, yA, heights.f1, heights.f2, f2BoxX0, xSp, f2BoxW, f2BoxH, sl1RelX, xW, xE, yD, roofPivotY, ocX, ocY]);
+  }, [cBoxWestX, cBoxEastX, cBoxFrontY, yA, heights.f1, heights.f2, f2BoxX0, xBath3W, f2BoxW, f2BoxH, sl1RelX, xW, xE, yD, roofPivotY, ocX, ocY]);
 
   if (xray) return null;
 
   const canopyFrontY = 2.25;
   const canopyDepth = yC - canopyFrontY;
   const frontPierY = parking.archFrontY + parking.archPortalDepth * 0.5;
-  const ohtW = xE - xSp - 1.2;
+  const ohtW = xE - xBath3W - 1.2;
   const ohtL = 6.2;
   const ohtH = 2.4;
-  const ohtX = xSp + ohtW * 0.5 + 0.35;
+  const ohtX = xBath3W + ohtW * 0.5 + 0.35;
   const ohtY = yC + 8.8;
 
   return (
@@ -411,8 +414,8 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
             <boxGeometry args={[0.78, e1F, parking.archPortalDepth]} />
           </mesh>
         ))}
-        {/* Warm Wood Entry Accent Frame behind Carport */}
-        <mesh position={[wx(xW + 3.4), eGF + 4.9, wz(yC - 0.45)]} material={mats.teakRich} castShadow>
+        {/* Warm Wood Entry Accent Frame behind Carport aligned with East Reception Foyer Double Door D4 */}
+        <mesh position={[wx(xSp + 3.8), eGF + 4.9, wz(yC - 0.45)]} material={mats.teakRich} castShadow>
           <boxGeometry args={[5.8, 9.6, 0.16]} />
         </mesh>
         <pointLight position={[wx((parking.archX0 + parking.archX1) * 0.5), e1F - 1.8, wz(canopyFrontY + canopyDepth * 0.45)]} color="#ffe0ad" intensity={38} distance={28} decay={1.5} />
@@ -445,7 +448,7 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
             {/* Folding Vertical Warm-Wood Louver Shutters flanking BOTH jambs of recessed 1F Sliders */}
             {[
               { sx: xW + 1.25, rot: 0.46 },
-              { sx: xSp - 2.25, rot: -0.46 },
+              { sx: xBath3W - 2.25, rot: -0.46 },
             ].map((sh, idx) => (
               <group key={`shutter-${idx}`} position={[wx(sh.sx), e1F + 5.65, wz(yA - 0.65)]} rotation={[0, sh.rot, 0]}>
                 <mesh material={mats.teakRich} castShadow>
@@ -556,22 +559,24 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
         </group>
       )}
 
-      {/* 3. WEST MAIN-ROAD LANDMARK ELEVATION: COHESIVE BIOPHILIC PLANTERS, FLUTED CHARCOAL & WALNUT LOUVERS (-66.8% HEAT!) */}
+      {/* 3. WEST MAIN-ROAD LANDMARK ELEVATION: 3-STORY U-STAIRCASE LANTERN + 2F SW SUNSET BALCONY + OPEN 3F LAP POOL SHOWCASE (-71.2% HEAT!) */}
       {showF2 && (
         <group>
-          <mesh position={[wx((westOutX + xW) * 0.5), e2F + 0.44, wz((26.0 + yD - 1.0) * 0.5)]} material={mats.concreteWarm} castShadow receiveShadow>
-            <boxGeometry args={[xW - westOutX + 0.18, 0.88, yD - 27.0]} />
+          {/* 2F SW Bed 4 Sunset Balcony (y = yD + 1.2 .. yE - 3.3, 1:1 synced to BIM west2fBed4Balc!) */}
+          <mesh position={[wx((westOutX + xW) * 0.5), e2F + 0.44, wz((yD + 1.2 + yE - 3.3) * 0.5)]} material={mats.concreteWarm} castShadow receiveShadow>
+            <boxGeometry args={[xW - westOutX + 0.18, 0.88, yE - yD - 4.5]} />
           </mesh>
-          <mesh position={[wx(westOutX + 0.08), e2F + 2.45, wz((26.0 + yD - 1.0) * 0.5)]} material={mats.railingGlass}>
-            <boxGeometry args={[0.08, 3.15, yD - 27.1]} />
+          <mesh position={[wx(westOutX + 0.08), e2F + 2.45, wz((yD + 1.2 + yE - 3.3) * 0.5)]} material={mats.railingGlass}>
+            <boxGeometry args={[0.08, 3.15, yE - yD - 4.6]} />
           </mesh>
-          <mesh position={[wx(westOutX + 0.08), e2F + 4.05, wz((26.0 + yD - 1.0) * 0.5)]} material={mats.charcoalMetal}>
-            <boxGeometry args={[0.12, 0.08, yD - 27.0]} />
+          <mesh position={[wx(westOutX + 0.08), e2F + 4.05, wz((yD + 1.2 + yE - 3.3) * 0.5)]} material={mats.charcoalMetal}>
+            <boxGeometry args={[0.12, 0.08, yE - yD - 4.5]} />
           </mesh>
         </group>
       )}
       {showRoof && (
         <group>
+          {/* 3F NW Penthouse Terrace (y = yA + 1.0 .. yC - 1.0; South 3F edge left OPEN for glowing 13'-6" West-Edge Lap Pool!) */}
           <mesh position={[wx((westOutX + xW) * 0.5), eRF + 0.44, wz((yA + 1.0 + yC - 1.0) * 0.5)]} material={mats.concreteWarm} castShadow receiveShadow>
             <boxGeometry args={[xW - westOutX + 0.18, 0.88, yC - yA - 2.0]} />
           </mesh>
@@ -591,18 +596,57 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
               <boxGeometry args={[0.62, 0.9, yE - yA + 0.5]} />
             </mesh>
           ))}
-          {/* Vertical Warm Walnut & Dark Charcoal Acoustic Sun-Louver Screens cutting 296° WNW April Heat (-66.8%) */}
-          {[yA + 11.8, yC + 3.2, yD - 2.0, yD + 9.4].map((ly, bi) => {
-            const topY = ly >= yD ? eRF : roofBaseY;
-            const lH = topY - e1F - 0.9;
+          {/* SIGNATURE 3-STORY ILLUMINATED VERTICAL WALNUT-LOUVERED U-STAIRCASE LANTERN (y = 21.8..33.2 — flush to sloped 5.2° canopy soffit!) */}
+          <group>
+            {/* Dark Charcoal Architectural Lantern Frame (GF -> Sloped 3F Roof Soffit) */}
+            {[21.8, 33.2].map((fy, idx) => {
+              const topY = roofBaseY - (fy - roofPivotY) * Math.tan(THREE.MathUtils.degToRad(5.2)) - 0.08;
+              const h = topY - eGF;
+              return (
+                <mesh key={`lan-jamb-${idx}`} position={[wx(xW - 0.32), eGF + h * 0.5, wz(fy)]} material={mats.charcoalMetal} castShadow>
+                  <boxGeometry args={[0.56, h, 0.24]} />
+                </mesh>
+              );
+            })}
+            {/* Rhythmic Vertical Walnut Thermal-Buffer Louver Fins flush under sloped flying wood soffit */}
+            {Array.from({ length: 13 }).map((_, si) => {
+              const fy = 22.3 + si * 0.86;
+              const topY = roofBaseY - (fy - roofPivotY) * Math.tan(THREE.MathUtils.degToRad(5.2)) - 0.14;
+              const botY = eGF + 1.0;
+              const h = topY - botY;
+              return (
+                <mesh
+                  key={`lan-fin-${si}`}
+                  position={[wx(xW - 0.42), botY + h * 0.5, wz(fy)]}
+                  material={si % 3 === 0 ? mats.charcoalMetal : mats.walnutSlat}
+                  castShadow
+                >
+                  <boxGeometry args={[0.42, h, 0.12]} />
+                </mesh>
+              );
+            })}
+            {/* Warm Vertical Architectural LED Grazing Strips inside U-Staircase Lantern */}
+            {[22.05, 32.95].map((fy, idx) => {
+              const topY = roofBaseY - (fy - roofPivotY) * Math.tan(THREE.MathUtils.degToRad(5.2)) - 0.25;
+              const botY = eGF + 0.6;
+              const h = topY - botY;
+              return (
+                <mesh key={`lan-led-${idx}`} position={[wx(xW - 0.22), botY + h * 0.5, wz(fy)]} material={mats.ledWarm}>
+                  <boxGeometry args={[0.08, h, 0.08]} />
+                </mesh>
+              );
+            })}
+          </group>
+          {/* Accent Walnut Fins framing North Living/Master Bay (y = 16.5..18.5, flush to sloped soffit) */}
+          {Array.from({ length: 4 }).map((_, si) => {
+            const fy = 16.6 + si * 0.48;
+            const topY = roofBaseY - (fy - roofPivotY) * Math.tan(THREE.MathUtils.degToRad(5.2)) - 0.15;
+            const botY = e1F + 0.9;
+            const h = topY - botY;
             return (
-              <group key={`v3-w-louv-${bi}`}>
-                {Array.from({ length: 5 }).map((_, si) => (
-                  <mesh key={si} position={[wx(xW - 0.38), e1F + 0.45 + lH * 0.5, wz(ly + si * 0.42)]} material={bi % 2 === 0 ? mats.walnutSlat : mats.charcoalMetal} castShadow>
-                    <boxGeometry args={[0.36, lH, 0.12]} />
-                  </mesh>
-                ))}
-              </group>
+              <mesh key={`v3-w-nfin-${si}`} position={[wx(xW - 0.36), botY + h * 0.5, wz(fy)]} material={mats.walnutSlat} castShadow>
+                <boxGeometry args={[0.34, h, 0.11]} />
+              </mesh>
             );
           })}
         </group>

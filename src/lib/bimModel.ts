@@ -175,6 +175,18 @@ export interface BimUpperRibbonStairSpec {
   steps: number;    // 20 comfortable risers (10" treads, 16'-0" run!)
 }
 
+/** Bespoke V3 West Main-Road Switchback U-Turn Staircase Lantern (GF->1F, 1F->2F, 2F->3F) */
+export interface BimUStairSpec {
+  kind: 'west_u_lantern';
+  x0: number;           // West wall interior face (xW + 0.42)
+  x1: number;           // East balustrade edge of U-stair shaft (xStE)
+  y0: number;           // North step start / arrival edge (leaves ~2'-11" flat North landing from yC)
+  y1: number;           // South edge of panoramic West half-landing (yD - 0.40)
+  landY0: number;       // North edge of South half-landing
+  midX: number;         // Centerline dividing Flight 1 (East, N->S) & Flight 2 (West, S->N)
+  stepsPerFlight: number;
+}
+
 export interface BimParkingPlan {
   walkwayX: number;       // Right side (West: 0.45..3.90) viewed from North road facing South
   walkwayW: number;
@@ -255,6 +267,12 @@ export interface BimModel {
   };
   gfStair: BimGfLStairSpec;
   upperStair: BimUpperRibbonStairSpec;
+  /** Optional V3 West Switchback U-Turn Staircase Lantern (replaces East stairs on all floors) */
+  uStair?: BimUStairSpec;
+  /** Optional explicit rooftop pool origin override (V3 West-Edge North-South Lap Pool) */
+  poolPos?: { x: number; y: number };
+  /** Living salon TV orientation: V1/V2 west_tv vs V3 east_tv (zero West afternoon glare!) */
+  livingLayout?: 'west_tv' | 'east_tv';
   parking: BimParkingPlan;
   balconies: {
     southRear: BimCurvedBalcony;
@@ -1740,71 +1758,92 @@ function buildTropicalPavilionBim(state: DesignState): BimModel {
 }
 
 /**
- * MODEL C — V3: THE VERDANT C-FRAME VILLA (KTS SANG / S1.DESIGN "THE HOUSE 143" INSPIRED)
- * - GF: Slim bronze-charcoal cantilevered entry canopy w/ warm wood soffit & vertical timber-slat bi-fold gates
- * - 1F: Iconic Rounded-Corner Cream-Travertine C-Frame Funnel Box w/ splayed inner wall, folding wood shutters & cascading planter
- * - 2F: Left Vertical-Fluted Matte-Charcoal Fin Box (w/ tall vertical window SL1 over 23'-0" Atrium) + Right Plumeria Sky-Garden Terrace
- * - 3F: Full-width cascading green planter + glass rail + Flying Wood-Soffit 75mm PUF Canopy Roof w/ Organic Curved Tree Oculus!
- * - Aligned Grid-2 Core (xSp = 16.05' Pour / 14.73' BNBC) -> 6 Full-Width King Suites (178–238 sf, Bed 3 = 202 sf!)
+ * MODEL C — V3: THE VERDANT C-FRAME VILLA (v10.0 — 100% UNIQUE SPLIT-CORE ARCHITECTURAL ENGINE)
+ * - Exterior: Kts Sang / S1.DESIGN "The House 143" (Curved Cream-Travertine 1F C-Frame Funnel, 2F Fluted Charcoal Box + Plumeria Sky-Garden, 3F Flying Wood-Soffit Canopy Roof w/ Organic Tree Oculus)
+ * - Interior Topology (ZERO V1/V2 photocopying!):
+ *   1. Balanced Center-Split 11-Column Structural Grid (xSp = 12.20' Pour / 11.80' BNBC -> -47% slab bending moment, 0.20 TSF net mat!)
+ *   2. West Main-Road Switchback U-Turn Staircase Lantern (3-story walnut-louvered thermal buffer shielding habitable rooms from 296 deg WNW sun!)
+ *   3. Central 23'-0" Biophilic Atrium Dining & East-Wall Chef's Kitchen + East Fluted-Walnut 75" TV Salon (zero West glare!)
+ *   4. Brand-New Split-Wing 2F Bedroom Topology: NW 223 sf Plumeria Master + NE 73 sf Fluted-Charcoal Spa Bath 3 + Glass Sky-Bridge + Aligned Center-East Bath 4 + Full-Width Split South Wing (SW Bed 4 + SE Bed 5 w/ zero corridor!)
+ *   5. West-Edge 7'-6" x 13'-6" North-South Acrylic Sunset Lap Pool (11.1T, L/885) + 194 sf East Teak Sun-Lounger & BBQ Deck!
  */
 function buildVerdantCFrameBim(state: DesignState): BimModel {
   const isPour = state.setback_id === 'pourashava';
   const sh = { gf: 10.75, f1: 11.75, f2: 11.25, roof_pavilion: 10.75 };
 
-  // Aligned Sculptural Monolith Envelope (Pourashava 21'-7" x 44'-10" / BNBC 18'-4" x 43'-0")
+  // Balanced Center-Split Structural Grid (Pourashava 21'-7" x 44'-10" / BNBC 18'-4" x 43'-0")
   const xW = isPour ? 1.6 : 3.0;
   const xE = isPour ? 23.2 : 21.33;
   const coreW = Number((xE - xW).toFixed(2));
   const yA = isPour ? 5.0 : 6.0;
-  const yC = 21.5;
-  const yD = 37.5;
+  const yC = 20.5;
+  const yD = 33.8;
   const yE = isPour ? 49.8 : 49.0;
 
-  // Dead-straight Grid-2 structural spine + Concealed C-C2 + Shortened East Baths (yBathN = 41.25)
-  const stairW = isPour ? 3.55 : 3.25;
-  const xStW = Number((xE - 0.42 - stairW).toFixed(2)); // 19.23 Pour / 17.66 BNBC
-  const xSp = isPour ? 16.05 : 14.73;                   // Dead-straight Grid-2!
-  const xC2 = isPour ? 10.2 : 9.6;                      // Concealed inside walls on all 4 floors!
-  const yBathN = 41.25;
-  const bathEastW = Number((xE - xSp).toFixed(2));      // 7.15 Pour / 6.60 BNBC
+  // Center-Split Spine (C-C2, C-D2, C-E2 all dead-straight on xSp!) + West U-Stair & East Wet-Wall sub-grids
+  const xSp = isPour ? 12.2 : 11.8;
+  const xC2 = xSp;
+  const xStE = isPour ? 8.4 : 8.45;
+  const xBathW = isPour ? 8.4 : 8.6;
+  const yBathS = 40.8;
+  const xBath3W = isPour ? 16.0 : 15.2;
+  const yBath3S = 15.2;
+  const yAtriumS = 26.6;
+  const yBedAlcove = 37.6;
+  const bathWestW = Number((xBathW - xW).toFixed(2));
+  const bathEastW = Number((xE - xBath3W).toFixed(2));
+  const extT = 0.833;
+  const intT = 0.417;
 
-  // Approved Ground Floor L-Lobby Feature Stair
-  const gfStair: BimGfLStairSpec = {
-    kind: 'gf_l_lobby',
-    f1X0: Number((xStW - (isPour ? 6.8 : 5.8)).toFixed(2)),
-    f1X1: xStW,
-    f1Y0: Number((yC + 0.5).toFixed(2)),
-    f1Y1: Number((yC + 3.9).toFixed(2)),
-    f2X0: xStW,
-    f2X1: Number((xE - 0.42).toFixed(2)),
-    f2Y0: Number((yC + 3.9).toFixed(2)),
-    f2Y1: 33.8,
-    f1Steps: 8,
-    f2Steps: 11,
+  // Brand-New West Main-Road Switchback U-Turn Staircase Lantern (ALL 3 flights: GF->1F, 1F->2F, 2F->3F)
+  const uStairX0 = Number((xW + 0.42).toFixed(2));
+  const uStair: BimUStairSpec = {
+    kind: 'west_u_lantern',
+    x0: uStairX0,
+    x1: xStE,
+    y0: 23.4,
+    y1: 33.4,
+    landY0: 30.6,
+    midX: Number(((uStairX0 + xStE) * 0.5).toFixed(2)),
+    stepsPerFlight: 10,
   };
 
-  // Clipped-Parallelogram Upper Stairs (1F->2F Cantilever Glass & 2F->3F Bronze Harp)
+  // Legacy stair metadata fields mapped strictly inside the West U-Stair footprint for type compatibility
+  const gfStair: BimGfLStairSpec = {
+    kind: 'gf_l_lobby',
+    f1X0: uStair.x0,
+    f1X1: uStair.x1,
+    f1Y0: uStair.y0,
+    f1Y1: uStair.landY0,
+    f2X0: uStair.x0,
+    f2X1: uStair.x1,
+    f2Y0: uStair.landY0,
+    f2Y1: uStair.y1,
+    f1Steps: 10,
+    f2Steps: 10,
+  };
+
   const upperStair: BimUpperRibbonStairSpec = {
     kind: 'upper_ribbon_harp',
-    x0: xStW,
-    x1: Number((xE - 0.42).toFixed(2)),
-    y0: 18.6,
-    y1: 33.8,
-    steps: 19,
+    x0: uStair.x0,
+    x1: uStair.x1,
+    y0: uStair.y0,
+    y1: uStair.y1,
+    steps: 20,
   };
 
   const roofShade: BimRoofShadeSpec = {
     type: 'insulated_puf_shade',
     panelThicknessMm: 75,
     uValueWm2K: 0.24,
-    weightSavedTons: 40,
-    costSavedLakh: 10.8,
-    netMatTsf: 0.22,
+    weightSavedTons: 43,
+    costSavedLakh: 11.4,
+    netMatTsf: 0.2,
     pitchDeg: 5.5,
-    label: '75mm PUF FLYING WOOD-SOFFIT CANOPY ROOF w/ ORGANIC TREE OCULUS (-40T)',
+    label: '75mm PUF FLYING WOOD-SOFFIT CANOPY ROOF w/ ORGANIC TREE OCULUS (-43T · 0.20 TSF)',
   };
 
-  // Ground Floor Travertine Portal Carport (2'-8" deep front piers ONLY -> 65"/35"/38" unobstructed RHD swings!)
+  // Ground Floor Travertine Portal Carport (y = 0.5..20.5 -> 65"/35"/38" unobstructed RHD swings!)
   const walkX = 0.45;
   const walkW = 3.45;
   const parking: BimParkingPlan = {
@@ -1813,30 +1852,30 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
     archX0: 4.0,
     archX1: 23.85,
     archFrontY: 3.1,
-    archPortalDepth: 2.67,
-    corollaCross: { x: 5.9, y: 6.3, w: 6.0, l: 14.6 },
-    familySedan: { x: 14.8, y: 6.3, w: 5.8, l: 14.9 },
+    archPortalDepth: 2.5,
+    corollaCross: { x: 5.9, y: 5.6, w: 6.0, l: 14.6 },
+    familySedan: { x: 14.8, y: 5.6, w: 5.8, l: 14.9 },
     westOpenGapIn: 65,
     centerGapIn: 35,
     eastWallGapIn: 38,
   };
 
-  // Aligned 2F "Thông Tầng" Double-Height Void (23'-0" tall, 60 sf Pour / 49 sf BNBC) + 3'-11" Mezzanine Overlook
-  const xBed3E = xSp;
-  const xVoid0 = Number((xSp + 0.25).toFixed(2)); // 16.30 Pour / 14.98 BNBC
-  const xVoid1 = Number((xE - 0.42).toFixed(2));  // 22.78 Pour / 20.91 BNBC
-  const yVoidEnd = 14.65;                         // 3'-11" solid 2F glass mezzanine overlook (14.65..18.60)
-  const yBed3End = 19.0;
-  const yBath3End = 24.8;
-  const extT = 0.833;
-  const intT = 0.417;
-
+  // Central 23'-0" Biophilic Atrium Void (Directly above the 1F 6-Seat Dining Table!)
+  const atriumVoid = {
+    x0: Number((xSp + 0.35).toFixed(2)),
+    x1: Number((xE - 0.42).toFixed(2)),
+    y0: Number((yC + 0.35).toFixed(2)),
+    y1: yAtriumS,
+  };
   const chimneyVoid = {
-    x0: xVoid0,
-    x1: xVoid1,
-    y0: Number((yA + 0.45).toFixed(2)),
-    y1: yVoidEnd,
-    label: "23'-0\" BIOPHILIC ATRIUM",
+    ...atriumVoid,
+    label: "23'-0\" CENTRAL BIOPHILIC ATRIUM",
+  };
+
+  // West-Edge 7'-6" x 13'-6" North-South Acrylic Sunset Lap Pool (Inside tight West-South 4-col cage!)
+  const poolPos = {
+    x: Number((xW + 0.8).toFixed(2)),
+    y: Number((yD + 1.4).toFixed(2)),
   };
 
   const rectBalc = (id: string, label: string, x0: number, y0: number, x1: number, y1: number, outer: [number, number][]): BimCurvedBalcony => ({
@@ -1868,22 +1907,22 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
   const westOutX = isPour ? 0.18 : 0.85;
   const west2fBed4Balc = rectBalc(
     'v3-balc-west-2f',
-    'WEST RECESSED TRAVERTINE LOGGIA (BED 4)',
+    'WEST SUNSET BALCONY (SW BED 4)',
     westOutX,
-    yBath3End + 1.2,
+    yD + 1.2,
     xW,
-    yD - 1.0,
+    yE - 3.3,
     [
-      [xW, yBath3End + 1.2],
-      [westOutX, yBath3End + 1.2],
-      [westOutX, yD - 1.0],
-      [xW, yD - 1.0],
+      [xW, yD + 1.2],
+      [westOutX, yD + 1.2],
+      [westOutX, yE - 3.3],
+      [xW, yE - 3.3],
     ]
   );
 
   const west3fBed6Balc = rectBalc(
     'v3-balc-west-3f',
-    'WEST TRAVERTINE PENTHOUSE LOGGIA (BED 6)',
+    'WEST PENTHOUSE LOGGIA (BED 6)',
     westOutX,
     yA + 1.0,
     xW,
@@ -1896,330 +1935,348 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
     ]
   );
 
-  // Recessed North Loggias framed tightly between Twin Travertine Blade Wing Walls
-  const northLoggia = (id: string, label: string, outDepth: number) =>
-    rectBalc(id, label, xW, Number((yA - outDepth).toFixed(2)), xSp, yA, [
-      [xSp, yA],
-      [xSp, Number((yA - outDepth).toFixed(2))],
+  const northLoggia = (id: string, label: string, xEnd: number, outDepth: number) =>
+    rectBalc(id, label, xW, Number((yA - outDepth).toFixed(2)), xEnd, yA, [
+      [xEnd, yA],
+      [xEnd, Number((yA - outDepth).toFixed(2))],
       [xW, Number((yA - outDepth).toFixed(2))],
       [xW, yA],
     ]);
 
-  // --- GF (A-101) ---
+  // --- GF (A-101): NORTH CARPORT + WEST U-STAIR & LAUNDRY + EAST RECEPTION FOYER + SE 222 SF BED 1 + SW THERMAL-BUFFER BATH 1 ---
   const gfUnderStairLaundry: BimUnderStairLaundry = {
-    x: Number((gfStair.f2X0 + 0.1).toFixed(2)),
+    x: Number((uStair.x0 + 0.1).toFixed(2)),
     y: 26.8,
-    w: Number((gfStair.f2X1 - gfStair.f2X0 - 0.15).toFixed(2)),
-    h: 6.8,
-    washerPos: [Number((gfStair.f2X1 - 1.55).toFixed(2)), 28.4],
-    dryerPos: [Number((gfStair.f2X1 - 1.55).toFixed(2)), 30.8],
-    tubRect: [Number((gfStair.f2X0 + 0.35).toFixed(2)), 32.1, 2.7, 1.3],
-    clearHeadroomFt: "6'-5\" → 10'-7\"",
+    w: Number((uStair.x1 - uStair.x0 - 0.2).toFixed(2)),
+    h: 6.4,
+    washerPos: [Number((uStair.x0 + 1.55).toFixed(2)), 28.3],
+    dryerPos: [Number((uStair.x0 + 1.55).toFixed(2)), 30.8],
+    tubRect: [Number((uStair.x1 - 2.65).toFixed(2)), 31.6, 2.35, 1.35],
+    clearHeadroomFt: "6'-6\" → 10'-4\"",
   };
+
+  const makeSouthCoreWalls = (pfx: string): BimWall[] => [
+    { id: `${pfx}-laun-s`, x1: xW, y1: yD, x2: xBathW, y2: yD, thickFt: intT },
+    { id: `${pfx}-bed-n`, x1: xSp, y1: yD, x2: xE, y2: yD, thickFt: intT },
+    { id: `${pfx}-alc-e`, x1: xSp, y1: yD, x2: xSp, y2: yBedAlcove, thickFt: intT },
+    { id: `${pfx}-alc-s`, x1: xBathW, y1: yBedAlcove, x2: xSp, y2: yBedAlcove, thickFt: intT },
+    { id: `${pfx}-bath-e`, x1: xBathW, y1: yBedAlcove, x2: xBathW, y2: yE, thickFt: intT },
+    { id: `${pfx}-bath-n`, x1: xW, y1: yBathS, x2: xBathW, y2: yBathS, thickFt: intT },
+  ];
+
+  const makeSwThermalBath = (id: string, label: string): BimBath => ({
+    id,
+    label,
+    x: xW,
+    y: yBathS,
+    w: bathWestW,
+    h: Number((yE - yBathS).toFixed(2)),
+    kind: 'full3zone',
+    wcFacing: 'S',
+    wcPos: [Number((xW + 1.95).toFixed(2)), Number((yBathS + 1.25).toFixed(2))],
+    vanityRect: [Number((xBathW - 2.05).toFixed(2)), Number((yBathS + 2.75).toFixed(2)), 1.75, 2.45],
+    showerRect: [Number((xW + 0.45).toFixed(2)), Number((yE - 2.95).toFixed(2)), Number((bathWestW - 0.9).toFixed(2)), 2.5],
+    shaftPos: [Number((xW + 0.85).toFixed(2)), Number((yBathS + 0.8).toFixed(2))],
+  });
 
   const gfWalls: BimWall[] = [
     { id: 'v3-gf-ext-w', x1: xW, y1: yC, x2: xW, y2: yE, thickFt: extT, exterior: true },
     { id: 'v3-gf-ext-e', x1: xE, y1: yC, x2: xE, y2: yE, thickFt: extT, exterior: true, cutawayFace: 'east' },
     { id: 'v3-gf-ext-n', x1: xW, y1: yC, x2: xE, y2: yC, thickFt: extT, exterior: true },
     { id: 'v3-gf-ext-s', x1: xW, y1: yE, x2: xE, y2: yE, thickFt: extT, exterior: true },
-    { id: 'v3-gf-bed1-n', x1: xW, y1: yD, x2: xSp, y2: yD, thickFt: intT },
-    { id: 'v3-gf-bath1-n', x1: xSp, y1: yBathN, x2: xE, y2: yBathN, thickFt: intT },
-    { id: 'v3-gf-bath1-w', x1: xSp, y1: yD, x2: xSp, y2: yE, thickFt: intT },
+    ...makeSouthCoreWalls('v3-gf'),
   ];
 
   const gfDoors: BimDoor[] = [
-    { id: 'v3-gf-d-main', tag: 'D4', x: Number((xW + 0.8).toFixed(2)), y: yC, w: isPour ? 5.2 : 4.8, orient: 'H', swing: 'S', hinge: 'start', kind: 'double' },
-    { id: 'v3-gf-d-laun', tag: 'D5', x: gfStair.f2X0, y: 27.6, w: 5.2, orient: 'V', swing: 'W', hinge: 'start', kind: 'bifold' },
-    { id: 'v3-gf-d-bed1', tag: 'D2', x: xSp, y: Number((yD + 0.65).toFixed(2)), w: 3.0, orient: 'V', swing: 'W', hinge: 'start', kind: 'hinged' },
-    { id: 'v3-gf-d-bath1', tag: 'D3', x: Number((xSp + 0.25).toFixed(2)), y: yBathN, w: 2.35, orient: 'H', swing: 'S', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-gf-d-main', tag: 'D4', x: Number((xSp + 1.2).toFixed(2)), y: yC, w: isPour ? 5.2 : 4.8, orient: 'H', swing: 'S', hinge: 'start', kind: 'double' },
+    { id: 'v3-gf-d-laun', tag: 'D5', x: xStE, y: 27.2, w: 5.0, orient: 'V', swing: 'E', hinge: 'start', kind: 'bifold' },
+    { id: 'v3-gf-d-bed1', tag: 'D2', x: Number((xBathW + (isPour ? 0.35 : 0.3)).toFixed(2)), y: yBedAlcove, w: isPour ? 3.0 : 2.65, orient: 'H', swing: 'S', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-gf-d-bath1', tag: 'D3', x: Number((xBathW - 2.6).toFixed(2)), y: yBathS, w: 2.35, orient: 'H', swing: 'S', hinge: 'end', kind: 'hinged' },
   ];
 
   const gfWindows: BimWindow[] = [
-    { id: 'v3-gf-w-foy', tag: 'SD1', x: xW, y: yC + 3.0, len: 8.2, orient: 'V', sillFt: 0.6, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-gf-w-b1w', tag: 'W1', x: xW, y: yD + 3.0, len: 6.2, orient: 'V', sillFt: 1.0, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-gf-w-b1s', tag: 'SD1', x: xW + 2.4, y: yE, len: Math.max(6.2, Number((xSp - xW - 5.0).toFixed(2))), orient: 'H', sillFt: 0.1, headFt: 8.8, kind: 'slider' },
-    { id: 'v3-gf-w-bt1', tag: 'LV1', x: xE, y: Number((yBathN + 2.7).toFixed(2)), len: 1.9, orient: 'V', sillFt: 2.8, headFt: 9.0, kind: 'bath_capsule', cutawayFace: 'east' },
-    { id: 'v3-gf-w-st-a', tag: 'W2A', x: xE, y: 22.8, len: 2.05, orient: 'V', sillFt: 1.2, headFt: 8.4, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-gf-w-st-b', tag: 'W2B', x: xE, y: 26.4, len: 2.05, orient: 'V', sillFt: 2.2, headFt: 9.4, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-gf-w-st-c', tag: 'W2C', x: xE, y: 30.0, len: 2.05, orient: 'V', sillFt: 1.4, headFt: 9.8, kind: 'arch_lancet', cutawayFace: 'east' },
+    { id: 'v3-gf-w-st', tag: 'W2', x: xW, y: 22.8, len: 9.0, orient: 'V', sillFt: 1.2, headFt: 9.4, kind: 'casement' },
+    { id: 'v3-gf-w-vest', tag: 'W1', x: xW, y: 35.6, len: 3.4, orient: 'V', sillFt: 2.0, headFt: 9.0, kind: 'casement' },
+    { id: 'v3-gf-w-bt1', tag: 'LV1', x: xW, y: 43.4, len: 1.9, orient: 'V', sillFt: 2.8, headFt: 9.0, kind: 'bath_capsule' },
+    { id: 'v3-gf-w-foy', tag: 'SD1', x: xE, y: 22.8, len: 6.0, orient: 'V', sillFt: 0.6, headFt: 9.2, kind: 'slider', cutawayFace: 'east' },
+    { id: 'v3-gf-w-b1e', tag: 'W1', x: xE, y: 38.0, len: 6.2, orient: 'V', sillFt: 1.0, headFt: 9.0, kind: 'slider', cutawayFace: 'east' },
+    { id: 'v3-gf-w-b1s', tag: 'SD1', x: Number((xSp + 1.4).toFixed(2)), y: yE, len: isPour ? 7.4 : 6.0, orient: 'H', sillFt: 0.1, headFt: 8.8, kind: 'slider' },
   ];
 
   const gfRobes: BimRobe[] = [
-    { id: 'v3-gf-bir-1', x: Number((xSp - 2.25).toFixed(2)), y: Number((yBathN + 0.35).toFixed(2)), w: 2.0, h: Number((yE - yBathN - 0.85).toFixed(2)), label: 'BIR-1' },
-    { id: 'v3-gf-bir-foy', x: Number((xW + 0.45).toFixed(2)), y: Number((yD - 4.4).toFixed(2)), w: 1.6, h: 3.8, label: 'SHOE' },
+    { id: 'v3-gf-bir-1', x: Number((xBathW + 0.35).toFixed(2)), y: Number((yBathS + 0.35).toFixed(2)), w: 2.0, h: Number((yE - yBathS - 0.85).toFixed(2)), label: 'BIR-1' },
+    { id: 'v3-gf-bir-foy', x: Number((xE - 2.05).toFixed(2)), y: 30.0, w: 1.6, h: 3.2, label: 'SHOE' },
   ];
 
   const gfBeds: BimBed[] = [
-    { id: 'v3-bed-1', room: 'BED 1', cx: Number((xW + 4.5).toFixed(2)), cy: Number((yD + 4.1).toFixed(2)), w: 6.0, l: 6.6, headWall: 'N', sizeLabel: 'KING' },
+    { id: 'v3-bed-1', room: 'BED 1', cx: Number((xSp + (xE - xSp) * 0.5).toFixed(2)), cy: Number((yD + 4.3).toFixed(2)), w: 6.0, l: 6.6, headWall: 'N', sizeLabel: 'KING' },
   ];
 
-  const makeStackedBath = (id: string, label: string): BimBath => ({
-    id,
-    label,
-    x: xSp,
-    y: yBathN,
-    w: bathEastW,
-    h: Number((yE - yBathN).toFixed(2)),
-    kind: 'full3zone',
-    wcFacing: 'S',
-    wcPos: [Number((xSp + bathEastW * 0.62).toFixed(2)), Number((yBathN + 1.2).toFixed(2))],
-    vanityRect: [Number((xSp + 0.35).toFixed(2)), Number((yBathN + 2.55).toFixed(2)), 1.75, 2.35],
-    showerRect: [Number((xSp + 0.35).toFixed(2)), Number((yE - 2.95).toFixed(2)), Number((bathEastW - 0.75).toFixed(2)), 2.5],
-    shaftPos: [Number((xE - 1.05).toFixed(2)), Number((yBathN + 0.75).toFixed(2))],
-  });
-
-  const gfBaths: BimBath[] = [makeStackedBath('v3-bath-1', 'BATH 1 (3-ZONE)')];
+  const gfBaths: BimBath[] = [makeSwThermalBath('v3-bath-1', 'BATH 1 (SW BUFFER)')];
   const gfRooms: BimRoomLabel[] = [
-    { id: 'r-gf-foy', name: 'TRAVERTINE ARRIVAL FOYER', sub: 'L-SHAPED FEATURE STAIR', x: xW, y: yC, w: Number((xStW - xW).toFixed(2)), h: Number((yD - yC).toFixed(2)), kind: 'foyer' },
-    { id: 'r-gf-b1', name: 'BEDROOM 1 (PARENTS)', sub: 'ZEN WATER VIEW & BIR-1', x: xW, y: yD, w: Number((xSp - xW).toFixed(2)), h: Number((yE - yD).toFixed(2)), kind: 'bedroom' },
-    { id: 'r-gf-bt1', name: 'BATH 1 (3-ZONE)', sub: 'COMMON & SUITE', x: xSp, y: yBathN, w: bathEastW, h: Number((yE - yBathN).toFixed(2)), kind: 'bath' },
+    { id: 'r-gf-foy', name: 'EAST RECEPTION FOYER', sub: 'WEST U-STAIR LANTERN', x: xStE, y: yC, w: Number((xE - xStE).toFixed(2)), h: Number((yD - yC).toFixed(2)), kind: 'foyer' },
+    { id: 'r-gf-b1', name: 'BEDROOM 1 (SE PARENTS)', sub: 'ZEN WATER VIEW & BIR-1', x: xSp, y: yD, w: Number((xE - xSp).toFixed(2)), h: Number((yE - yD).toFixed(2)), kind: 'bedroom' },
+    { id: 'r-gf-bt1', name: 'BATH 1 (SW BUFFER)', sub: 'WEST THERMAL SHIELD', x: xW, y: yBathS, w: bathWestW, h: Number((yE - yBathS).toFixed(2)), kind: 'bath' },
   ];
 
-  // --- 1F (A-102): 23'-0" THÔNG TẦNG ATRIUM + BLACK PORTAL + FLUTED-OAK KITCHEN + BED 2 ---
-  const islX = Number((xW + (isPour ? 5.2 : 4.2)).toFixed(2));
-  const islW = isPour ? 2.5 : 2.0;
-  const dinW = isPour ? 3.4 : 2.8;
-  const dinX = Number((xStW - dinW - 2.3).toFixed(2));
-
+  // --- 1F (A-102): NORTH C-FRAME EAST-TV SALON + CENTRAL 23'-0" ATRIUM DINING & EAST-WALL CHEF'S KITCHEN + SE BED 2 & SW BATH 2 ---
   const f1Walls: BimWall[] = [
     { id: 'v3-f1-ext-w', x1: xW, y1: yA, x2: xW, y2: yE, thickFt: extT, exterior: true },
     { id: 'v3-f1-ext-e', x1: xE, y1: yA, x2: xE, y2: yE, thickFt: extT, exterior: true, cutawayFace: 'east' },
     { id: 'v3-f1-ext-n', x1: xW, y1: yA, x2: xE, y2: yA, thickFt: extT, exterior: true, cutawayFace: 'north' },
     { id: 'v3-f1-ext-s', x1: xW, y1: yE, x2: xE, y2: yE, thickFt: extT, exterior: true },
-    { id: 'v3-f1-bed2-n', x1: xW, y1: yD, x2: xSp, y2: yD, thickFt: intT },
-    { id: 'v3-f1-bath2-n', x1: xSp, y1: yBathN, x2: xE, y2: yBathN, thickFt: intT },
-    { id: 'v3-f1-bath2-w', x1: xSp, y1: yD, x2: xSp, y2: yE, thickFt: intT },
+    ...makeSouthCoreWalls('v3-f1'),
   ];
 
   const f1GlassDividers: BimGlassDivider[] = [
-    { id: 'v3-f1-div', x1: xW + 0.42, y1: yC, x2: xC2, y2: yC, heightFt: 10.4, label: 'BLACK PORTAL & GLASS DIVIDER' },
+    { id: 'v3-f1-div', x1: Number((xSp + 0.45).toFixed(2)), y1: yC, x2: Number((xE - 4.4).toFixed(2)), y2: yC, heightFt: 10.6, label: 'BLACK PORTAL & ACOUSTIC GLASS' },
   ];
 
   const f1Doors: BimDoor[] = [
-    { id: 'v3-f1-d-bed2', tag: 'D2', x: xSp, y: Number((yD + 0.65).toFixed(2)), w: 3.0, orient: 'V', swing: 'W', hinge: 'start', kind: 'hinged' },
-    { id: 'v3-f1-d-bath2', tag: 'D3', x: Number((xSp + 0.25).toFixed(2)), y: yBathN, w: 2.35, orient: 'H', swing: 'S', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-f1-d-bed2', tag: 'D2', x: Number((xBathW + (isPour ? 0.35 : 0.3)).toFixed(2)), y: yBedAlcove, w: isPour ? 3.0 : 2.65, orient: 'H', swing: 'S', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-f1-d-bath2', tag: 'D3', x: Number((xBathW - 2.6).toFixed(2)), y: yBathS, w: 2.35, orient: 'H', swing: 'S', hinge: 'end', kind: 'hinged' },
   ];
 
   const f1Windows: BimWindow[] = [
-    { id: 'v3-f1-w-n', tag: 'SD2', x: Number((xW + 1.2).toFixed(2)), y: yA, len: Number((xSp - xW - 3.4).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 10.0, kind: 'slider', cutawayFace: 'north' },
-    { id: 'v3-f1-w-void', tag: 'W1', x: Number((xE - (isPour ? 2.8 : 2.5)).toFixed(2)), y: yA, len: 1.3, orient: 'H', sillFt: 1.0, headFt: 9.8, kind: 'casement', cutawayFace: 'north' },
-    { id: 'v3-f1-w-w2', tag: 'W1', x: xW, y: yC + 4.4, len: 8.6, orient: 'V', sillFt: 3.5, headFt: 9.2, kind: 'slider' },
-    { id: 'v3-f1-w-e1', tag: 'SD1', x: xE, y: yA + 2.4, len: 8.4, orient: 'V', sillFt: 0.1, headFt: 9.8, kind: 'slider', cutawayFace: 'east' },
-    { id: 'v3-f1-w-st-a', tag: 'W2A', x: xE, y: 18.6, len: 1.95, orient: 'V', sillFt: 1.0, headFt: 7.6, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-f1-w-st-b', tag: 'W2B', x: xE, y: 22.8, len: 2.05, orient: 'V', sillFt: 2.0, headFt: 8.6, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-f1-w-st-c', tag: 'W2C', x: xE, y: 26.4, len: 2.05, orient: 'V', sillFt: 2.9, headFt: 9.5, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-f1-w-st-d', tag: 'W2D', x: xE, y: 30.0, len: 2.05, orient: 'V', sillFt: 1.4, headFt: 10.2, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-f1-w-b2s', tag: 'SD1', x: xW + 2.4, y: yE, len: Math.max(6.2, Number((xSp - xW - 5.0).toFixed(2))), orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider' },
-    { id: 'v3-f1-w-bt2', tag: 'LV1', x: xE, y: Number((yBathN + 2.7).toFixed(2)), len: 1.9, orient: 'V', sillFt: 3.0, headFt: 9.4, kind: 'bath_capsule', cutawayFace: 'east' },
+    { id: 'v3-f1-w-n', tag: 'SD2', x: Number((xW + 1.4).toFixed(2)), y: yA, len: Number((coreW - 2.8).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 10.0, kind: 'slider', cutawayFace: 'north' },
+    { id: 'v3-f1-w-w1', tag: 'W1', x: xW, y: Number((yA + 3.0).toFixed(2)), len: 9.0, orient: 'V', sillFt: 1.0, headFt: 9.8, kind: 'slider' },
+    { id: 'v3-f1-w-st', tag: 'W2', x: xW, y: 22.8, len: 9.0, orient: 'V', sillFt: 1.2, headFt: 10.2, kind: 'casement' },
+    { id: 'v3-f1-w-vest', tag: 'W1', x: xW, y: 35.6, len: 3.4, orient: 'V', sillFt: 2.0, headFt: 9.2, kind: 'casement' },
+    { id: 'v3-f1-w-bt2', tag: 'LV1', x: xW, y: 43.4, len: 1.9, orient: 'V', sillFt: 3.0, headFt: 9.4, kind: 'bath_capsule' },
+    { id: 'v3-f1-w-e1', tag: 'SD1', x: xE, y: 21.8, len: 3.8, orient: 'V', sillFt: 3.6, headFt: 10.2, kind: 'slider', cutawayFace: 'east' },
+    { id: 'v3-f1-w-kit', tag: 'W1', x: xE, y: 26.8, len: 4.6, orient: 'V', sillFt: 3.6, headFt: 6.8, kind: 'casement', cutawayFace: 'east' },
+    { id: 'v3-f1-w-b2e', tag: 'W1', x: xE, y: 38.0, len: 6.2, orient: 'V', sillFt: 1.0, headFt: 9.2, kind: 'slider', cutawayFace: 'east' },
+    { id: 'v3-f1-w-b2s', tag: 'SD1', x: Number((xSp + 1.4).toFixed(2)), y: yE, len: isPour ? 7.4 : 6.0, orient: 'H', sillFt: 0.1, headFt: 9.2, kind: 'slider' },
   ];
 
-  const f1UnderStairBench: BimBuiltInNook = {
-    x: Number((upperStair.x0 + 0.12).toFixed(2)),
-    y: 19.0,
-    w: Number((upperStair.x1 - upperStair.x0 - 0.24).toFixed(2)),
-    h: 2.8,
-    label: 'TRAVERTINE DISPLAY PLINTH',
-  };
+  // Brand-New East-Wall Chef's Kitchen + Rounded Fluted-Oak Island + 6-Seat Dining Table directly beneath 23'-0" Central Atrium!
+  const islX = isPour ? 15.8 : 14.5;
+  const islW = isPour ? 2.2 : 2.0;
+  const dinX = isPour ? 12.8 : 12.2;
+  const dinW = isPour ? 5.4 : 4.6;
+  const dinH = isPour ? 3.0 : 2.8;
 
   const f1Kitchen: BimKitchenLayout = {
-    rearCounter: [Number((xW + 0.45).toFixed(2)), Number((yC + 0.8).toFixed(2)), 2.1, 13.6],
-    returnCounter: [Number((xW + 0.45).toFixed(2)), Number((yD - 2.6).toFixed(2)), Number((Math.min(8.4, xSp - xW - 4.0)).toFixed(2)), 2.1],
-    fridgeRect: [Number((xW + 0.5).toFixed(2)), Number((yC + 1.0).toFixed(2)), 2.3, 3.0],
-    hobRect: [Number((xW + 0.6).toFixed(2)), Number((yC + 5.6).toFixed(2)), 1.8, 2.8],
-    sinkRect: [Number((xW + 0.6).toFixed(2)), Number((yC + 9.8).toFixed(2)), 1.75, 3.0],
-    islandRect: [islX, Number((yC + 1.4).toFixed(2)), islW, 8.8],
+    rearCounter: [Number((xE - 2.55).toFixed(2)), Number((yC + 1.0).toFixed(2)), 2.1, 11.6],
+    returnCounter: [Number((xE - (isPour ? 4.4 : 4.33)).toFixed(2)), Number((yD - 2.55).toFixed(2)), Number((isPour ? 3.95 : 3.88).toFixed(2)), 2.1],
+    fridgeRect: [Number((xE - 2.75).toFixed(2)), Number((yC + 1.0).toFixed(2)), 2.3, 2.9],
+    hobRect: [Number((xE - 2.45).toFixed(2)), Number((yC + 5.0).toFixed(2)), 1.8, 2.8],
+    sinkRect: [Number((xE - 2.4).toFixed(2)), Number((yC + 8.8).toFixed(2)), 1.75, 2.8],
+    islandRect: [islX, 27.2, islW, isPour ? 4.2 : 4.0],
     stools: [
-      [Number((islX + islW + 0.55).toFixed(2)), Number((yC + 2.6).toFixed(2))],
-      [Number((islX + islW + 0.55).toFixed(2)), Number((yC + 4.7).toFixed(2))],
-      [Number((islX + islW + 0.55).toFixed(2)), Number((yC + 6.8).toFixed(2))],
-      [Number((islX + islW + 0.55).toFixed(2)), Number((yC + 8.9).toFixed(2))],
+      [Number((islX - 0.55).toFixed(2)), 27.9],
+      [Number((islX - 0.55).toFixed(2)), 29.3],
+      [Number((islX - 0.55).toFixed(2)), 30.7],
     ],
-    diningTable: [dinX, Number((yC + 3.4).toFixed(2)), dinW, 7.6],
+    diningTable: [dinX, 22.4, dinW, dinH],
     diningChairs: [
-      [Number((dinX - 0.55).toFixed(2)), Number((yC + 4.6).toFixed(2))],
-      [Number((dinX - 0.55).toFixed(2)), Number((yC + 7.2).toFixed(2))],
-      [Number((dinX - 0.55).toFixed(2)), Number((yC + 9.8).toFixed(2))],
-      [Number((dinX + dinW + 0.55).toFixed(2)), Number((yC + 4.6).toFixed(2))],
-      [Number((dinX + dinW + 0.55).toFixed(2)), Number((yC + 7.2).toFixed(2))],
-      [Number((dinX + dinW + 0.55).toFixed(2)), Number((yC + 9.8).toFixed(2))],
+      [Number((dinX + dinW * 0.2).toFixed(2)), 21.85],
+      [Number((dinX + dinW * 0.5).toFixed(2)), 21.85],
+      [Number((dinX + dinW * 0.8).toFixed(2)), 21.85],
+      [Number((dinX + dinW * 0.2).toFixed(2)), Number((22.4 + dinH + 0.55).toFixed(2))],
+      [Number((dinX + dinW * 0.5).toFixed(2)), Number((22.4 + dinH + 0.55).toFixed(2))],
+      [Number((dinX + dinW * 0.8).toFixed(2)), Number((22.4 + dinH + 0.55).toFixed(2))],
     ],
   };
 
   const f1Robes: BimRobe[] = [
-    { id: 'v3-f1-bir-2', x: Number((xSp - 2.25).toFixed(2)), y: Number((yBathN + 0.35).toFixed(2)), w: 2.0, h: Number((yE - yBathN - 0.85).toFixed(2)), label: 'BIR-2' },
+    { id: 'v3-f1-bir-2', x: Number((xBathW + 0.35).toFixed(2)), y: Number((yBathS + 0.35).toFixed(2)), w: 2.0, h: Number((yE - yBathS - 0.85).toFixed(2)), label: 'BIR-2' },
   ];
   const f1Beds: BimBed[] = [
-    { id: 'v3-bed-2', room: 'BED 2', cx: Number((xW + 4.5).toFixed(2)), cy: Number((yD + 4.1).toFixed(2)), w: 6.0, l: 6.6, headWall: 'N', sizeLabel: 'KING' },
+    { id: 'v3-bed-2', room: 'BED 2', cx: Number((xSp + (xE - xSp) * 0.5).toFixed(2)), cy: Number((yD + 4.3).toFixed(2)), w: 6.0, l: 6.6, headWall: 'N', sizeLabel: 'KING' },
   ];
-  const f1Baths: BimBath[] = [makeStackedBath('v3-bath-2', 'BATH 2 (3-ZONE)')];
+  const f1Baths: BimBath[] = [makeSwThermalBath('v3-bath-2', 'BATH 2 (SW BUFFER)')];
   const f1Rooms: BimRoomLabel[] = [
-    { id: 'r-f1-liv', name: 'BIOPHILIC ATRIUM LOUNGE', sub: "23'-0\" RIBBON CHANDELIER", x: xW, y: yA, w: coreW, h: Number((yC - yA).toFixed(2)), kind: 'living' },
-    { id: 'r-f1-kit', name: 'BLACK-PORTAL KITCHEN & DINING', sub: 'FLUTED-OAK ISLAND · 6-SEAT', x: xW, y: yC, w: Number((xStW - xW).toFixed(2)), h: Number((yD - yC).toFixed(2)), kind: 'kitchen' },
-    { id: 'r-f1-b2', name: 'BEDROOM 2 (GUEST SUITE)', sub: 'WITH BUILT-IN ROBE', x: xW, y: yD, w: Number((xSp - xW).toFixed(2)), h: Number((yE - yD).toFixed(2)), kind: 'bedroom' },
-    { id: 'r-f1-bt2', name: 'BATH 2 (3-ZONE)', sub: 'COMMON & SUITE', x: xSp, y: yBathN, w: bathEastW, h: Number((yE - yBathN).toFixed(2)), kind: 'bath' },
+    { id: 'r-f1-liv', name: 'C-FRAME EAST-TV SALON', sub: 'ZERO WEST GLARE · SHUTTER LOGGIA', x: xW, y: yA, w: coreW, h: Number((yC - yA).toFixed(2)), kind: 'living' },
+    { id: 'r-f1-kit', name: 'ATRIUM DINING & EAST KITCHEN', sub: "23'-0\" VOID OVER TABLE · OAK ISLAND", x: xSp, y: yC, w: Number((xE - xSp).toFixed(2)), h: Number((yD - yC).toFixed(2)), kind: 'kitchen' },
+    { id: 'r-f1-b2', name: 'BEDROOM 2 (SE GUEST SUITE)', sub: 'MORNING EAST SUN & BIR-2', x: xSp, y: yD, w: Number((xE - xSp).toFixed(2)), h: Number((yE - yD).toFixed(2)), kind: 'bedroom' },
+    { id: 'r-f1-bt2', name: 'BATH 2 (SW BUFFER)', sub: 'WEST THERMAL SHIELD', x: xW, y: yBathS, w: bathWestW, h: Number((yE - yBathS).toFixed(2)), kind: 'bath' },
   ];
 
-  // --- 2F (A-103): 202 SF KING BED 3 + TWIN VERTICAL SLITS (SL1/SL2) + 23'-0" THÔNG TẦNG VOID + BEDS 4 & 5 ---
-  const bath3W = Number((xC2 - xW).toFixed(2));
+  // --- 2F (A-103): BRAND-NEW SPLIT-WING 3-BED FLOOR (NW 223 SF MASTER + NE SPA BATH 3 + CENTRAL ATRIUM & SKY-BRIDGE + CENTER-EAST BATH 4 + SPLIT SW BED 4 & SE BED 5!) ---
   const f2Walls: BimWall[] = [
     { id: 'v3-f2-ext-w', x1: xW, y1: yA, x2: xW, y2: yE, thickFt: extT, exterior: true },
     { id: 'v3-f2-ext-e', x1: xE, y1: yA, x2: xE, y2: yE, thickFt: extT, exterior: true, cutawayFace: 'east' },
     { id: 'v3-f2-ext-n', x1: xW, y1: yA, x2: xE, y2: yA, thickFt: extT, exterior: true, cutawayFace: 'north' },
     { id: 'v3-f2-ext-s', x1: xW, y1: yE, x2: xE, y2: yE, thickFt: extT, exterior: true },
-    { id: 'v3-f2-b3-e', x1: xBed3E, y1: yA, x2: xBed3E, y2: yBed3End, thickFt: intT },
-    { id: 'v3-f2-b3-s', x1: xW, y1: yBed3End, x2: xBed3E, y2: yBed3End, thickFt: intT },
-    { id: 'v3-f2-bt3-e', x1: xC2, y1: yBed3End, x2: xC2, y2: yBath3End, thickFt: intT },
-    { id: 'v3-f2-bt3-s', x1: xW, y1: yBath3End, x2: xSp, y2: yBath3End, thickFt: intT },
-    { id: 'v3-f2-b4-e', x1: xSp, y1: yBath3End, x2: xSp, y2: yD, thickFt: intT },
-    { id: 'v3-f2-b5-n', x1: xW, y1: yD, x2: xSp, y2: yD, thickFt: intT },
-    { id: 'v3-f2-bt4-n', x1: xSp, y1: yBathN, x2: xE, y2: yBathN, thickFt: intT },
-    { id: 'v3-f2-bt4-w', x1: xSp, y1: yD, x2: xSp, y2: yE, thickFt: intT },
+    { id: 'v3-f2-b3-s', x1: xW, y1: yC, x2: xE, y2: yC, thickFt: intT },
+    { id: 'v3-f2-bt3-w', x1: xBath3W, y1: yA, x2: xBath3W, y2: yC, thickFt: intT },
+    { id: 'v3-f2-bt3-s', x1: xBath3W, y1: yBath3S, x2: xE, y2: yBath3S, thickFt: intT },
+    { id: 'v3-f2-bt4-n', x1: xBath3W, y1: yAtriumS, x2: xE, y2: yAtriumS, thickFt: intT },
+    { id: 'v3-f2-bt4-w', x1: xBath3W, y1: yAtriumS, x2: xBath3W, y2: yD, thickFt: intT },
+    { id: 'v3-f2-s-n', x1: xW, y1: yD, x2: xE, y2: yD, thickFt: intT },
+    { id: 'v3-f2-b45-div', x1: xSp, y1: yD, x2: xSp, y2: yE, thickFt: intT },
   ];
 
   const f2Doors: BimDoor[] = [
-    { id: 'v3-f2-d-b3', tag: 'D2', x: xBed3E, y: Number((yBed3End - 3.45).toFixed(2)), w: 3.15, orient: 'V', swing: 'W', hinge: 'end', kind: 'hinged' },
-    { id: 'v3-f2-d-bt3', tag: 'D3', x: Number((xC2 - 2.6).toFixed(2)), y: yBed3End, w: 2.35, orient: 'H', swing: 'S', hinge: 'end', kind: 'hinged' },
-    { id: 'v3-f2-d-b4', tag: 'D2', x: xSp, y: Number((yBath3End + 0.35).toFixed(2)), w: 3.15, orient: 'V', swing: 'W', hinge: 'start', kind: 'hinged' },
-    { id: 'v3-f2-d-b5', tag: 'D2', x: xSp, y: Number((yD + 0.65).toFixed(2)), w: 3.0, orient: 'V', swing: 'W', hinge: 'start', kind: 'hinged' },
-    { id: 'v3-f2-d-bt4', tag: 'D3', x: Number((xSp + 0.25).toFixed(2)), y: yBathN, w: 2.35, orient: 'H', swing: 'S', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-f2-d-b3', tag: 'D2', x: Number((xSp - 3.7).toFixed(2)), y: yC, w: 3.0, orient: 'H', swing: 'N', hinge: 'end', kind: 'hinged' },
+    { id: 'v3-f2-d-alc', tag: 'D2', x: xBath3W, y: 16.4, w: 2.8, orient: 'V', swing: 'E', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-f2-d-bt3', tag: 'D3', x: Number((xBath3W + 0.4).toFixed(2)), y: yBath3S, w: 2.35, orient: 'H', swing: 'N', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-f2-d-bt4', tag: 'D3', x: xBath3W, y: 27.2, w: 2.35, orient: 'V', swing: 'E', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-f2-d-b4', tag: 'D2', x: isPour ? 8.6 : 8.5, y: yD, w: isPour ? 2.95 : 2.7, orient: 'H', swing: 'S', hinge: 'end', kind: 'hinged' },
+    { id: 'v3-f2-d-b5', tag: 'D2', x: Number((xSp + (isPour ? 0.6 : 0.5)).toFixed(2)), y: yD, w: isPour ? 2.95 : 2.75, orient: 'H', swing: 'S', hinge: 'start', kind: 'hinged' },
   ];
 
   const f2Windows: BimWindow[] = [
-    // Right Plumeria Sky-Garden Slider (Bed 3) + Single Tall Vertical Slot Window (SL1) inside Left Fluted-Charcoal Fin Box!
-    { id: 'v3-f2-w-b3n', tag: 'SD1', x: Number((xW + 1.1).toFixed(2)), y: yA, len: Number((xSp - xW - 3.6).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.4, kind: 'slider', cutawayFace: 'north' },
-    { id: 'v3-f2-w-sl1', tag: 'SL1', x: Number((xE - (isPour ? 3.1 : 2.7)).toFixed(2)), y: yA, len: 1.5, orient: 'H', sillFt: 1.2, headFt: 9.2, kind: 'casement', cutawayFace: 'north' },
-    { id: 'v3-f2-w-b3w', tag: 'W1', x: xW, y: yA + 3.2, len: 6.4, orient: 'V', sillFt: 1.0, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-f2-w-bt3', tag: 'LV1', x: xW, y: 22.4, len: 1.8, orient: 'V', sillFt: 2.8, headFt: 9.0, kind: 'bath_capsule' },
-    { id: 'v3-f2-w-b4w', tag: 'SD1', x: xW, y: Number((yBath3End + 1.8).toFixed(2)), len: 7.8, orient: 'V', sillFt: 0.1, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-f2-w-b5w', tag: 'W1', x: xW, y: yD + 3.0, len: 6.2, orient: 'V', sillFt: 1.0, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-f2-w-b5s', tag: 'SD1', x: xW + 2.4, y: yE, len: Math.max(6.2, Number((xSp - xW - 5.0).toFixed(2))), orient: 'H', sillFt: 0.1, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-f2-w-e1', tag: 'SD1', x: xE, y: yA + 2.2, len: 7.4, orient: 'V', sillFt: 0.1, headFt: 9.2, kind: 'slider', cutawayFace: 'east' },
-    { id: 'v3-f2-w-st-a', tag: 'W2A', x: xE, y: 18.6, len: 1.95, orient: 'V', sillFt: 1.0, headFt: 7.4, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-f2-w-st-b', tag: 'W2B', x: xE, y: 22.8, len: 2.05, orient: 'V', sillFt: 1.9, headFt: 8.3, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-f2-w-st-c', tag: 'W2C', x: xE, y: 26.4, len: 2.05, orient: 'V', sillFt: 2.8, headFt: 9.2, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-f2-w-st-d', tag: 'W2D', x: xE, y: 30.0, len: 2.05, orient: 'V', sillFt: 1.4, headFt: 9.8, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-f2-w-bt4', tag: 'LV1', x: xE, y: Number((yBathN + 2.7).toFixed(2)), len: 1.9, orient: 'V', sillFt: 2.8, headFt: 9.0, kind: 'bath_capsule', cutawayFace: 'east' },
+    { id: 'v3-f2-w-b3n', tag: 'SD1', x: Number((xW + 1.1).toFixed(2)), y: yA, len: Number((xBath3W - xW - 3.6).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.4, kind: 'slider', cutawayFace: 'north' },
+    { id: 'v3-f2-w-sl1', tag: 'SL1', x: Number((xE - (isPour ? 3.2 : 2.8)).toFixed(2)), y: yA, len: 1.5, orient: 'H', sillFt: 1.2, headFt: 9.2, kind: 'casement', cutawayFace: 'north' },
+    { id: 'v3-f2-w-b3w', tag: 'W1', x: xW, y: Number((yA + 3.0).toFixed(2)), len: 6.4, orient: 'V', sillFt: 1.0, headFt: 9.0, kind: 'slider' },
+    { id: 'v3-f2-w-st', tag: 'W2', x: xW, y: 22.8, len: 9.0, orient: 'V', sillFt: 1.2, headFt: 9.8, kind: 'casement' },
+    { id: 'v3-f2-w-b4w', tag: 'SD1', x: xW, y: 36.8, len: 7.4, orient: 'V', sillFt: 0.1, headFt: 9.0, kind: 'slider' },
+    { id: 'v3-f2-w-b4s', tag: 'W1', x: Number((xW + 1.8).toFixed(2)), y: yE, len: isPour ? 6.0 : 4.8, orient: 'H', sillFt: 1.0, headFt: 9.0, kind: 'slider' },
+    { id: 'v3-f2-w-b5s', tag: 'SD1', x: Number((xSp + 1.4).toFixed(2)), y: yE, len: isPour ? 7.4 : 6.0, orient: 'H', sillFt: 0.1, headFt: 9.0, kind: 'slider' },
+    { id: 'v3-f2-w-b5e', tag: 'W1', x: xE, y: 38.0, len: 6.2, orient: 'V', sillFt: 1.0, headFt: 9.0, kind: 'slider', cutawayFace: 'east' },
+    { id: 'v3-f2-w-bt4', tag: 'LV1', x: xE, y: 29.2, len: 1.9, orient: 'V', sillFt: 2.8, headFt: 9.0, kind: 'bath_capsule', cutawayFace: 'east' },
+    { id: 'v3-f2-w-atr', tag: 'SD1', x: xE, y: 21.8, len: 3.6, orient: 'V', sillFt: 0.4, headFt: 9.6, kind: 'slider', cutawayFace: 'east' },
+    { id: 'v3-f2-w-bt3e', tag: 'LV1', x: xE, y: Number((yA + 4.4).toFixed(2)), len: 1.9, orient: 'V', sillFt: 2.8, headFt: 9.0, kind: 'bath_capsule', cutawayFace: 'east' },
   ];
 
   const f2StudyNook: BimBuiltInNook = {
-    x: Number((xC2 + 0.25).toFixed(2)),
-    y: Number((yBed3End + 0.4).toFixed(2)),
-    w: 2.0,
-    h: Number((yBath3End - yBed3End - 0.85).toFixed(2)),
-    label: 'STUDY NOOK',
+    x: Number((xBath3W + 3.0).toFixed(2)),
+    y: Number((yBath3S + 0.55).toFixed(2)),
+    w: Number((xE - xBath3W - 3.55).toFixed(2)),
+    h: 4.1,
+    label: 'DRESS / STUDY',
   };
 
   const f2Robes: BimRobe[] = [
-    { id: 'v3-f2-bir-3', x: Number((xBed3E - 2.25).toFixed(2)), y: yA + 0.5, w: 2.0, h: 8.5, label: 'BIR-3' },
-    { id: 'v3-f2-bir-4', x: xW + 0.5, y: Number((yD - 2.25).toFixed(2)), w: Number((xSp - xW - 1.2).toFixed(2)), h: 2.0, label: 'BIR-4' },
-    { id: 'v3-f2-bir-5', x: Number((xSp - 2.25).toFixed(2)), y: Number((yBathN + 0.35).toFixed(2)), w: 2.0, h: Number((yE - yBathN - 0.85).toFixed(2)), label: 'BIR-5' },
+    { id: 'v3-f2-bir-3', x: Number((xBath3W - 2.25).toFixed(2)), y: Number((yA + 1.0).toFixed(2)), w: 2.0, h: 8.4, label: 'BIR-3' },
+    { id: 'v3-f2-bir-4', x: Number((xSp - 2.25).toFixed(2)), y: 37.8, w: 2.0, h: 8.0, label: 'BIR-4' },
+    { id: 'v3-f2-bir-5', x: Number((xSp + 0.25).toFixed(2)), y: 37.8, w: 2.0, h: 8.0, label: 'BIR-5' },
   ];
 
   const f2Beds: BimBed[] = [
     {
       id: 'v3-bed-3',
       room: 'BED 3',
-      cx: Number((xW + 0.42 + (xBed3E - 2.25 - xW - 0.42) * 0.5).toFixed(2)),
-      cy: Number((yA + 4.8).toFixed(2)),
+      cx: Number((xW + 0.42 + (xBath3W - 2.25 - xW - 0.42) * 0.5).toFixed(2)),
+      cy: Number((yA + 5.2).toFixed(2)),
       w: isPour ? 6.0 : 5.8,
       l: 6.6,
       headWall: 'N',
       sizeLabel: isPour ? 'KING' : 'QUEEN',
     },
-    { id: 'v3-bed-4', room: 'BED 4', cx: Number((xW + 4.7).toFixed(2)), cy: Number((yBath3End + 4.3).toFixed(2)), w: 6.0, l: 6.6, headWall: 'N', sizeLabel: 'KING' },
-    { id: 'v3-bed-5', room: 'BED 5', cx: Number((xW + 4.5).toFixed(2)), cy: Number((yD + 4.1).toFixed(2)), w: 6.0, l: 6.6, headWall: 'N', sizeLabel: 'KING' },
+    {
+      id: 'v3-bed-4',
+      room: 'BED 4',
+      cx: Number((xW + 0.42 + (xSp - 2.25 - xW - 0.42) * 0.5).toFixed(2)),
+      cy: Number((yD + 5.6).toFixed(2)),
+      w: isPour ? 5.6 : 5.0,
+      l: 6.4,
+      headWall: 'N',
+      sizeLabel: 'QUEEN',
+    },
+    {
+      id: 'v3-bed-5',
+      room: 'BED 5',
+      cx: Number((xSp + 2.25 + (xE - 0.42 - (xSp + 2.25)) * 0.5).toFixed(2)),
+      cy: Number((yD + 5.6).toFixed(2)),
+      w: isPour ? 5.8 : 5.2,
+      l: 6.4,
+      headWall: 'N',
+      sizeLabel: 'QUEEN',
+    },
   ];
 
+  const makeNeSpaBath = (id: string, label: string, kind: 'full3zone' | 'spa3zone'): BimBath => ({
+    id,
+    label,
+    x: xBath3W,
+    y: yA,
+    w: bathEastW,
+    h: Number((yBath3S - yA).toFixed(2)),
+    kind,
+    wcFacing: 'N',
+    wcPos: [Number((xE - 1.85).toFixed(2)), Number((yBath3S - 1.35).toFixed(2))],
+    vanityRect: [Number((xBath3W + 0.4).toFixed(2)), Number((yA + 4.4).toFixed(2)), 1.85, 3.6],
+    showerRect: [Number((xBath3W + 0.45).toFixed(2)), Number((yA + 0.45).toFixed(2)), Number((bathEastW - 0.9).toFixed(2)), 3.5],
+    shaftPos: [Number((xE - 1.05).toFixed(2)), Number((yBath3S - 0.85).toFixed(2))],
+  });
+
   const f2Baths: BimBath[] = [
+    makeNeSpaBath('v3-bath-3', 'BATH 3 (NE MASTER SPA)', 'full3zone'),
     {
-      id: 'v3-bath-3',
-      label: 'BATH 3 (MASTER)',
-      x: xW,
-      y: yBed3End,
-      w: bath3W,
-      h: Number((yBath3End - yBed3End).toFixed(2)),
+      id: 'v3-bath-4',
+      label: 'BATH 4 (3-ZONE)',
+      x: xBath3W,
+      y: yAtriumS,
+      w: bathEastW,
+      h: Number((yD - yAtriumS).toFixed(2)),
       kind: 'full3zone',
-      wcFacing: 'N',
-      wcPos: [Number((xC2 - 1.55).toFixed(2)), Number((yBath3End - 1.3).toFixed(2))],
-      vanityRect: [Number((xW + 3.2).toFixed(2)), Number((yBed3End + 0.4).toFixed(2)), 2.2, 1.65],
-      showerRect: [Number((xW + 0.45).toFixed(2)), Number((yBed3End + 0.45).toFixed(2)), 2.55, Number((yBath3End - yBed3End - 0.9).toFixed(2))],
-      shaftPos: [Number((xW + 0.85).toFixed(2)), Number((yBath3End - 0.85).toFixed(2))],
+      wcFacing: 'S',
+      wcPos: [Number((xE - 1.85).toFixed(2)), Number((yAtriumS + 1.25).toFixed(2))],
+      vanityRect: [Number((xBath3W + 0.35).toFixed(2)), Number((yAtriumS + 2.4).toFixed(2)), 1.75, 2.2],
+      showerRect: [Number((xBath3W + 0.4).toFixed(2)), Number((yD - 2.45).toFixed(2)), Number((bathEastW - 0.8).toFixed(2)), 2.1],
+      shaftPos: [Number((xE - 1.0).toFixed(2)), Number((yAtriumS + 0.75).toFixed(2))],
     },
-    makeStackedBath('v3-bath-4', 'BATH 4 (3-ZONE)'),
   ];
 
   const f2Rooms: BimRoomLabel[] = [
-    { id: 'r-f2-b3', name: 'BEDROOM 3 (NW MASTER)', sub: 'PLUMERIA TERRACE & BIR-3', x: xW, y: yA, w: Number((xBed3E - xW).toFixed(2)), h: Number((yBed3End - yA).toFixed(2)), kind: 'bedroom' },
-    { id: 'r-f2-void', name: "23'-0\" BIOPHILIC ATRIUM", sub: "3'-11\" GLASS OVERLOOK", x: xVoid0, y: chimneyVoid.y0, w: Number((xVoid1 - xVoid0).toFixed(2)), h: Number((yVoidEnd - chimneyVoid.y0).toFixed(2)), kind: 'void' },
-    { id: 'r-f2-bt3', name: 'BATH 3 (MASTER)', sub: '3-ZONE EN-SUITE', x: xW, y: yBed3End, w: bath3W, h: Number((yBath3End - yBed3End).toFixed(2)), kind: 'bath' },
-    { id: 'r-f2-b4', name: 'BEDROOM 4 (SUNSET)', sub: 'WEST LOGGIA & BIR-4', x: xW, y: yBath3End, w: Number((xSp - xW).toFixed(2)), h: Number((yD - yBath3End).toFixed(2)), kind: 'bedroom' },
-    { id: 'r-f2-b5', name: 'BEDROOM 5 (GARDEN)', sub: 'ZEN VERANDA & BIR-5', x: xW, y: yD, w: Number((xSp - xW).toFixed(2)), h: Number((yE - yD).toFixed(2)), kind: 'bedroom' },
-    { id: 'r-f2-bt4', name: 'BATH 4 (3-ZONE)', sub: 'SHARED BEDS 4 & 5', x: xSp, y: yBathN, w: bathEastW, h: Number((yE - yBathN).toFixed(2)), kind: 'bath' },
+    { id: 'r-f2-b3', name: 'BEDROOM 3 (NW MASTER)', sub: 'PLUMERIA TERRACE & BIR-3', x: xW, y: yA, w: Number((xBath3W - xW).toFixed(2)), h: Number((yC - yA).toFixed(2)), kind: 'bedroom' },
+    { id: 'r-f2-bt3', name: 'BATH 3 (MASTER SPA)', sub: 'FLUTED CHARCOAL BOX', x: xBath3W, y: yA, w: bathEastW, h: Number((yBath3S - yA).toFixed(2)), kind: 'bath' },
+    { id: 'r-f2-void', name: "23'-0\" CENTRAL ATRIUM", sub: 'SKY-BRIDGE OVER DINING', x: atriumVoid.x0, y: atriumVoid.y0, w: Number((atriumVoid.x1 - atriumVoid.x0).toFixed(2)), h: Number((atriumVoid.y1 - atriumVoid.y0).toFixed(2)), kind: 'void' },
+    { id: 'r-f2-bt4', name: 'BATH 4 (3-ZONE)', sub: 'SHARED BEDS 4 & 5', x: xBath3W, y: yAtriumS, w: bathEastW, h: Number((yD - yAtriumS).toFixed(2)), kind: 'bath' },
+    { id: 'r-f2-b4', name: 'BEDROOM 4 (SW SUNSET)', sub: 'WEST BALCONY & BIR-4', x: xW, y: yD, w: Number((xSp - xW).toFixed(2)), h: Number((yE - yD).toFixed(2)), kind: 'bedroom' },
+    { id: 'r-f2-b5', name: 'BEDROOM 5 (SE GARDEN)', sub: 'ZEN VERANDA & BIR-5', x: xSp, y: yD, w: Number((xE - xSp).toFixed(2)), h: Number((yE - yD).toFixed(2)), kind: 'bedroom' },
   ];
 
-  // --- 3F (A-104): 238 SF PENTHOUSE BED 6 + SPA BATH 5 + SKY LOUNGE + 13'-0"x7'-6" SMART PLUNGE POOL ---
+  // --- 3F (A-104): STACKED NW 223 SF OCULUS PENTHOUSE + NE SPA BATH 5 + EAST SKY BAR + WEST-EDGE 7'-6" x 13'-6" ACRYLIC SUNSET LAP POOL! ---
   const rfWalls: BimWall[] = [
     { id: 'v3-rf-ext-w', x1: xW, y1: yA, x2: xW, y2: yD, thickFt: extT, exterior: true },
     { id: 'v3-rf-ext-e', x1: xE, y1: yA, x2: xE, y2: yD, thickFt: extT, exterior: true, cutawayFace: 'east' },
     { id: 'v3-rf-ext-n', x1: xW, y1: yA, x2: xE, y2: yA, thickFt: extT, exterior: true, cutawayFace: 'north' },
     { id: 'v3-rf-ext-s', x1: xW, y1: yD, x2: xE, y2: yD, thickFt: extT, exterior: true },
     { id: 'v3-rf-b6-s', x1: xW, y1: yC, x2: xE, y2: yC, thickFt: intT },
-    { id: 'v3-rf-bt5-w', x1: xSp, y1: yA, x2: xSp, y2: yC, thickFt: intT },
+    { id: 'v3-rf-bt5-w', x1: xBath3W, y1: yA, x2: xBath3W, y2: yC, thickFt: intT },
+    { id: 'v3-rf-bt5-s', x1: xBath3W, y1: yBath3S, x2: xE, y2: yBath3S, thickFt: intT },
   ];
 
   const rfDoors: BimDoor[] = [
-    { id: 'v3-rf-d-b6', tag: 'D2', x: Number((xSp - 3.45).toFixed(2)), y: yC, w: 3.15, orient: 'H', swing: 'N', hinge: 'end', kind: 'hinged' },
-    { id: 'v3-rf-d-bt5', tag: 'D3', x: Number((xSp + 0.25).toFixed(2)), y: yC, w: 2.35, orient: 'H', swing: 'N', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-rf-d-b6', tag: 'D2', x: Number((xSp - 3.7).toFixed(2)), y: yC, w: 3.0, orient: 'H', swing: 'N', hinge: 'end', kind: 'hinged' },
+    { id: 'v3-rf-d-alc', tag: 'D2', x: xBath3W, y: 16.4, w: 2.8, orient: 'V', swing: 'E', hinge: 'start', kind: 'hinged' },
+    { id: 'v3-rf-d-bt5', tag: 'D3', x: Number((xBath3W + 0.4).toFixed(2)), y: yBath3S, w: 2.35, orient: 'H', swing: 'N', hinge: 'start', kind: 'hinged' },
   ];
 
   const rfWindows: BimWindow[] = [
-    { id: 'v3-rf-w-n', tag: 'SD2', x: Number((xW + 1.1).toFixed(2)), y: yA, len: Number((xSp - xW - 3.6).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.0, kind: 'slider', cutawayFace: 'north' },
-    { id: 'v3-rf-w-w', tag: 'SD2', x: xW, y: yA + 2.0, len: Number((yC - yA - 4.8).toFixed(2)), orient: 'V', sillFt: 0.1, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-rf-w-w2', tag: 'W1', x: xW, y: yC + 3.0, len: 8.6, orient: 'V', sillFt: 1.0, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-rf-w-s', tag: 'SD2', x: Number((xW + 1.4).toFixed(2)), y: yD, len: Number((xSp - xW - 2.3).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.0, kind: 'slider' },
-    { id: 'v3-rf-w-st-a', tag: 'W2A', x: xE, y: 22.8, len: 2.05, orient: 'V', sillFt: 1.2, headFt: 9.0, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-rf-w-st-b', tag: 'W2B', x: xE, y: 26.4, len: 2.05, orient: 'V', sillFt: 1.2, headFt: 9.0, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-rf-w-st-c', tag: 'W2C', x: xE, y: 30.0, len: 2.05, orient: 'V', sillFt: 1.2, headFt: 9.0, kind: 'arch_lancet', cutawayFace: 'east' },
-    { id: 'v3-rf-w-bt5', tag: 'LV1', x: xE, y: yA + 6.3, len: 2.0, orient: 'V', sillFt: 2.8, headFt: 9.0, kind: 'bath_capsule', cutawayFace: 'east' },
+    { id: 'v3-rf-w-n', tag: 'SD2', x: Number((xW + 1.1).toFixed(2)), y: yA, len: Number((xBath3W - xW - 3.6).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.0, kind: 'slider', cutawayFace: 'north' },
+    { id: 'v3-rf-w-w', tag: 'SD2', x: xW, y: Number((yA + 2.0).toFixed(2)), len: Number((yC - yA - 4.8).toFixed(2)), orient: 'V', sillFt: 0.1, headFt: 9.0, kind: 'slider' },
+    { id: 'v3-rf-w-st', tag: 'W2', x: xW, y: 22.8, len: 9.0, orient: 'V', sillFt: 1.2, headFt: 9.0, kind: 'casement' },
+    { id: 'v3-rf-w-s', tag: 'SD2', x: Number((xSp + 1.2).toFixed(2)), y: yD, len: Number((xE - xSp - 2.4).toFixed(2)), orient: 'H', sillFt: 0.1, headFt: 9.0, kind: 'slider' },
+    { id: 'v3-rf-w-e2', tag: 'W1', x: xE, y: 22.8, len: 8.4, orient: 'V', sillFt: 1.0, headFt: 9.0, kind: 'slider', cutawayFace: 'east' },
+    { id: 'v3-rf-w-bt5', tag: 'LV1', x: xE, y: Number((yA + 4.4).toFixed(2)), len: 1.9, orient: 'V', sillFt: 2.8, headFt: 9.0, kind: 'bath_capsule', cutawayFace: 'east' },
   ];
 
   const rfRobes: BimRobe[] = [
-    { id: 'v3-rf-bir-6', x: xW + 0.5, y: Number((yC - 2.3).toFixed(2)), w: Number((xSp - xW - 4.4).toFixed(2)), h: 2.0, label: 'LUXURY BIR-6' },
+    { id: 'v3-rf-bir-6', x: Number((xBath3W - 2.25).toFixed(2)), y: Number((yA + 1.0).toFixed(2)), w: 2.0, h: 8.4, label: 'LUXURY BIR-6' },
   ];
 
   const rfBeds: BimBed[] = [
-    { id: 'v3-bed-6', room: 'BED 6', cx: Number((xW + (xSp - xW) * 0.48).toFixed(2)), cy: Number((yA + 5.4).toFixed(2)), w: 6.4, l: 7.0, headWall: 'N', sizeLabel: 'KING' },
-  ];
-
-  const rfBaths: BimBath[] = [
     {
-      id: 'v3-bath-5',
-      label: 'SPA BATH 5',
-      x: xSp,
-      y: yA,
-      w: bathEastW,
-      h: Number((yC - yA).toFixed(2)),
-      kind: 'spa3zone',
-      wcFacing: 'N',
-      wcPos: [Number((xE - 1.8).toFixed(2)), Number((yC - 1.35).toFixed(2))],
-      vanityRect: [Number((xSp + 0.45).toFixed(2)), Number((yA + 5.6).toFixed(2)), 2.0, 5.2],
-      showerRect: [Number((xSp + 0.5).toFixed(2)), Number((yA + 0.5).toFixed(2)), Number((bathEastW - 1.0).toFixed(2)), 4.4],
-      shaftPos: [Number((xE - 1.1).toFixed(2)), Number((yC - 0.9).toFixed(2))],
+      id: 'v3-bed-6',
+      room: 'BED 6',
+      cx: Number((xW + 0.42 + (xBath3W - 2.25 - xW - 0.42) * 0.5).toFixed(2)),
+      cy: Number((yA + 5.4).toFixed(2)),
+      w: isPour ? 6.2 : 5.8,
+      l: 6.8,
+      headWall: 'N',
+      sizeLabel: isPour ? 'KING' : 'QUEEN',
     },
   ];
 
+  const rfBaths: BimBath[] = [makeNeSpaBath('v3-bath-5', 'SPA BATH 5', 'spa3zone')];
+
   const rfRooms: BimRoomLabel[] = [
-    { id: 'r-rf-b6', name: 'BEDROOM 6 (PENTHOUSE)', sub: 'TRAVERTINE LOGGIA & BIR-6', x: xW, y: yA, w: Number((xSp - xW).toFixed(2)), h: Number((yC - yA).toFixed(2)), kind: 'bedroom' },
-    { id: 'r-rf-bt5', name: 'SPA BATH 5', sub: 'PENTHOUSE & POOL SPA', x: xSp, y: yA, w: bathEastW, h: Number((yC - yA).toFixed(2)), kind: 'bath' },
-    { id: 'r-rf-lng', name: 'SKY POOL LOUNGE & BAR', sub: 'DIRECT SLIDER TO POOL', x: xW, y: yC, w: Number((xStW - xW).toFixed(2)), h: Number((yD - yC).toFixed(2)), kind: 'living' },
-    { id: 'r-rf-pool', name: 'SMART PLUNGE POOL', sub: `13'-0" × 7'-6" · ${state.physics.structural.pool_deflection_ratio}`, x: xW + 1.2, y: yD + 1.6, w: state.geometry.pool_ft.w, h: state.geometry.pool_ft.l, kind: 'pool' },
+    { id: 'r-rf-b6', name: 'BEDROOM 6 (OCULUS SUITE)', sub: 'PENTHOUSE & BIR-6', x: xW, y: yA, w: Number((xBath3W - xW).toFixed(2)), h: Number((yC - yA).toFixed(2)), kind: 'bedroom' },
+    { id: 'r-rf-bt5', name: 'SPA BATH 5', sub: 'STACKED EAST WET-WALL', x: xBath3W, y: yA, w: bathEastW, h: Number((yBath3S - yA).toFixed(2)), kind: 'bath' },
+    { id: 'r-rf-lng', name: 'EAST SKY BAR & LOUNGE', sub: 'DIRECT TO SUNSET POOL', x: xStE, y: yC, w: Number((xE - xStE).toFixed(2)), h: Number((yD - yC).toFixed(2)), kind: 'living' },
+    { id: 'r-rf-pool', name: 'WEST-EDGE LAP POOL', sub: `7'-6" × 13'-6" · ${state.physics.structural.pool_deflection_ratio}`, x: poolPos.x, y: poolPos.y, w: state.geometry.pool_ft.w, h: state.geometry.pool_ft.l, kind: 'pool' },
   ];
 
   const floors: Record<FloorKey, BimFloorPlan> = {
     gf: {
       key: 'gf',
       sheetCode: 'A-101',
-      title: 'V3 C-FRAME · GF · SLIM CANOPY · ZEN CASCADE · BED 1',
+      title: 'V3 SPLIT-CORE · GF · WEST U-STAIR · EAST FOYER · SE BED 1',
       elevFt: 3.0,
       clearHeightFt: sh.gf,
       walls: gfWalls,
@@ -2236,7 +2293,7 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
     f1: {
       key: 'f1',
       sheetCode: 'A-102',
-      title: "V3 C-FRAME · 1F · CURVED C-FRAME · BLACK-PORTAL KITCHEN · BED 2",
+      title: "V3 SPLIT-CORE · 1F · EAST-TV SALON · 23' ATRIUM KITCHEN · BED 2",
       elevFt: 3.0 + sh.gf,
       clearHeightFt: sh.f1,
       walls: f1Walls,
@@ -2248,13 +2305,12 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
       baths: f1Baths,
       rooms: f1Rooms,
       kitchen: f1Kitchen,
-      underStairBench: f1UnderStairBench,
-      balconies: [northLoggia('v3-bn-1f', '1F CURVED TRAVERTINE C-FRAME LOGGIA', 2.8), southRearBalc],
+      balconies: [northLoggia('v3-bn-1f', '1F CURVED TRAVERTINE C-FRAME LOGGIA', xE, 2.8), southRearBalc],
     },
     f2: {
       key: 'f2',
       sheetCode: 'A-103',
-      title: "V3 C-FRAME · 2F · FLUTED BOX · PLUMERIA TERRACE · BEDS 3–5",
+      title: 'V3 SPLIT-CORE · 2F · CENTRAL ATRIUM · SKY-BRIDGE · BEDS 3–5',
       elevFt: 3.0 + sh.gf + sh.f1,
       clearHeightFt: sh.f2,
       walls: f2Walls,
@@ -2266,13 +2322,14 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
       baths: f2Baths,
       rooms: f2Rooms,
       studyNook: f2StudyNook,
+      atriumVoid,
       chimneyVoid,
-      balconies: [northLoggia('v3-bn-2f', '2F PLUMERIA SKY-GARDEN TERRACE', 2.6), west2fBed4Balc, southRearBalc],
+      balconies: [northLoggia('v3-bn-2f', '2F PLUMERIA SKY-GARDEN TERRACE', xBath3W, 2.6), west2fBed4Balc, southRearBalc],
     },
     roof: {
       key: 'roof',
       sheetCode: 'A-104',
-      title: 'V3 C-FRAME · 3F · 238 SF PENTHOUSE · OCULUS TERRACE · POOL',
+      title: 'V3 SPLIT-CORE · 3F · OCULUS SUITE · WEST-EDGE LAP POOL & DECK',
       elevFt: 3.0 + sh.gf + sh.f1 + sh.f2,
       clearHeightFt: sh.roof_pavilion,
       walls: rfWalls,
@@ -2283,23 +2340,18 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
       beds: rfBeds,
       baths: rfBaths,
       rooms: rfRooms,
-      balconies: [northLoggia('v3-bn-3f', '3F OCULUS TREE PENTHOUSE TERRACE', 2.6), west3fBed6Balc, southRearBalc],
+      balconies: [northLoggia('v3-bn-3f', '3F OCULUS TREE PENTHOUSE TERRACE', xBath3W, 2.6), west3fBed6Balc, southRearBalc],
     },
   };
 
-  // Strict automated zero-clash validator (identical to V1 & V2)
+  // Strict automated zero-clash validator (checks West U-Stair bounds, Center-Split columns, doors, windows & robes!)
   const allBeds = Object.values(floors).flatMap((f) => f.beds);
   const allBaths = Object.values(floors).flatMap((f) => f.baths);
   const allRobes = Object.values(floors).flatMap((f) => f.robes);
   const bedsFeetWest = allBeds.filter((b) => (b.headWall as string) === 'E').length;
   const wcsWrong = allBaths.filter((bt) => bt.wcFacing !== 'N' && bt.wcFacing !== 'S').length;
-  const stairCollisions = (Object.entries(floors) as [FloorKey, BimFloorPlan][]).reduce((acc, [key, fl]) => {
-    const hole =
-      key === 'gf'
-        ? { x0: gfStair.f2X0, x1: gfStair.f2X1, y0: gfStair.f1Y0, y1: gfStair.f2Y1 }
-        : key === 'roof'
-        ? { x0: upperStair.x0, x1: upperStair.x1, y0: yC, y1: upperStair.y1 }
-        : { x0: upperStair.x0, x1: upperStair.x1, y0: upperStair.y0, y1: upperStair.y1 };
+  const stairCollisions = (Object.entries(floors) as [FloorKey, BimFloorPlan][]).reduce((acc, [, fl]) => {
+    const hole = { x0: uStair.x0, x1: uStair.x1, y0: uStair.y0, y1: uStair.y1 };
     const hits = fl.baths.filter(
       (bt) => bt.x < hole.x1 - 0.05 && bt.x + bt.w > hole.x0 + 0.05 && bt.y < hole.y1 - 0.05 && bt.y + bt.h > hole.y0 + 0.05
     ).length;
@@ -2309,7 +2361,7 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
   const structuralCols = state.geometry.columns.map((col) => {
     const isSpine = col.line.includes('Spine');
     const isWest = col.line.includes('West');
-    const cx = col.id === 'C-C2' ? xC2 : isSpine ? xSp : isWest ? xW : xE;
+    const cx = col.id === 'C-C2' ? xSp : isSpine ? xSp : isWest ? xW : xE;
     const cy = col.grid === 'A' ? yA : col.grid === 'C' ? yC : col.grid === 'D' ? yD : yE;
     return { id: col.id, x: cx, y: cy };
   });
@@ -2385,13 +2437,13 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
       xE,
       xSp,
       xC2,
-      xStW,
+      xStW: xStE,
       walkX,
       walkW,
       yA,
       yC,
       yD,
-      yBathN,
+      yBathN: yBathS,
       yE,
       coreW,
       coreL: Number((yE - yA).toFixed(2)),
@@ -2399,6 +2451,9 @@ function buildVerdantCFrameBim(state: DesignState): BimModel {
     },
     gfStair,
     upperStair,
+    uStair,
+    poolPos,
+    livingLayout: 'east_tv',
     parking,
     balconies: {
       southRear: southRearBalc,

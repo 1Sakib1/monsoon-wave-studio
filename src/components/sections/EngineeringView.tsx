@@ -145,7 +145,9 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             </div>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Deep curved West overhangs + perforated terracotta jali + AAC insulated cavity walls drop monthly peak AC electricity from `৳{thermal.monthly_ac_bill_baseline_bdt.toLocaleString()}` to `৳{thermal.monthly_ac_bill_net_bdt.toLocaleString()}`.
+            {isV3
+              ? `West U-Staircase Lantern + SW thermal-buffer baths + curved C-frame shutters & AAC walls drop peak AC to just ${thermal.ac_tonnage_tr} TR (৳${thermal.monthly_ac_bill_net_bdt.toLocaleString()}/mo vs ৳${thermal.monthly_ac_bill_baseline_bdt.toLocaleString()}).`
+              : `Deep curved West overhangs + perforated terracotta jali + AAC insulated cavity walls drop monthly peak AC electricity from ৳${thermal.monthly_ac_bill_baseline_bdt.toLocaleString()} to ৳${thermal.monthly_ac_bill_net_bdt.toLocaleString()}.`}
           </p>
         </div>
 
@@ -170,7 +172,9 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             </div>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
-            Verified Bangladesh Meteorological Dept Faridpur wind (`3.6 m/s @ 10m` → `{ventilation.local_breeze_ms} m/s` local) channeled through the `23'-6"` open atrium and East stair stack exhaust (`{ventilation.stack_height_ft}'` draw).
+            {isV3
+              ? `Verified BMD Faridpur wind (3.6 m/s @ 10m → ${ventilation.local_breeze_ms} m/s local) channeled through the Central 23'-0" Biophilic Atrium above dining and exhausted up the 3-story West U-Staircase Lantern (${ventilation.stack_height_ft}' draw).`
+              : `Verified Bangladesh Meteorological Dept Faridpur wind (3.6 m/s @ 10m → ${ventilation.local_breeze_ms} m/s local) channeled through the 23'-6" open atrium and East stair stack exhaust (${ventilation.stack_height_ft}' draw).`}
           </p>
         </div>
 
@@ -412,7 +416,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
               {usePiling ? '95\' deep end-bearing RCC piles (post confirmatory bore)' : '491 × 8"Ø × 30\' sand compaction piles + 16" compensated RCC mat @ 5\'-6"'}, +3&apos; flood plinth, Septic/Soak/UGR, 11-column frame for GF+1F,{' '}
               {isV3
-                ? 'slim bronze-wood entry canopy + vertical-slat bi-fold gates, South Zen reflecting cascade veranda, GF Bed 1/Laundry & 1F rounded-corner cream-travertine C-frame funnel w/ folding wood shutters, EPDM outdoor planter & Black-Portal Fluted-Oak Kitchen + Bed 2.'
+                ? 'Balanced Center-Split frame, slim bronze-wood canopy + West Switchback U-Stair Lantern & under-stair laundry, East Reception Foyer, SE Bed 1 & SW thermal-buffer Bath 1, plus 1F rounded-corner travertine C-frame East-TV salon & Central 23\'-0" Atrium East-wall chef\'s kitchen.'
                 : isV2
                 ? 'flat cantilevered charcoal carport canopy, GF Laundry/Bed 1/Bath 1 & 1F 22\'-6" Open-Ceiling Lounge + Glass-Divided Kitchen + Bed 2 + Bath 2.'
                 : 'curved carport arch, GF Laundry/Bed 1/Bath 1 & 1F Grand 12\' Great Room + Open Chef\'s Kitchen + Bed 2 + Bath 2.'}
@@ -422,12 +426,14 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             <div className="font-mono text-xs font-bold text-sky-400">PHASE 2 · UPPER FAMILY FLOORS</div>
             <div className="mt-1 font-display text-2xl font-bold text-white">৳{boq.phase2_lakh} Lakhs</div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
-              Second floor (`11'-6"` ceiling) with Beds 3, 4 &amp; 5, 2 smart zero-waste N/S baths (Master Bath 3 + Shared 79 sf Bath 4), 2F glass sky-gallery bridge over the `23'-6"` lounge atrium, West curved balconies &amp; S-curve perforated terracotta brick wave.
+              {isV3
+                ? 'Second floor (11\'-3" ceiling) with 223 sf NW Plumeria Master (Bed 3), 73 sf NE Fluted-Charcoal Spa Bath 3 + Dressing Alcove, 3\'-10" glass Sky-Bridge overlooking the Central 23\'-0" Atrium, aligned Center-East Bath 4, and full-width Split South Wing (SW Bed 4 + SE Bed 5 w/ zero corridor).'
+                : 'Second floor (11\'-6" ceiling) with Beds 3, 4 & 5, 2 smart zero-waste N/S baths (Master Bath 3 + Shared 79 sf Bath 4), 2F glass sky-gallery bridge over the 23\'-6" lounge atrium, West curved balconies & S-curve perforated terracotta brick wave.'}
             </p>
           </div>
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
             <div className="font-mono text-xs font-bold text-emerald-400">
-              PHASE 3 · {isV3 ? 'PENTHOUSE, PLUNGE POOL & OCULUS CANOPY ROOF' : isV2 ? 'PENTHOUSE, PLUNGE POOL & HIP ROOF' : 'SKY PENTHOUSE & PUF SHADE ROOF'}
+              PHASE 3 · {isV3 ? 'OCULUS SUITE, WEST-EDGE LAP POOL & CANOPY ROOF' : isV2 ? 'PENTHOUSE, PLUNGE POOL & HIP ROOF' : 'SKY PENTHOUSE & PUF SHADE ROOF'}
             </div>
             <div className="mt-1 flex items-baseline gap-2">
               <span className="font-display text-2xl font-bold text-white">৳{p3Cost} Lakhs</span>
@@ -435,7 +441,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
               {isV3
-                ? `Third-floor 238 sf Bed 6 penthouse suite, Spa Bath 5, Sky Pool Lounge, 13'-0"×7'-6" smart plunge pool (10.4T, L/862), flying thin-edge 75mm PUF wood-soffit shade canopy (-40T, U=0.24) with organic curved tree-oculus cutout, EPDM waterproofed outdoor planters w/ 50mm drain risers, concealed rear 4,500L polymer OHT & 6.38 kW 20°S solar.`
+                ? `Third-floor 223 sf NW Oculus Penthouse (Bed 6), stacked NE Spa Bath 5, East Sky Bar & Poolside Lounge, West-Edge 7'-6"×13'-6" North-South Acrylic Sunset Lap Pool (11.1T, L/885) + 194 sf East teak sun-lounger & BBQ deck, flying 75mm PUF wood-soffit oculus canopy (-43T, U=0.24, 0.20 TSF net mat), concealed 4,500L OHT & 6.38 kW 20°S solar.`
                 : isV2
                 ? `Third-floor 243 sf Bed 6 penthouse suite, Spa Bath 5, Sky Pool Lounge, smart 12'-6"×7'-6" acrylic plunge pool (-3.1T), wide-eave (3'-6") 75mm PUF 10° hip shade roof (-42T, U=0.25), concealed 4,500L polymer OHT & flush 6.38 kW 20°S solar.`
                 : `Third-floor 224 sf Bed 6 penthouse suite, 118 sf Spa Bath 5, 278 sf Sky Pool Lounge, 14'-6"×8'-0" acrylic glass-edge rooftop pool, lightweight 75mm PUF insulated standing-seam steel shade roof w/ teak soffit (-38T dead load, U=0.28), concealed 4,500L polymer OHT & seam-clamped 6.38 kW 20°S solar.`}

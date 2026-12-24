@@ -137,23 +137,23 @@ const V3_RENDERS: GalleryItem[] = [
     id: 'v3-2',
     code: 'V3-2',
     category: 'West Main-Road Landmark',
-    title: 'Biophilic Planter Ribbons, Fluted Charcoal & Walnut Afternoon Louvers',
+    title: '3-Story West U-Stair Lantern, Biophilic Louvers & West-Edge Lap Pool',
     image: assetPath('/renders/v3-west-mainroad.jpg'),
     preset: 'west',
     caption:
-      'Viewed from the 16\'-0" West connecting main road: outdoor waterproofed EPDM tropical planters (native Faridpur ferns & Dwarf Kamini with 50mm concealed drain risers), frameless glass sky-garden balconies, vertical-fluted charcoal & warm walnut acoustic louvers cutting 296° WNW glare by -66.8%, and the flying 75mm PUF wood-soffit canopy roof + 6.38 kW solar.',
-    specs: ['-66.8% West Heat', '5.36 TR Lowest AC', 'EPDM Outdoor Planters', '0.22 TSF Net Mat'],
+      'Viewed from the 16\'-0" West connecting main road: 3-story walnut-louvered Switchback U-Staircase Lantern + SW thermal-buffer baths cut brutal 296° WNW glare by -71.2% (5.18 TR lowest AC), crowned by a glowing 7\'-6" × 13\'-6" North–South Acrylic Sunset Lap Pool & flying 75mm PUF wood-soffit oculus canopy.',
+    specs: ['-71.2% West Heat', '5.18 TR Lowest AC', 'West U-Stair Lantern', '0.20 TSF Net Mat'],
   },
   {
     id: 'v3-3',
     code: 'V3-3',
-    category: 'Interior Atrium & Zen Pool',
-    title: '23\'-0" Biophilic Atrium, Brass Ribbon Loops, Black Portal & Zen Waterfall',
+    category: 'Central Atrium & East Kitchen',
+    title: 'Central 23\'-0" Atrium Dining, Brass Ribbon Loops, Black Portal & East TV',
     image: assetPath('/renders/v3-interior-atrium.jpg'),
     preset: 'lounge',
     caption:
-      'Soaring 23\'-0" cream-travertine & fluted-charcoal double-height living atrium lit by slot window SL1 and crowned by 3 interlocking catenary warm-LED brass ribbon arc loops — framing a bold matte-black architectural portal into the rounded fluted-oak island kitchen and rear South Zen stacked-stone cascade reflecting pool that drives 8.9 ACH natural monsoon cooling.',
-    specs: ['23\'-0" Open Atrium', '8.9 ACH Peak Flow', 'Black Kitchen Portal', 'South Zen Waterfall'],
+      '100% unique Split-Core interior: East-wall fluted-walnut 75" TV living salon (zero West glare), matte-black portal opening into 6-seat dining directly beneath the soaring 23\'-0" Central Biophilic Atrium & 3-loop brass ribbon chandelier, East-wall chef\'s kitchen + fluted-oak island, and South Zen cascade driving 9.1 ACH airflow.',
+    specs: ['Central 23\'-0" Atrium', '9.1 ACH Peak Flow', 'East-Wall Kitchen', 'Split-Wing 2F'],
   },
 ];
 

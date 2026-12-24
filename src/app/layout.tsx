@@ -7,9 +7,9 @@ const space = Space_Grotesk({ subsets: ['latin'], variable: '--font-space' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono' });
 
 export const metadata: Metadata = {
-  title: 'Faridpur Tri-Model Architectural Studio (v9.0) · V1 Monsoon Wave, V2 Faridpur Pavilion & V3 Verdant C-Frame',
+  title: 'Faridpur Tri-Model Architectural Studio (v10.0) · V1 Monsoon Wave, V2 Faridpur Pavilion & V3 Split-Core Verdant C-Frame',
   description:
-    'Interactive PBR 3D studio, White CAD blueprints (A-101–A-106, ft / m), photorealistic renders, Dag 3727 soil-calibrated foundation & BNBC Zone 2 engineering comparing V1 (Monsoon Wave), V2 (The Faridpur Pavilion) and V3 (The Verdant C-Frame Villa).',
+    'Interactive PBR 3D studio, White CAD blueprints (A-101–A-106, ft / m), photorealistic renders, Dag 3727 soil-calibrated foundation & BNBC Zone 2 engineering comparing V1 (Monsoon Wave), V2 (The Faridpur Pavilion) and V3 (Unique Split-Core Verdant C-Frame Villa).',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
