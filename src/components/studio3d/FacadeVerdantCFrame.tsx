@@ -414,9 +414,9 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
             <boxGeometry args={[0.78, e1F, parking.archPortalDepth]} />
           </mesh>
         ))}
-        {/* Warm Wood Entry Accent Frame behind Carport aligned with East Reception Foyer Double Door D4 */}
-        <mesh position={[wx(xSp + 3.8), eGF + 4.9, wz(yC - 0.45)]} material={mats.teakRich} castShadow>
-          <boxGeometry args={[5.8, 9.6, 0.16]} />
+        {/* Warm Wood Entry Accent Frame behind Carport aligned with Grand Foyer Double Door D4 */}
+        <mesh position={[wx(xSp + 3.7), eGF + 4.9, wz(yC - 0.45)]} material={mats.teakRich} castShadow>
+          <boxGeometry args={[5.6, 9.6, 0.16]} />
         </mesh>
         <pointLight position={[wx((parking.archX0 + parking.archX1) * 0.5), e1F - 1.8, wz(canopyFrontY + canopyDepth * 0.45)]} color="#ffe0ad" intensity={38} distance={28} decay={1.5} />
       </group>
@@ -559,24 +559,10 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
         </group>
       )}
 
-      {/* 3. WEST MAIN-ROAD LANDMARK ELEVATION: 3-STORY U-STAIRCASE LANTERN + 2F SW SUNSET BALCONY + OPEN 3F LAP POOL SHOWCASE (-71.2% HEAT!) */}
-      {showF2 && (
-        <group>
-          {/* 2F SW Bed 4 Sunset Balcony (y = yD + 1.2 .. yE - 3.3, 1:1 synced to BIM west2fBed4Balc!) */}
-          <mesh position={[wx((westOutX + xW) * 0.5), e2F + 0.44, wz((yD + 1.2 + yE - 3.3) * 0.5)]} material={mats.concreteWarm} castShadow receiveShadow>
-            <boxGeometry args={[xW - westOutX + 0.18, 0.88, yE - yD - 4.5]} />
-          </mesh>
-          <mesh position={[wx(westOutX + 0.08), e2F + 2.45, wz((yD + 1.2 + yE - 3.3) * 0.5)]} material={mats.railingGlass}>
-            <boxGeometry args={[0.08, 3.15, yE - yD - 4.6]} />
-          </mesh>
-          <mesh position={[wx(westOutX + 0.08), e2F + 4.05, wz((yD + 1.2 + yE - 3.3) * 0.5)]} material={mats.charcoalMetal}>
-            <boxGeometry args={[0.12, 0.08, yE - yD - 4.5]} />
-          </mesh>
-        </group>
-      )}
+      {/* 3. WEST MAIN-ROAD LANDMARK ELEVATION: 3-STORY GALLERY STAIRCASE LANTERN + 3F PENTHOUSE TERRACE + OPEN 3F FLUSH-STEP LAP POOL (-70.8% HEAT!) */}
       {showRoof && (
         <group>
-          {/* 3F NW Penthouse Terrace (y = yA + 1.0 .. yC - 1.0; South 3F edge left OPEN for glowing 13'-6" West-Edge Lap Pool!) */}
+          {/* 3F NW Penthouse Terrace (y = yA + 1.0 .. yC - 1.0; South 3F edge left OPEN for glowing 12'-0" West-Edge Lap Pool!) */}
           <mesh position={[wx((westOutX + xW) * 0.5), eRF + 0.44, wz((yA + 1.0 + yC - 1.0) * 0.5)]} material={mats.concreteWarm} castShadow receiveShadow>
             <boxGeometry args={[xW - westOutX + 0.18, 0.88, yC - yA - 2.0]} />
           </mesh>
@@ -596,10 +582,9 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
               <boxGeometry args={[0.62, 0.9, yE - yA + 0.5]} />
             </mesh>
           ))}
-          {/* SIGNATURE 3-STORY ILLUMINATED VERTICAL WALNUT-LOUVERED U-STAIRCASE LANTERN (y = 21.8..33.2 — flush to sloped 5.2° canopy soffit!) */}
+          {/* SIGNATURE 3-STORY ILLUMINATED VERTICAL WALNUT-LOUVERED GALLERY STAIRCASE LANTERN (y = 22.0..35.0 — flush to sloped 5.2° canopy soffit!) */}
           <group>
-            {/* Dark Charcoal Architectural Lantern Frame (GF -> Sloped 3F Roof Soffit) */}
-            {[21.8, 33.2].map((fy, idx) => {
+            {[22.0, 35.0].map((fy, idx) => {
               const topY = roofBaseY - (fy - roofPivotY) * Math.tan(THREE.MathUtils.degToRad(5.2)) - 0.08;
               const h = topY - eGF;
               return (
@@ -608,9 +593,8 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
                 </mesh>
               );
             })}
-            {/* Rhythmic Vertical Walnut Thermal-Buffer Louver Fins flush under sloped flying wood soffit */}
-            {Array.from({ length: 13 }).map((_, si) => {
-              const fy = 22.3 + si * 0.86;
+            {Array.from({ length: 15 }).map((_, si) => {
+              const fy = 22.5 + si * 0.86;
               const topY = roofBaseY - (fy - roofPivotY) * Math.tan(THREE.MathUtils.degToRad(5.2)) - 0.14;
               const botY = eGF + 1.0;
               const h = topY - botY;
@@ -625,8 +609,7 @@ export const FacadeVerdantCFrame: React.FC<FacadeVerdantCFrameProps> = ({
                 </mesh>
               );
             })}
-            {/* Warm Vertical Architectural LED Grazing Strips inside U-Staircase Lantern */}
-            {[22.05, 32.95].map((fy, idx) => {
+            {[22.25, 34.75].map((fy, idx) => {
               const topY = roofBaseY - (fy - roofPivotY) * Math.tan(THREE.MathUtils.degToRad(5.2)) - 0.25;
               const botY = eGF + 0.6;
               const h = topY - botY;

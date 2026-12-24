@@ -63,7 +63,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
   const svgRef = useRef<SVGSVGElement>(null);
 
   const bim = useMemo(() => buildBimModel(state, modelId), [state, modelId]);
-  const { env, parking, gfStair, upperStair, uStair, poolPos, livingLayout } = bim;
+  const { env, parking, gfStair, upperStair, uStair, westStair, poolPos, livingLayout } = bim;
   const isV2 = modelId === 'tropical_pavilion';
   const isV3 = modelId === 'verdant_cframe';
   const isEastTv = livingLayout === 'east_tv';
@@ -640,7 +640,10 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     />
                     <line x1={px(v.x0)} y1={py(v.y0)} x2={px(v.x1)} y2={py(v.y1)} stroke={pal.winInk} strokeWidth="0.7" strokeDasharray="5 4" opacity="0.65" />
                     <line x1={px(v.x1)} y1={py(v.y0)} x2={px(v.x0)} y2={py(v.y1)} stroke={pal.winInk} strokeWidth="0.7" strokeDasharray="5 4" opacity="0.65" />
-                    {uStair ? (
+                    {westStair ? (
+                      /* V3 West Gallery Sky-Bridge Guardrail along WEST edge of Transverse 23'-0" Atrium */
+                      <line x1={px(v.x0)} y1={py(v.y0)} x2={px(v.x0)} y2={py(v.y1)} stroke={pal.winInk} strokeWidth="3.2" />
+                    ) : uStair ? (
                       <>
                         {/* V3 Frameless Glass Sky-Bridge Rail along WEST & South-Vestibule edges of Central Atrium */}
                         <line x1={px(v.x0)} y1={py(v.y0)} x2={px(v.x0)} y2={py(v.y1)} stroke={pal.winInk} strokeWidth="3.2" />
@@ -701,8 +704,68 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 </g>
               ))}
 
-              {/* 8. BESPOKE PER-FLOOR ARCHITECTURAL STAIRCASE (V3 WEST SWITCHBACK U-STAIR LANTERN vs V1/V2 EAST L-STAIR & RIBBON STAIR!) */}
-              {uStair ? (
+              {/* 8. BESPOKE PER-FLOOR ARCHITECTURAL STAIRCASE (V3 3'-6" WEST GALLERY STAIR vs V1/V2 EAST L-STAIR & RIBBON STAIR!) */}
+              {westStair ? (
+                <g>
+                  {/* V3 WEST MAIN-ROAD 19-STEP FLOATING GALLERY STAIRCASE LANTERN */}
+                  <rect
+                    x={px(westStair.x0)}
+                    y={py(westStair.y0)}
+                    width={(westStair.x1 - westStair.x0) * S}
+                    height={(westStair.y1 - westStair.y0) * S}
+                    fill={sheet === 'roof' ? pal.voidBg : 'none'}
+                    stroke={pal.stairInk}
+                    strokeWidth="1.35"
+                  />
+                  {Array.from({ length: westStair.steps }).map((_, idx) => {
+                    const ty = py(westStair.y0 + idx * ((westStair.y1 - westStair.y0) / westStair.steps));
+                    const op = sheet === 'gf' && idx >= 10 ? 0.35 : sheet === 'roof' ? 0.55 : 1;
+                    return (
+                      <line
+                        key={`wg-${idx}`}
+                        x1={px(westStair.x0)}
+                        y1={ty}
+                        x2={px(westStair.x1)}
+                        y2={ty}
+                        stroke={pal.stairInk}
+                        strokeWidth="1.05"
+                        opacity={op}
+                      />
+                    );
+                  })}
+                  <line
+                    x1={px((westStair.x0 + westStair.x1) * 0.5)}
+                    y1={py(sheet === 'roof' ? westStair.y1 - 0.7 : westStair.y0 + 0.7)}
+                    x2={px((westStair.x0 + westStair.x1) * 0.5)}
+                    y2={py(sheet === 'roof' ? westStair.y0 + 0.9 : westStair.y1 - 0.9)}
+                    stroke={pal.ink}
+                    strokeWidth="1.3"
+                  />
+                  {sheet === 'roof' ? (
+                    <polygon
+                      points={`${px((westStair.x0 + westStair.x1) * 0.5)},${py(westStair.y0 + 0.35)} ${px((westStair.x0 + westStair.x1) * 0.5) - 3.2},${py(westStair.y0 + 1.25)} ${px((westStair.x0 + westStair.x1) * 0.5) + 3.2},${py(westStair.y0 + 1.25)}`}
+                      fill={pal.ink}
+                    />
+                  ) : (
+                    <polygon
+                      points={`${px((westStair.x0 + westStair.x1) * 0.5)},${py(westStair.y1 - 0.35)} ${px((westStair.x0 + westStair.x1) * 0.5) - 3.2},${py(westStair.y1 - 1.25)} ${px((westStair.x0 + westStair.x1) * 0.5) + 3.2},${py(westStair.y1 - 1.25)}`}
+                      fill={pal.ink}
+                    />
+                  )}
+                  <text
+                    x={px((westStair.x0 + westStair.x1) * 0.5)}
+                    y={py((westStair.y0 + westStair.y1) * 0.5)}
+                    textAnchor="middle"
+                    fill={pal.stairInk}
+                    fontSize="5.4"
+                    fontWeight="800"
+                    fontFamily="JetBrains Mono"
+                    transform={`rotate(-90 ${px((westStair.x0 + westStair.x1) * 0.5)} ${py((westStair.y0 + westStair.y1) * 0.5)})`}
+                  >
+                    {sheet === 'roof' ? 'DN 19R (WEST GALLERY)' : 'UP 19R (WEST GALLERY)'}
+                  </text>
+                </g>
+              ) : uStair ? (
                 <g>
                   {/* V3 WEST MAIN-ROAD 20-STEP SWITCHBACK U-TURN STAIRCASE LANTERN */}
                   <rect
@@ -883,9 +946,9 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                         <text x={px(ln.dryerPos[0])} y={py(ln.dryerPos[1]) + 2} textAnchor="middle" fill={pal.ink} fontSize="5.8" fontWeight="800" fontFamily="JetBrains Mono">D</text>
                         <rect x={px(ln.tubRect[0])} y={py(ln.tubRect[1])} width={ln.tubRect[2] * S} height={ln.tubRect[3] * S} fill={pal.paper} stroke={pal.winInk} strokeWidth="0.95" />
                         <text
-                          x={uStair ? px(uStair.x1 + 1.0) : px(gfStair.f2X0 - 1.7)}
-                          y={py(ln.y + ln.h * 0.55)}
-                          textAnchor={uStair ? 'start' : 'end'}
+                          x={westStair ? px(westStair.x1 + 0.85) : uStair ? px(uStair.x1 + 1.0) : px(gfStair.f2X0 - 1.7)}
+                          y={py(ln.y + ln.h * 0.5)}
+                          textAnchor={westStair || uStair ? 'start' : 'end'}
                           fill={pal.winInk}
                           fontSize="5.6"
                           fontWeight="800"
@@ -894,14 +957,14 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                           UNDER-STAIR LAUNDRY
                         </text>
                         <text
-                          x={uStair ? px(uStair.x1 + 1.0) : px(gfStair.f2X0 - 1.7)}
-                          y={py(ln.y + ln.h * 0.55) + 8}
-                          textAnchor={uStair ? 'start' : 'end'}
+                          x={westStair ? px(westStair.x1 + 0.85) : uStair ? px(uStair.x1 + 1.0) : px(gfStair.f2X0 - 1.7)}
+                          y={py(ln.y + ln.h * 0.5) + 8}
+                          textAnchor={westStair || uStair ? 'start' : 'end'}
                           fill={pal.inkMute}
                           fontSize="5.0"
                           fontFamily="JetBrains Mono"
                         >
-                          (HEADROOM {ln.clearHeadroomFt})
+                          ({ln.clearHeadroomFt})
                         </text>
                       </g>
                     );
@@ -1062,10 +1125,10 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                     const isNS = pL > pW;
                     return (
                       <g>
-                        {uStair ? (
+                        {westStair || uStair ? (
                           <>
-                            <rect x={px(env.xE - 2.95)} y={py(env.yC + 3.0)} width={2.1 * S} height={6.8 * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1.1" />
-                            <rect x={px(env.xSp - 0.4)} y={py(env.yC + 2.0)} width={5.8 * S} height={2.7 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.1" />
+                            <rect x={px(env.xE - 2.95)} y={py(env.yC + 3.4)} width={2.1 * S} height={6.8 * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1.1" />
+                            <rect x={px(env.xSp + 1.0)} y={py(env.yC + 2.8)} width={6.4 * S} height={2.8 * S} rx="3" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.1" />
                           </>
                         ) : (
                           <>
@@ -1076,17 +1139,41 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                         <rect x={px(pX)} y={py(pY)} width={pW * S} height={pL * S} fill={pal.poolBg} stroke={pal.winInk} strokeWidth="2.0" />
                         {isNS
                           ? Array.from({ length: 4 }).map((_, i) => (
-                              <line key={i} x1={px(pX + 1.4 + i * 1.55)} y1={py(pY + 0.8)} x2={px(pX + 1.4 + i * 1.55)} y2={py(pY + pL - 0.8)} stroke={pal.winInk} strokeWidth="0.9" strokeDasharray="9 5" opacity="0.7" />
+                              <line key={i} x1={px(pX + 1.1 + i * 1.35)} y1={py(pY + 0.8)} x2={px(pX + 1.1 + i * 1.35)} y2={py(pY + pL - 0.8)} stroke={pal.winInk} strokeWidth="0.9" strokeDasharray="9 5" opacity="0.7" />
                             ))
                           : Array.from({ length: 4 }).map((_, i) => (
                               <line key={i} x1={px(pX + 0.6)} y1={py(pY + 1.2 + i * 1.7)} x2={px(pX + pW - 0.6)} y2={py(pY + 1.2 + i * 1.7)} stroke={pal.winInk} strokeWidth="0.9" strokeDasharray="9 5" opacity="0.7" />
                             ))}
-                        {/* V3 194 sf East-South Resort Sun-Lounger & BBQ Deck */}
+                        {/* V3 Flush-Step East Pool Entry Steps + 170 sf East-South Resort Sun-Lounger & BBQ Deck */}
                         {poolPos && (
                           <g>
+                            {/* 2 External Teak Resort Step-Up Treads + 2 Submerged Pool Entry Steps along East Sun-Deck Edge */}
+                            {[0, 1].map((st) => (
+                              <rect
+                                key={`pstep-ext-${st}`}
+                                x={px(pX + pW + 0.95 + st * 1.0)}
+                                y={py(pY + 1.0)}
+                                width={1.0 * S}
+                                height={(pL - 2.0) * S}
+                                fill={pal.birFill}
+                                stroke={pal.birStroke}
+                                strokeWidth="0.9"
+                              />
+                            ))}
+                            {[0, 1].map((st) => (
+                              <line
+                                key={`pstep-cad-${st}`}
+                                x1={px(pX + pW - 0.9 - st * 0.9)}
+                                y1={py(pY + 1.2)}
+                                x2={px(pX + pW - 0.9 - st * 0.9)}
+                                y2={py(pY + pL - 1.2)}
+                                stroke={pal.winInk}
+                                strokeWidth="0.95"
+                              />
+                            ))}
                             {[0, 1].map((li) => {
-                              const lx = env.xSp + 1.25 + li * 4.2;
-                              const ly = env.yD + 4.1;
+                              const lx = env.xSp + 4.0 + li * 3.35;
+                              const ly = env.yD + 3.3;
                               return (
                                 <g key={`cad-lng-${li}`}>
                                   <rect x={px(lx)} y={py(ly)} width={2.3 * S} height={6.2 * S} rx="2" fill={pal.furnFill} stroke={pal.furnStroke} strokeWidth="1.05" />
@@ -1094,15 +1181,15 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                                 </g>
                               );
                             })}
-                            <rect x={px(env.xE - 2.15)} y={py(env.yD + 10.0)} width={1.9 * S} height={5.2 * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1.05" />
-                            <text x={px(env.xE - 1.2)} y={py(env.yD + 12.6)} textAnchor="middle" fill={pal.birStroke} fontSize="5.2" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(-90 ${px(env.xE - 1.2)} ${py(env.yD + 12.6)})`}>
+                            <rect x={px(env.xE - 2.15)} y={py(env.yD + 9.0)} width={1.9 * S} height={4.8 * S} fill={pal.birFill} stroke={pal.birStroke} strokeWidth="1.05" />
+                            <text x={px(env.xE - 1.2)} y={py(env.yD + 11.4)} textAnchor="middle" fill={pal.birStroke} fontSize="5.2" fontWeight="800" fontFamily="JetBrains Mono" transform={`rotate(-90 ${px(env.xE - 1.2)} ${py(env.yD + 11.4)})`}>
                               BBQ BAR
                             </text>
-                            <text x={px(env.xSp + 4.6)} y={py(env.yD + 12.8)} textAnchor="middle" fill={pal.inkMid} fontSize="6.0" fontWeight="800" fontFamily="JetBrains Mono">
+                            <text x={px(env.xSp + 6.6)} y={py(env.yD + 11.6)} textAnchor="middle" fill={pal.inkMid} fontSize="6.0" fontWeight="800" fontFamily="JetBrains Mono">
                               EAST SUN-LOUNGER DECK
                             </text>
-                            <text x={px(env.xSp + 4.6)} y={py(env.yD + 13.7)} textAnchor="middle" fill={pal.doorInk} fontSize="5.4" fontWeight="700" fontFamily="JetBrains Mono">
-                              ({fmtArea(194, unit)} TEAK TERRACE)
+                            <text x={px(env.xSp + 6.6)} y={py(env.yD + 12.5)} textAnchor="middle" fill={pal.doorInk} fontSize="5.4" fontWeight="700" fontFamily="JetBrains Mono">
+                              ({fmtArea(170, unit)} · TEAK STEPS)
                             </text>
                           </g>
                         )}
@@ -1134,6 +1221,15 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                   <rect x={px(parking.familySedan.x)} y={py(parking.familySedan.y)} width={parking.familySedan.w * S} height={parking.familySedan.l * S} rx="9" fill={pal.poolBg} fillOpacity="0.72" stroke={pal.winInk} strokeWidth="1.6" />
                   <text x={px(parking.familySedan.x + parking.familySedan.w / 2)} y={py(parking.familySedan.y + parking.familySedan.l / 2)} textAnchor="middle" fill={pal.ink} fontSize="7.2" fontWeight="800" fontFamily="JetBrains Mono">FAMILY SEDAN</text>
 
+                  {isV3 && (
+                    <g>
+                      <rect x={px(env.xW + 0.45)} y={py(env.yC - 2.95)} width={(env.coreW - 0.9) * S} height={2.55 * S} fill={pal.balcBg} fillOpacity="0.6" stroke={pal.qiblaInk} strokeWidth="0.95" strokeDasharray="4 2" />
+                      <text x={px((env.xW + env.xE) * 0.5)} y={py(env.yC - 1.5)} textAnchor="middle" fill={pal.qiblaInk} fontSize="5.6" fontWeight="800" fontFamily="JetBrains Mono">
+                        3&apos;-0&quot; COVERED ENTRY VERANDA (WEST WALKWAY → D4 FOYER)
+                      </text>
+                    </g>
+                  )}
+
                   {showSwept && (
                     <g>
                       <rect x={px(parking.walkwayX + 0.2)} y={py(parking.corollaCross.y + 8.5)} width="56" height="14" rx="2.5" fill="#065f46" />
@@ -1152,48 +1248,52 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 const cx =
                   r.id === 'r-f2-b3' || (isV3 && r.id === 'r-rf-b6')
                     ? px(r.x + (r.w - 2.25) * 0.5)
+                    : isV3 && (r.id === 'r-gf-b1' || r.id === 'r-f1-b2' || r.id === 'r-f2-b4' || r.id === 'r-f2-b5')
+                    ? px(r.x + 2.35 + (r.w - 2.35) * 0.5)
                     : r.id === 'r-f2-bt3'
                     ? px(isV3 ? r.x + r.w * 0.5 : r.x + r.w * 0.56)
                     : r.id === 'r-gf-foy'
-                    ? px(isV3 ? r.x + r.w * 0.52 : r.x + r.w * 0.38)
+                    ? px(isV3 ? r.x + r.w * 0.56 : r.x + r.w * 0.38)
                     : r.id === 'r-f1-kit'
-                    ? px(isV3 ? r.x + r.w * 0.42 : r.x + r.w * 0.54)
+                    ? px(isV3 ? env.xSp + 2.3 : r.x + r.w * 0.54)
                     : isV3 && r.id === 'r-rf-lng'
-                    ? px(env.xSp + 2.6)
+                    ? px(env.xSp + 4.2)
                     : px(r.x + r.w / 2);
                 const cy =
-                  r.id === 'r-f2-b3' || (isV3 && r.id === 'r-rf-b6')
+                  r.id === 'r-f2-b3'
+                    ? py(r.y + (isV3 ? 11.2 : 11.4))
+                    : isV3 && r.id === 'r-rf-b6'
                     ? py(r.y + 11.8)
                     : r.id === 'r-f2-b4'
-                    ? py(isV3 ? r.y + r.h - 2.1 : r.y + r.h - 3.6)
+                    ? py(isV3 ? r.y + r.h - 2.0 : r.y + r.h - 3.6)
                     : r.id === 'r-rf-b6'
                     ? py(r.y + r.h - 4.2)
                     : r.kind === 'bedroom'
                     ? py(r.y + r.h - 2.1)
                     : r.id === 'r-gf-bt1' || r.id === 'r-f1-bt2' || r.id === 'r-f2-bt4'
-                    ? py(r.y + r.h * 0.54)
+                    ? py(r.y + r.h * 0.52)
                     : isV3 && (r.id === 'r-f2-bt3' || r.id === 'r-rf-bt5')
                     ? py(r.y + 6.0)
+                    : isV3 && r.id === 'r-rf-bt6'
+                    ? py(r.y + 3.05)
                     : r.id === 'r-gf-foy'
                     ? py(isV3 ? r.y + 4.4 : r.y + 6.4)
                     : r.id === 'r-f1-kit'
-                    ? py(isV3 ? r.y + r.h - 1.1 : r.y + r.h - 1.25)
+                    ? py(isV3 ? r.y + r.h - 1.15 : r.y + r.h - 1.25)
                     : r.id === 'r-f1-liv'
-                    ? py(r.y + 13.6)
+                    ? py(r.y + (isV3 ? 14.5 : 13.6))
                     : isV3 && r.id === 'r-rf-lng'
-                    ? py(r.y + 9.8)
+                    ? py(r.y + 10.6)
                     : py(r.y + r.h / 2);
                 const areaSf = Math.round(r.w * r.h);
-                const tight = r.w < 7.6 || (r.id === 'r-f2-b3' && r.w < 11.5) || (isV3 && (r.id === 'r-f2-b4' || r.id === 'r-f2-b5'));
+                const tight = r.w < 7.6 || (r.id === 'r-f2-b3' && r.w < 11.5);
                 const boxW =
                   r.id === 'r-f2-b3' || (isV3 && r.id === 'r-rf-b6')
                     ? r.w >= 11.5
                       ? 148
                       : 116
                     : r.id === 'r-f2-void'
-                    ? Math.min(r.w * S - 6, isV3 ? 128 : 98)
-                    : isV3 && (r.id === 'r-f2-b4' || r.id === 'r-f2-b5')
-                    ? Math.min(r.w * S - 8, 126)
+                    ? Math.min(r.w * S - 6, isV3 ? 144 : 98)
                     : isV3 && r.id === 'r-rf-pool'
                     ? Math.min(r.w * S - 4, 94)
                     : tight
@@ -1279,7 +1379,7 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
                 <text x="632" y="58" textAnchor="middle" fill={pal.ink} fontSize="24" fontWeight="800" fontFamily="JetBrains Mono">{activeFloor.sheetCode}</text>
                 <line x1="560" y1="74" x2="704" y2="74" stroke={pal.ink} strokeWidth="0.9" />
                 <text x="632" y="90" textAnchor="middle" fill={pal.inkMid} fontSize="6.8" fontWeight="700" fontFamily="JetBrains Mono">UNITS: {unit.toUpperCase()}</text>
-                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 10.0 · BNBC 2020</text>
+                <text x="632" y="106" textAnchor="middle" fill={pal.ink} fontSize="6.6" fontWeight="800" fontFamily="JetBrains Mono">REV 11.0 · BNBC 2020</text>
               </g>
             </svg>
           ) : sheet === 'elevation' && isV3 ? (
@@ -1658,13 +1758,13 @@ export const CadBlueprintsView: React.FC<CadBlueprintsViewProps> = ({
           </div>
           <div className="mt-3 space-y-1.5 font-mono text-xs">
             <div className="flex justify-between"><span className="text-slate-400">Door / Window Clashes</span><span className="font-bold text-emerald-400">{bim.qiblaAudit.doorClashCount} Doors · {bim.qiblaAudit.windowClashCount} Windows</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">{isV3 ? 'Grid Spine & Baths' : 'Baths 1/2/4 & Vestibule'}</span><span className="font-bold text-emerald-400">{isV3 ? `Center-Split (${fmtLen(env.xSp, unit)}) · 5 Baths` : `${bim.floors.gf.baths[0] ? Math.round(bim.floors.gf.baths[0].w * bim.floors.gf.baths[0].h) : 62} sf Baths · +55 sf Foyer`}</span></div>
-            <div className="flex justify-between"><span className="text-slate-400">GF / 1F / 2F Stairs</span><span className="font-bold text-emerald-400">{isV3 ? 'West Switchback U-Stair (20R)' : 'L-Lobby · Cantilever · Harp'}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">{isV3 ? 'Grid Spine & Baths' : 'Baths 1/2/4 & Vestibule'}</span><span className="font-bold text-emerald-400">{isV3 ? `West-Spine (${fmtLen(env.xSp, unit)}) · 6 Baths` : `${bim.floors.gf.baths[0] ? Math.round(bim.floors.gf.baths[0].w * bim.floors.gf.baths[0].h) : 62} sf Baths · +55 sf Foyer`}</span></div>
+            <div className="flex justify-between"><span className="text-slate-400">GF / 1F / 2F Stairs</span><span className="font-bold text-emerald-400">{isV3 ? 'West Gallery Stair (19R)' : 'L-Lobby · Cantilever · Harp'}</span></div>
             <div className="flex justify-between"><span className="text-slate-400">3F Insulated Shade Roof</span><span className="font-bold text-amber-300">75mm PUF (-{meta.roofWeightSavedTons}T · -৳{meta.roofCostSavedLakh}L)</span></div>
           </div>
           <p className="mt-2.5 text-[11px] leading-relaxed text-slate-300">
             {isV3
-              ? '100% unique V3 Split-Core BIM: Balanced 11-column center spine (-47% slab bending, 0.20 TSF net mat), 3-story West U-Stair thermal lantern, Central 23\'-0" Atrium over dining, and West-Edge 7\'-6" × 13\'-6" N–S Acrylic Lap Pool.'
+              ? '100% unique & ultra-livable V3 Courtyard Gallery BIM: Inverted West-Spine grid (ALL 6 full-width 14\'-2"+ King suites, 0.20 TSF net mat), 3\'-6" West Gallery Stair Lantern, 6 luxury baths incl. dedicated 3F Pool Bath 6, and Flush-Step West-Edge Lap Pool.'
               : 'Zero-clash BIM: Column C-C2 concealed in walls across all 4 floors, Bath 1/2/4 shortened South to open a 55 sf arrival vestibule with unobstructed Bed 5 entry, and every window cleared of columns & robes.'}
           </p>
         </div>

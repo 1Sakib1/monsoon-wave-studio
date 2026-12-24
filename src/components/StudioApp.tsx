@@ -277,9 +277,9 @@ export const StudioApp: React.FC = () => {
       <footer className="mt-12 border-t border-white/10 bg-[#07090e] py-6">
         <div className="mx-auto flex w-full max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 text-xs text-slate-500 sm:px-6">
           <span className="font-mono">
-            {activeMeta.name} ({activeMeta.badge}) · Guhalakshmipur (Dag 3727), Faridpur · Tri-Model Studio v10.0
+            {activeMeta.name} ({activeMeta.badge}) · Guhalakshmipur (Dag 3727), Faridpur · Tri-Model Studio v11.0
           </span>
-          <span>Official Dag 3727 Soil Report (File 47) integrated — V1 (Monsoon Wave), V2 (Faridpur Pavilion) &amp; V3 (Unique Split-Core Verdant C-Frame) live side-by-side.</span>
+          <span>Official Dag 3727 Soil Report (File 47) integrated — V1 (Monsoon Wave), V2 (Faridpur Pavilion) &amp; V3 (West-Spine Courtyard Gallery Villa) live side-by-side.</span>
         </div>
       </footer>
     </div>

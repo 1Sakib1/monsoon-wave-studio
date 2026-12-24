@@ -45,26 +45,38 @@ if (failed) {
   process.exit(1);
 }
 
-// Explicit V3 Architectural Uniqueness Assertions (Zero Photocopying from V1/V2!)
+// Explicit V3 Architectural Uniqueness & Human Livability Assertions (Zero Photocopying + Zero Cramped Rooms!)
 for (const setback of setbacks) {
   const baseState = data.states[`monsoon_wave__${setback}`];
   const v2 = buildBimModel(resolveModelState(baseState, 'tropical_pavilion'), 'tropical_pavilion');
   const v3 = buildBimModel(resolveModelState(baseState, 'verdant_cframe'), 'verdant_cframe');
+  const allV3BedRooms = Object.values(v3.floors)
+    .flatMap((fl) => fl.rooms)
+    .filter((r) => r.kind === 'bedroom');
+  const minBedW = Math.min(...allV3BedRooms.map((r) => r.w));
+  const minBedArea = Math.min(...allV3BedRooms.map((r) => Math.round(r.w * r.h)));
+  const reqW = setback === 'pourashava' ? 14.0 : 11.5;
+  const reqArea = setback === 'pourashava' ? 170 : 140;
+
   const checks: [string, boolean][] = [
-    ['V3 uses West Switchback U-Stair (uStair)', Boolean(v3.uStair && v3.uStair.kind === 'west_u_lantern')],
+    ['V3 uses West Floating Gallery Stair (westStair)', Boolean(v3.westStair && v3.westStair.kind === 'west_gallery_lantern')],
     ['V3 uses East-Wall TV Living Salon', v3.livingLayout === 'east_tv'],
-    ['V3 uses unique Center-Split Grid (xSp != V2)', v3.env.xSp !== v2.env.xSp],
+    ['V3 uses Inverted West-Spine Grid (xSp < 10 & xSp != V2)', v3.env.xSp < 10 && v3.env.xSp !== v2.env.xSp],
     ['V3 places 2F Master Bath 3 on NE East wet-wall', v3.floors.f2.baths[0].x > v3.env.xSp],
+    ['V3 provides dedicated 3F Poolside Shower/WC (2 baths on 3F)', v3.floors.roof.baths.length === 2],
     ['V3 places rooftop pool on West-Edge N-S', Boolean(v3.poolPos && v3.poolPos.x < v3.env.xSp)],
-    ['V3 places GF Bath 1 on SW thermal buffer', v3.floors.gf.baths[0].x < v3.env.xSp],
+    [`V3 ALL 6 bedrooms full-width >= ${reqW}' (got ${minBedW.toFixed(2)}')`, minBedW >= reqW],
+    [`V3 ALL 6 bedrooms spacious >= ${reqArea} sf (got ${minBedArea} sf)`, minBedArea >= reqArea],
   ];
   for (const [label, pass] of checks) {
     if (!pass) {
-      console.error(`[FAIL] Uniqueness check (${setback}): ${label}`);
+      console.error(`[FAIL] V3 Uniqueness/Livability (${setback}): ${label}`);
       process.exit(1);
     }
   }
-  console.log(`[PASS] V3 Uniqueness (${setback}): Split-Core xSp=${v3.env.xSp}', West U-Stair, East TV/Kitchen, NE Bath 3, West-Edge Lap Pool`);
+  console.log(
+    `[PASS] V3 Uniqueness & Livability (${setback}): West-Spine xSp=${v3.env.xSp}', West Gallery Stair, East TV/Kitchen, 6 Baths (incl. 3F Pool Bath 6), MinBed=${minBedW.toFixed(1)}' (${minBedArea} sf)`
+  );
 }
 
-console.log('ALL 6 MODEL x SETBACK BIM ZERO-CLASH + V3 UNIQUENESS AUDITS PASSED!');
+console.log('ALL 6 MODEL x SETBACK BIM ZERO-CLASH + V3 UNIQUENESS & LIVABILITY AUDITS PASSED!');

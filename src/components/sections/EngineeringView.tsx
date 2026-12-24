@@ -146,7 +146,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
             {isV3
-              ? `West U-Staircase Lantern + SW thermal-buffer baths + curved C-frame shutters & AAC walls drop peak AC to just ${thermal.ac_tonnage_tr} TR (৳${thermal.monthly_ac_bill_net_bdt.toLocaleString()}/mo vs ৳${thermal.monthly_ac_bill_baseline_bdt.toLocaleString()}).`
+              ? `West Gallery Stair Lantern + stacked 68 sf SW thermal-buffer baths + curved C-frame shutters & AAC walls drop peak AC to just ${thermal.ac_tonnage_tr} TR (৳${thermal.monthly_ac_bill_net_bdt.toLocaleString()}/mo vs ৳${thermal.monthly_ac_bill_baseline_bdt.toLocaleString()}).`
               : `Deep curved West overhangs + perforated terracotta jali + AAC insulated cavity walls drop monthly peak AC electricity from ৳${thermal.monthly_ac_bill_baseline_bdt.toLocaleString()} to ৳${thermal.monthly_ac_bill_net_bdt.toLocaleString()}.`}
           </p>
         </div>
@@ -173,7 +173,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-400">
             {isV3
-              ? `Verified BMD Faridpur wind (3.6 m/s @ 10m → ${ventilation.local_breeze_ms} m/s local) channeled through the Central 23'-0" Biophilic Atrium above dining and exhausted up the 3-story West U-Staircase Lantern (${ventilation.stack_height_ft}' draw).`
+              ? `Verified BMD Faridpur wind (3.6 m/s @ 10m → ${ventilation.local_breeze_ms} m/s local) channeled through the Transverse 23'-0" Central Atrium above dining and exhausted up the 3-story West Gallery Staircase Lantern (${ventilation.stack_height_ft}' draw).`
               : `Verified Bangladesh Meteorological Dept Faridpur wind (3.6 m/s @ 10m → ${ventilation.local_breeze_ms} m/s local) channeled through the 23'-6" open atrium and East stair stack exhaust (${ventilation.stack_height_ft}' draw).`}
           </p>
         </div>
@@ -416,7 +416,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
               {usePiling ? '95\' deep end-bearing RCC piles (post confirmatory bore)' : '491 × 8"Ø × 30\' sand compaction piles + 16" compensated RCC mat @ 5\'-6"'}, +3&apos; flood plinth, Septic/Soak/UGR, 11-column frame for GF+1F,{' '}
               {isV3
-                ? 'Balanced Center-Split frame, slim bronze-wood canopy + West Switchback U-Stair Lantern & under-stair laundry, East Reception Foyer, SE Bed 1 & SW thermal-buffer Bath 1, plus 1F rounded-corner travertine C-frame East-TV salon & Central 23\'-0" Atrium East-wall chef\'s kitchen.'
+                ? 'Inverted West-Spine frame, 3\'-0" covered entry veranda behind cars + slim bronze-wood canopy, 3\'-6" West Floating Gallery Stair & flat-standing under-stair laundry, 247 sf Grand Foyer, 202 sf SE Bed 1 & 68 sf SW Bath 1, plus 1F East-TV C-frame salon & 34"-48" aisle East-wall chef\'s kitchen + 202 sf Bed 2.'
                 : isV2
                 ? 'flat cantilevered charcoal carport canopy, GF Laundry/Bed 1/Bath 1 & 1F 22\'-6" Open-Ceiling Lounge + Glass-Divided Kitchen + Bed 2 + Bath 2.'
                 : 'curved carport arch, GF Laundry/Bed 1/Bath 1 & 1F Grand 12\' Great Room + Open Chef\'s Kitchen + Bed 2 + Bath 2.'}
@@ -427,7 +427,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             <div className="mt-1 font-display text-2xl font-bold text-white">৳{boq.phase2_lakh} Lakhs</div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
               {isV3
-                ? 'Second floor (11\'-3" ceiling) with 223 sf NW Plumeria Master (Bed 3), 73 sf NE Fluted-Charcoal Spa Bath 3 + Dressing Alcove, 3\'-10" glass Sky-Bridge overlooking the Central 23\'-0" Atrium, aligned Center-East Bath 4, and full-width Split South Wing (SW Bed 4 + SE Bed 5 w/ zero corridor).'
+                ? 'Second floor (11\'-3" ceiling) with 3 full-width 14\'-2"+ King suites: 190 sf NW Plumeria Master (Bed 3) w/ direct 1-door 72 sf NE Master Spa Bath 3, Transverse 23\'-0" Atrium & Glass Sky-Bridge, 171 sf East Atrium King Suite (Bed 4), 202 sf SE Garden King Suite (Bed 5) & stacked 68 sf SW Shared Bath 4.'
                 : 'Second floor (11\'-6" ceiling) with Beds 3, 4 & 5, 2 smart zero-waste N/S baths (Master Bath 3 + Shared 79 sf Bath 4), 2F glass sky-gallery bridge over the 23\'-6" lounge atrium, West curved balconies & S-curve perforated terracotta brick wave.'}
             </p>
           </div>
@@ -441,7 +441,7 @@ export const EngineeringView: React.FC<EngineeringViewProps> = ({
             </div>
             <p className="mt-2 text-xs leading-relaxed text-slate-300">
               {isV3
-                ? `Third-floor 223 sf NW Oculus Penthouse (Bed 6), stacked NE Spa Bath 5, East Sky Bar & Poolside Lounge, West-Edge 7'-6"×13'-6" North-South Acrylic Sunset Lap Pool (11.1T, L/885) + 194 sf East teak sun-lounger & BBQ deck, flying 75mm PUF wood-soffit oculus canopy (-43T, U=0.24, 0.20 TSF net mat), concealed 4,500L OHT & 6.38 kW 20°S solar.`
+                ? `Third-floor 223 sf NW Oculus King Penthouse (Bed 6) w/ private 1-door 72 sf NE Spa Bath 5, SEPARATE 47 sf Poolside Shower/WC (Bath 6) off the 247 sf Sky Pool Lounge & Bar, Flush-Step West-Edge 7'-6"×12'-0" Acrylic Sunset Lap Pool (9.8T, L/915) w/ 3 East entry steps straight from the 170 sf sun-lounger deck, flying 75mm PUF oculus canopy (-43T, 0.20 TSF net mat), concealed 4,500L OHT & 6.38 kW solar.`
                 : isV2
                 ? `Third-floor 243 sf Bed 6 penthouse suite, Spa Bath 5, Sky Pool Lounge, smart 12'-6"×7'-6" acrylic plunge pool (-3.1T), wide-eave (3'-6") 75mm PUF 10° hip shade roof (-42T, U=0.25), concealed 4,500L polymer OHT & flush 6.38 kW 20°S solar.`
                 : `Third-floor 224 sf Bed 6 penthouse suite, 118 sf Spa Bath 5, 278 sf Sky Pool Lounge, 14'-6"×8'-0" acrylic glass-edge rooftop pool, lightweight 75mm PUF insulated standing-seam steel shade roof w/ teak soffit (-38T dead load, U=0.28), concealed 4,500L polymer OHT & seam-clamped 6.38 kW 20°S solar.`}

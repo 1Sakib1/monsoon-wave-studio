@@ -35,30 +35,30 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
 
   const kpis = [
     {
-      label: isV3 ? 'Unique Center-Split Grid & 6 Beds' : isV2 ? 'Aligned Grid-2 King Suites' : 'Zero-Clash Grid & Bespoke Stairs',
-      value: isV3 ? '170–230 sf · 223 sf Master' : isV2 ? '182–243 sf (All 6 King)' : '149–224 sf Beds · 0 Clashes',
+      label: isV3 ? '6 Full-Width King Suites & 6 Baths' : isV2 ? 'Aligned Grid-2 King Suites' : 'Zero-Clash Grid & Bespoke Stairs',
+      value: isV3 ? '172–238 sf · All 14\'-2"+ Wide' : isV2 ? '182–243 sf (All 6 King)' : '149–224 sf Beds · 0 Clashes',
       sub: isV3
-        ? `Balanced xSp 12.2' (-47% bending) · Split South Wing (SW Bed 4 + SE Bed 5) · 0 clashes`
+        ? `Inverted West-Spine (xSp 9.0') · 3'-6"+ bed aisles · 1-door Master Spas + 3F Pool Bath 6`
         : isV2
         ? `+321 sf usable space · Bed 3 = 207 sf · 63 sf baths + 55 sf vestibule`
         : `GF L-Stair · 1F Cantilever Glass · 2F Bronze Harp + Study Nook & +55 sf Vestibule`,
       icon: Ruler,
     },
     {
-      label: isV3 ? 'West U-Stair Lantern & RHD Carport' : 'Open-Side RHD Carport',
+      label: isV3 ? '3\'-0" Covered Porch & West Stair' : 'Open-Side RHD Carport',
       value: `65" / 35" / 38" Driver`,
       sub: isV3
-        ? '3-story West U-Stair thermal shield + slim bronze-wood canopy & bi-fold gates'
+        ? 'Direct 3\'-0" travertine entry veranda behind cars + 3\'-6" West Floating Gallery Stair'
         : isV2
         ? 'Flat cantilevered charcoal slab canopy · zero curved shuttering · 8-leaf gate'
         : 'Front 3\'-1" arch portal ONLY · zero continuous East wall blocking driver!',
       icon: Car,
     },
     {
-      label: isV3 ? 'Central 23\'-0" Atrium & Airflow' : isV2 ? '22\'-6" Open Ceiling & Airflow' : 'Raised Ceilings & Lounge',
-      value: isV3 ? '9.1 ACH · 10.75\'/11.75\'/11.25\'' : isV2 ? '8.6 ACH · 10.5\'/11.5\'/11\'/10.5\'' : `11' · 12' · 11.5' · 11'`,
+      label: isV3 ? 'Transverse 23\'-0" Atrium & Flow' : isV2 ? '22\'-6" Open Ceiling & Airflow' : 'Raised Ceilings & Lounge',
+      value: isV3 ? '9.0 ACH · 10.75\'/11.75\'/11.25\'' : isV2 ? '8.6 ACH · 10.5\'/11.5\'/11\'/10.5\'' : `11' · 12' · 11.5' · 11'`,
       sub: isV3
-        ? '23\'-0" Central Biophilic Atrium over East dining + East TV salon (zero glare)'
+        ? '23\'-0" Central Atrium over 6-seat dining + 34"-48" kitchen aisles & East TV salon'
         : isV2
         ? '60 sf double-height open-ceiling lounge + 4\'-1" glass sky-bridge'
         : `23'-6" double-height open lounge (102 sf) + sky-bridge`,
@@ -95,18 +95,18 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
           cta: 'Inspect V3 in Live 3D',
         },
         {
-          title: 'West U-Stair Lantern & West-Edge Acrylic Lap Pool',
-          tag: '5.18 TR · -71.2% West Heat',
+          title: 'West Gallery Stair Lantern & Flush-Step Lap Pool',
+          tag: '5.22 TR · -70.8% West Heat',
           img: assetPath('/renders/v3-west-mainroad.jpg'),
-          desc: 'A 100% unique West Main-Road facade: 3-story walnut-louvered Switchback U-Staircase Lantern + SW thermal-buffer baths cut brutal 296° WNW heat by -71.2%, crowned by a glowing 7\'-6" × 13\'-6" N–S Acrylic Sunset Lap Pool & 194 sf East sun deck.',
+          desc: 'A 100% unique West Main-Road facade: 3-story walnut-louvered Floating Gallery Staircase Lantern + stacked 68 sf SW thermal-buffer baths cut brutal 296° WNW heat by -70.8%, crowned by a flush-step 7\'-6" × 12\'-0" Acrylic Sunset Lap Pool (L/915) & 170 sf East sun deck.',
           action: () => onNavigate('3d', 'west'),
           cta: 'Orbit West Elevation',
         },
         {
-          title: 'Central 23\'-0" Atrium Dining, East TV & Split-Wing 2F',
-          tag: '9.1 ACH Peak Airflow',
+          title: '23\'-0" Atrium Dining, 34"-48" Kitchen & 6 Full-Width Suites',
+          tag: '9.0 ACH · 6 Luxury Baths',
           img: assetPath('/renders/v3-interior-atrium.jpg'),
-          desc: 'Zero V1/V2 photocopying: 1F East fluted-walnut 75" TV salon (zero glare), 6-seat dining directly beneath the 23\'-0" Central Atrium & 3-loop brass chandelier, East-wall chef\'s kitchen + fluted-oak island, and a zero-corridor Split-Wing 2F (SW Bed 4 + SE Bed 5).',
+          desc: 'Effortless daily living: 1F East fluted-walnut 75" TV salon (zero glare), 9\'-0" fluted-oak island & 6-seat dining under the 23\'-0" Transverse Atrium, ALL 6 bedrooms 14\'-2"+ wide (172–238 sf), direct 1-door Master Spas, and a dedicated 3F Poolside Shower/WC.',
           action: () => onNavigate('3d', 'lounge'),
           cta: 'Cutaway Atrium in 3D',
         },
@@ -216,7 +216,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ state, modelId, unit
               </h1>
               <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
                 {isV3
-                  ? `100% unique Split-Core 6-bedroom villa uniting the House-143 curved travertine C-frame exterior with a brand-new interior topology for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) Faridpur plot — Balanced Center-Split grid (0.20 TSF net mat), 3-story West Switchback U-Stair Lantern (-71.2% West heat, 5.18 TR AC), Central 23'-0" Atrium Dining & East-Wall Kitchen, Split-Wing 2F Bedrooms, and a West-Edge 7'-6" × 13'-6" Acrylic Sunset Lap Pool.`
+                  ? `Ultra-livable 6-bedroom Courtyard Gallery villa uniting the House-143 curved travertine C-frame exterior with a 100% unique Inverted West-Spine plan for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) Faridpur plot — ALL 6 full-width 14'-2"+ King suites (172–238 sf), 6 luxury baths (incl. dedicated 3F Pool Bath 6), 3'-6" West Floating Gallery Stair Lantern (-70.8% West heat, 5.22 TR AC), 34"-48" 1F dining/kitchen aisles, and a Flush-Step West-Edge Acrylic Lap Pool.`
                   : isV2
                   ? `Max-space eco-luxury 6-bedroom orthogonal residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) Faridpur plot — delivering +321 sf extra living space, dead-straight Grid-2 walls (207 sf King Bed 3), a 60 sf × 22'-6" open-ceiling lounge, wide-eave 75mm PUF hip shade roof, and ৳23.6L lower turnkey cost.`
                   : `Saved Version 1 climate-engineered 6-bedroom duplex residence for your 3.01-decimal (${fmtLen(24.333, unit)} × ${fmtLen(52.0, unit)}/${fmtLen(55.667, unit)}) North-facing Faridpur plot — unifying sculpted board-formed concrete arches, a continuous terracotta brick wave, unobstructed 2-car RHD arrival, and a glass-edge rooftop pool.`}

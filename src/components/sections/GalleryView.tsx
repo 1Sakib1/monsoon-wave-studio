@@ -137,23 +137,23 @@ const V3_RENDERS: GalleryItem[] = [
     id: 'v3-2',
     code: 'V3-2',
     category: 'West Main-Road Landmark',
-    title: '3-Story West U-Stair Lantern, Biophilic Louvers & West-Edge Lap Pool',
+    title: '3-Story West Gallery Stair Lantern & Flush-Step Acrylic Lap Pool',
     image: assetPath('/renders/v3-west-mainroad.jpg'),
     preset: 'west',
     caption:
-      'Viewed from the 16\'-0" West connecting main road: 3-story walnut-louvered Switchback U-Staircase Lantern + SW thermal-buffer baths cut brutal 296° WNW glare by -71.2% (5.18 TR lowest AC), crowned by a glowing 7\'-6" × 13\'-6" North–South Acrylic Sunset Lap Pool & flying 75mm PUF wood-soffit oculus canopy.',
-    specs: ['-71.2% West Heat', '5.18 TR Lowest AC', 'West U-Stair Lantern', '0.20 TSF Net Mat'],
+      'Viewed from the 16\'-0" West connecting main road: 3-story walnut-louvered Floating Gallery Staircase Lantern + stacked 68 sf SW thermal-buffer baths cut brutal 296° WNW glare by -70.8% (5.22 TR lowest AC), crowned by a flush-step 7\'-6" × 12\'-0" North–South Acrylic Sunset Lap Pool (L/915) & flying 75mm PUF wood-soffit oculus canopy.',
+    specs: ['-70.8% West Heat', '5.22 TR Lowest AC', 'West Gallery Stair', '0.20 TSF Net Mat'],
   },
   {
     id: 'v3-3',
     code: 'V3-3',
-    category: 'Central Atrium & East Kitchen',
-    title: 'Central 23\'-0" Atrium Dining, Brass Ribbon Loops, Black Portal & East TV',
+    category: 'Courtyard Atrium & East Kitchen',
+    title: 'Transverse 23\'-0" Atrium Dining, 34"-48" Kitchen & 6 Full-Width Suites',
     image: assetPath('/renders/v3-interior-atrium.jpg'),
     preset: 'lounge',
     caption:
-      '100% unique Split-Core interior: East-wall fluted-walnut 75" TV living salon (zero West glare), matte-black portal opening into 6-seat dining directly beneath the soaring 23\'-0" Central Biophilic Atrium & 3-loop brass ribbon chandelier, East-wall chef\'s kitchen + fluted-oak island, and South Zen cascade driving 9.1 ACH airflow.',
-    specs: ['Central 23\'-0" Atrium', '9.1 ACH Peak Flow', 'East-Wall Kitchen', 'Split-Wing 2F'],
+      'Ultra-livable West-Spine interior: East-wall fluted-walnut 75" TV living salon (zero West glare), matte-black portal stopping cleanly at the 9\'-0" fluted-oak island, 6-seat dining directly beneath the 23\'-0" Transverse Atrium, ALL 6 full-width 14\'-2"+ King bedrooms, 6 luxury baths (incl. 3F Pool Bath 6) & South Zen cascade driving 9.0 ACH airflow.',
+    specs: ['Transverse 23\'-0" Atrium', '9.0 ACH Peak Flow', 'All 6 King Suites', '6 Luxury Baths'],
   },
 ];
 
